@@ -159,7 +159,7 @@ Generated directly from Sea Power v0.9.3 (Build 261116) `StreamingAssets\origina
 | `wp_p-42_rldn` | P-42RLDN,P-42RLDN | `wp` | 1 | No | Phase 6 | `NON_HISTORICAL_AIRFRAME` | - |
 | `wp_su-15` | Su-15,Su-15 | `wp` | 4 | No | Phase 4 | `PENDING` | - |
 | `wp_su-24a` | Su-24A,Su-24A | `wp` | 11 | No | Phase 4 | `PENDING` | - |
-| `wp_su-24m` | Su-24M,Su-24M | `wp` | 14 | No | Phase 1 | `PENDING` | - |
+| `wp_su-24m` | Su-24M,Su-24M | `wp` | 12 | Yes | Phase 1 | `HISTORICAL_VERIFIED` | [wp_su-24m.md](research/wp/wp_su-24m.md) |
 | `wp_taifun` | Ko-45,Ko-45 | `wp` | 10 | Yes | Phase 6 | `NON_HISTORICAL_AIRFRAME` | - |
 | `wp_taifun_ew` | Ko-45E EW,Ko-45E | `wp` | 3 | Yes | Phase 6 | `NON_HISTORICAL_AIRFRAME` | - |
 | `wp_tu-142m` | Tu-142M,Tu-142M | `wp` | 1 | No | Phase 4 | `PENDING` | - |

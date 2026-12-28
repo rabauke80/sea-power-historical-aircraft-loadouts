@@ -1,0 +1,97 @@
+# Research Dossier: `wp_su-24m` (Sukhoi Su-24M Fencer-D)
+
+- **Sea Power Aircraft ID:** `wp_su-24m` (`original\aircraft\wp_su-24m.ini`, v0.9.3 Build 261116)
+- **Squadron Service Window:** `ServiceDate=1979` (`original\aircraft\wp_su-24m_squadrons.ini`; prototype T6M-22 tested 1976, T6M-8M first flight 24 July 1977, State Joint Trials Dec 1976–May 1981, first serial Su-24M Izdeliye 44 built at Novosibirsk summer 1979, first troop deliveries June 1981 to 760th IISAP Lipetsk, formal Soviet Government acceptance Decree 22 June 1983)
+- **Modeled Variant:** Sukhoi Su-24M (Izdeliye 44 / Fencer-D) all-weather frontline strike bomber (`PNS-24M Tigr` navigation-attack system, `Kaira-24` laser-TV sighting/designation system, `Orion-A` radar, `SPO-15` RWR, probe-and-drogue aerial refueling, internal `GSh-6-23M` 23 mm cannon with 500 rounds, 8 external weapon stations)
+- **Verification Status:** `HISTORICAL_VERIFIED` (1982+ operational service through formal 1983 acceptance onward; narrow 1979–1981 early-production `R-60` vs. vanilla `wp_aa-8` `R-60MK` catalog gap documented below and in `docs/ASSET_GAPS.md`)
+- **Mod Override File:** `mod\aircraft\wp_su-24m.ini`
+
+## Weapon IOC / FOC Reconciliation (`LoadoutDate_*` vs. Vanilla `ammunition/*.ini`)
+
+| Loadout / Munition | Vanilla Date Gate | Modded Date Gate | Vanilla Munition `IOCDate` / `FOCDate` | Primary Historical Basis |
+|---|---|---|---|---|
+| `StrikePrecision` (`3x wp_as-14a` Kh-29L + `2x wp_aa-8`) | None | **`LoadoutDate_StrikePrecision=1980`** | `wp_as-14a`: unset (always available); `wp_aa-8`: unset / **`FOCDate=1982`** | `Kh-29L` accepted into Soviet Air Force service in **1980** ([929th GLITs MO History](https://niivvs.narod.ru/history10.html); [Pervov, Domestic Missile Weapons](https://litresp.ru/chitat/ru/%D0%9F/pervov-mihail/otechestvennoe-raketnoe-oruzhie/13)). |
+| `AntiShip` (`3x wp_as-14b` Kh-29T + `2x wp_aa-8`) | None | **`LoadoutDate_AntiShip=1980`** | `wp_as-14b`: unset (always available); `wp_aa-8`: unset / `FOCDate=1982` | `Kh-29T` accepted into Soviet Air Force service in **1980** ([929th GLITs MO History](https://niivvs.narod.ru/history10.html); [Russian Wikipedia Kh-29](https://ru.wikipedia.org/wiki/%D0%A5-29)). |
+| `AntiShipPrecision` (`2x wp_as-13` Kh-59 + `wp_apk-9` + `2x wp_aa-8`) | None | **`LoadoutDate_AntiShipPrecision=1980`** | `wp_as-13`: unset (always available); `wp_apk-9`: container | `Kh-59 Ovod` (`Izdeliye D-9`) with `APK-8`/`APK-9` datalink pod accepted **1980** (some sources 1981; State Prize 1984); `Su-24M` was the sole Soviet carrier ([Markovskiy and Perov, Soviet Air-to-Surface Missiles](https://ukr.bulletpicker.com/pdf/%D0%A1%D0%BE%D0%B2%D0%B5%D1%82%D1%81%D0%BA%D0%B8%D1%85%20%D0%90%D0%B2%D0%B8%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D1%8B%D0%B5%20%D0%A0%D0%B0%D0%BA%D0%B5%D1%82%D1%8B%20%D0%92%D0%BE%D0%B7%D0%B4%D1%83%D1%85-%D0%B7%D0%B5%D0%BC%D0%BB%D1%8F.pdf); [Project Orlan Kh-59](https://projectorlan.com/articles/kh-59.html)). `Default` remains ungated to preserve vanilla mission `Northern Vigil.ini` (dated 1 June 1988). |
+| `SEAD` (`2x wp_as-11` Kh-58 + `wp_fantasmagoria` + `2x wp_aa-8`) | None | **`LoadoutDate_SEAD=1980`** | `wp_as-11`: unset (always available); `wp_fantasmagoria`: container | `Kh-58` accepted **1980** (`Kh-58U` state trials completed **1982**) paired with `L-080/L-081 Fantasmagoria` ([Markovskiy and Perov](https://ukr.bulletpicker.com/pdf/%D0%A1%D0%BE%D0%B2%D0%B5%D1%82%D1%81%D0%BA%D0%B8%D1%85%20%D0%90%D0%B2%D0%B8%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D1%8B%D0%B5%20%D0%A0%D0%B0%D0%BA%D0%B5%D1%82%D1%8B%20%D0%92%D0%BE%D0%B7%D0%B4%D1%83%D1%85-%D0%B7%D0%B5%D0%BC%D0%BB%D1%8F.pdf); [Airwar.ru Kh-58U](https://airwar.ru/weapon/avz/x58u.html)). |
+| `AntiShipLongRange` (`3x wp_kab-500l` + `2x PTB-3000` + `2x wp_aa-8`) | None | **None (`1979+`)** | `wp_kab-500l`: unset (always available) | `KAB-500L` accepted **1975**, predating `ServiceDate=1979` ([Airwar.ru Su-24M](https://www.airwar.ru/enc/bomber/su24m.html)). |
+| Self-defense `wp_aa-8` (`R-60MK`) on 1979–1981 sorties | Always `wp_aa-8` | **Unchanged (`wp_aa-8`)** | `wp_aa-8`: unset / **`FOCDate=1982`** | Base `R-60` entered service in **1974** and `R-60M` in **1982**. Sea Power v0.9.3 contains only `wp_aa-8` (`R-60MK`, 44 kg); from 1982 onward (covering operational VVS/AV-MF service after the June 1983 acceptance decree) `wp_aa-8` is exact, while in the narrow 1979–1981 pre-acceptance window it serves as the Option A vanilla substitute for 1974 `R-60`. |
+
+## First-Order Weight & Station Analysis
+
+Per Andrey Fomin's monograph ([Fomin 1996, Frontline Bomber Su-24](https://djvu.online/file/cEizQCb8lLOxD)), [Moscow Aviation Institute Su-24M Technical Reference](https://oat.mai.ru/gal_la_2/la20_14/TXT_02.html), [Airwar.ru Su-24M](https://www.airwar.ru/enc/bomber/su24m.html), and [2FLY.KZ Su-24 Armament](https://www.2fly.kz/bombardirovschiki/vooruzhenie-su-24):
+
+- **Weights:** Empty mass `~21,200–22,300 kg` (Sea Power `EmptyMass=21200.0`), internal fuel `9,800 kg` (`MaxFuel=9800.0`), maximum takeoff weight `39,700 kg`, maximum external combat payload **`8,000 kg`** (heaviest practical bomb load `38x FAB-250 M-54` = `7,290 kg`).
+- **8 External Hardpoints (Sea Power Station Mapping vs. Real Soviet Station Numbering):**
+  - `Station1` & `Station4` (real №1 & №2, fixed inner wing glove pylons): heavy wet stations cleared for `2x PTB-3000` (3,050 L, `~2,570 kg` full each), `BD4-U` (`FAB-1500`), `AKU-58-1` (`Kh-29L/T`, `Kh-58`, `Kh-59`), `MBD3-U6-68` (`3x FAB-250 M-62` per rack due to M-62 bomb length), and twin racks (`2x FAB-500 M-62`, `2x B-8M1`, `2x O-25`/`S-25`).
+  - `Station2` & `Station3` (real №3 & №4, lateral rear fuselage): `BD3-U` single (`FAB-500`, `RBK-500`, `KAB-500L`) or twin (`2x FAB-250 M-62`).
+  - `Station5` (real №7, forward centerline fuselage): `BD4-U` (`FAB-1500`), `BD3-U` (`FAB-250`/`500`, `RBK-500`), or specialized guidance/targeting pods (`APK-9` for `Kh-59`, `L-080/L-081 Fantasmagoria` for `Kh-58`).
+  - `Station6` (real №8, rear centerline fuselage): `AKU-58-1` (3rd `Kh-29L`/`Kh-29T`), `BD3-U` (`FAB-250`/`500`, `RBK-500`, `KAB-500L`), or wet `PTB-2000` (1,860 L — absent in vanilla Sea Power).
+  - `Station7` & `Station8` (real №5 & №6, outer swiveling wing pylons, **500 kg max each**): `APU-60` single (`2x R-60/R-60M`) or `APU-60-2`/`P-62` twin (`4x R-60/R-60M`), `1x FAB-500 M-62`, `1x O-25`/`S-25` (`~370–410 kg`), or `APU-68UM2` (`Kh-25/Kh-25ML`, `300 kg`).
+- **Loadout Mass Verification (All Within 8,000 kg Max External Load):**
+  - `Default` / `AntiShipPrecision`: `2x 930 + 260 + 2x 44 = 2,208 kg`
+  - `Strike`: `12x 227 + 2x 44 = 2,812 kg`
+  - `StrikeLongRange`: `2x 2,570 + 4x 227 + 2x 44 = 6,136 kg`
+  - `StrikePrecision`: `3x 660 + 2x 44 = 2,068 kg`
+  - `StrikeHeavy`: `10x 500 = 5,000 kg`
+  - `StrikeDemo`: `3x 1,500 + 2x 44 = 4,588 kg`
+  - `CAS`: `4x 376 + 4x 500 + 4x 44 = 3,680 kg`
+  - `AntiArmor`: `6x ~420 = ~2,520 kg`
+  - `AntiShip`: `3x 680 + 2x 44 = 2,128 kg`
+  - `AntiShipLongRange`: `2x 2,570 + 3x 500 + 2x 44 = 6,728 kg`
+  - `SEAD`: `2x 640 + 260 + 2x 44 = 1,628 kg`
+
+## Loadout Audit (Vanilla vs. Modded)
+
+Vanilla `AvailableLoadouts` had 14 slots; modded `AvailableLoadouts` retains 12 historically verified slots (`Strike,StrikeLongRange,StrikePrecision,StrikeHeavy,StrikeDemo,CAS,AntiArmor,AntiShip,AntiShipLongRange,AntiShipPrecision,SEAD,Gun`) plus `Default`, `Ferry`, and `Empty`.
+
+| Loadout Key | Vanilla Stores | Modded Stores | Verdict & Rationale |
+|---|---|---|---|
+| `Empty` / `Gun` | Clean / internal 23 mm `GSh-6-23M` (500 rds) | Unchanged | `HISTORICAL_VERIFIED`. Standard clean / cannon-only configuration ([Airwar.ru Su-24M](https://www.airwar.ru/enc/bomber/su24m.html)). |
+| `Ferry` | `2x PTB-3000` (St1/4); **bug: `AKU58` visible** | `2x PTB-3000` (St1/4); **`AKU58` added to `SubModelsToHide`** | `HISTORICAL_VERIFIED`. Standard 2-tank ferry config (`PTB-2000` centerline tank logged as `OMITTED` asset gap). |
+| `Default` | `2x Kh-59` (St1/4) + `1x APK-9` (St5) + `2x R-60MK` (St7/8) | Unchanged | `HISTORICAL_VERIFIED`. Signature `Su-24M` standoff load; preserves vanilla mission `Northern Vigil.ini` (dated 1 June 1988) ([Markovskiy and Perov](https://ukr.bulletpicker.com/pdf/%D0%A1%D0%BE%D0%B2%D0%B5%D1%82%D1%81%D0%BA%D0%B8%D1%85%20%D0%90%D0%B2%D0%B8%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D1%8B%D0%B5%20%D0%A0%D0%B0%D0%BA%D0%B5%D1%82%D1%8B%20%D0%92%D0%BE%D0%B7%D0%B4%D1%83%D1%85-%D0%B7%D0%B5%D0%BC%D0%BB%D1%8F.pdf)). |
+| `Strike` | `12x FAB-250` (St1–6 via `MBD3-U6-68` & twin racks) + `2x R-60MK` (St7/8) | Unchanged | `HISTORICAL_VERIFIED`. Matches 3-bomb `MBD3-U6-68` limit for longer `FAB-250 M-62` bombs (up to 14x max) plus self-defense AAMs ([Oruzhie.info Su-24M](http://oruzhie.info/voennye-samolety/144-su-24); [Airwar.ru Su-24M](https://www.airwar.ru/enc/bomber/su24m.html)). |
+| `StrikeLongRange` | `2x PTB-3000` (St1/4) + `4x FAB-250` (St2/3/5/6) + `2x R-60MK` (St7/8); **bug: `AKU58` visible** | Same stores; **`AKU58` added to `SubModelsToHide`** | `HISTORICAL_VERIFIED`. Standard tanked fuselage bombing load; fixes floating `AKU58` ejector racks under drop tanks. |
+| `StrikePrecision` | Mixed `2x Kh-29L` (St1/4) + `1x Kh-29T` (St6) + `2x Kh-25` (St7/8) | **`3x Kh-29L` (St1/4/6) + `2x R-60MK` (St7/8)**; **`LoadoutDate_StrikePrecision=1980`** | `HISTORICAL_VERIFIED`. Replaces unverified 3-missile mix with documented homogeneous `3x Kh-29L` (`AKU-58-1`) + `2x R-60M` strike load ([Fomin 1996](https://djvu.online/file/cEizQCb8lLOxD); [Aviatsiya i Kosmonavtika 1995/06](http://www.libma.ru/transport_i_aviacija/aviacija_i_kosmonavtika_1995_06/p35.php); [929th GLITs MO](https://niivvs.narod.ru/history10.html)). |
+| `StrikeHeavy` | `10x FAB-500 M-62` (twin St1/4 + single St2/3/5/6/7/8) | Unchanged | `HISTORICAL_VERIFIED`. Exact documented `10x FAB-500 M-62` configuration ([Airwar.ru Su-24M](https://www.airwar.ru/enc/bomber/su24m.html); [Oruzhie.info Su-24M](http://oruzhie.info/voennye-samolety/144-su-24)). |
+| `StrikeDemo` | `3x FAB-1500 M-54` (St1/4/5) + `2x R-60MK` (St7/8); **bug: `AKU58` visible** | Same stores; **`AKU58` added to `SubModelsToHide`** | `HISTORICAL_VERIFIED`. Exact documented `3x FAB-1500` on `BD4-U` (combat-proven in Afghanistan); fixes floating `AKU58` racks ([VAUL Afghanistan Su-24](https://vaul.ru/izdatelstvo/letchiki-o-poletakh-rasskazy/su-24-v-afganistane); [Airwar.ru Su-24M](https://www.airwar.ru/enc/bomber/su24m.html)). |
+| `CAS` | `4x B-8M1` (St1/4 twin) + `4x RBK-500` (St2/3/5/6) + `4x R-60MK` (St7/8 `APU-60-2`) | Unchanged | `HISTORICAL_VERIFIED`. Confirmed twin `B-8M1` carriage on inner wings, fuselage `RBK-500`, and twin `APU-60-2`/`P-62` `4x R-60M` ([Moscow Aviation Institute Su-24M](https://oat.mai.ru/gal_la_2/la20_14/TXT_02.html); [Airwar.ru Su-24M](https://www.airwar.ru/enc/bomber/su24m.html)). |
+| `AntiArmor` | `6x S-25` (twin St1/4 + single St7/8) | Unchanged | `HISTORICAL_VERIFIED`. Exact documented `6x O-25` / `S-25` heavy rocket configuration ([Airwar.ru Su-24M](https://www.airwar.ru/enc/bomber/su24m.html); [Russian Wikipedia Su-24](https://ru.wikipedia.org/wiki/%D0%A1%D1%83-24)). |
+| `AntiShip` | Mixed `2x Kh-29T` (St1/4) + `3x KAB-500L` (St2/3/6) + `2x R-60MK` (St7/8); **bug: `SalvoFireAmount=wp_fab-500,4`** | **`3x Kh-29T` (St1/4/6) + `2x R-60MK` (St7/8)**; bogus `SalvoFireAmount` removed; **`LoadoutDate_AntiShip=1980`** | `HISTORICAL_VERIFIED`. Replaces unverified mixed TV/LGB load with documented homogeneous `3x Kh-29T` fire-and-forget ASM load used by VVS/AV-MF ([Fomin 1996](https://djvu.online/file/cEizQCb8lLOxD); [Aviaport Kh-29](https://www.aviaport.ru/news/749023/)). |
+| `AntiShipLongRange` | `2x PTB-3000` (St1/4) + `3x KAB-500L` (St2/3/6) + `2x R-60MK` (St7/8); **bug: `AKU58` visible** | Same stores; **`AKU58` added to `SubModelsToHide`** | `HISTORICAL_VERIFIED`. Documented ventral `KAB-500L` carriage with inner-wing drop tanks and self-defense AAMs ([AviaDejaVu Su-24M](https://aviadejavu.ru/Site/Crafts/Craft21191.htm); [Airwar.ru Su-24M](https://www.airwar.ru/enc/bomber/su24m.html)). |
+| `AntiShipPrecision` | `2x Kh-59` (St1/4) + `1x APK-9` (St5) + `2x R-60MK` (St7/8) | Same stores; **`LoadoutDate_AntiShipPrecision=1980`** | `HISTORICAL_VERIFIED`. Exact documented `Kh-59` + `APK-9` standoff load ([Markovskiy and Perov](https://ukr.bulletpicker.com/pdf/%D0%A1%D0%BE%D0%B2%D0%B5%D1%82%D1%81%D0%BA%D0%B8%D1%85%20%D0%90%D0%B2%D0%B8%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D1%8B%D0%B5%20%D0%A0%D0%B0%D0%BA%D0%B5%D1%82%D1%8B%20%D0%92%D0%BE%D0%B7%D0%B4%D1%83%D1%85-%D0%B7%D0%B5%D0%BC%D0%BB%D1%8F.pdf); [Project Orlan Kh-59](https://projectorlan.com/articles/kh-59.html)). |
+| `SEAD` | `2x Kh-58` (St1/4) + `2x KAB-500L` (St2/3) + `1x Fantasmagoria` (St5) + `2x R-60MK` (St7/8) | **`2x Kh-58` (St1/4) + `1x Fantasmagoria` (St5) + `2x R-60MK` (St7/8)**; **`LoadoutDate_SEAD=1980`** | `HISTORICAL_VERIFIED`. Removes unverified simultaneous `KAB-500L` overflight bombs to match pure documented Soviet `Kh-58` + `L-080/L-081 Fantasmagoria` standoff SEAD load ([Airwar.ru Kh-58U](https://airwar.ru/weapon/avz/x58u.html); [TsKBA Enterprise History](https://oboron-prom.ru/page,24,predpriyatiya-351-400.html)). |
+| `SEADLongRange` | `2x PTB-3000` + `2x RBK-250` + `Fantasmagoria` + `2x Kh-25MP`; bugs: `SalvoFireAmount=wp_rbk-500,1`, `AKU58` visible | **Removed** | Unhistorical: `Kh-25MP` required `BA-58 Vyuga`/`Vyuga-17` (`MiG-27`, `Su-17M3/M4`), NOT `L-080/L-081 Fantasmagoria` ([Russian Aviation Museum Kh-25M](https://xn--80aafy5bs.xn--p1ai/aviamuseum/dvigateli-i-vooruzhenie/aviatsionnoe-vooruzhenie/sssr/aviatsionnye-rakety/upravlyaemye-rakety/ur-vozduh-poverhnost/takticheskaya-aviatsionnaya-raketa-h-25/takticheskaya-aviatsionnaya-raketa-h-25m/); [GRAU Index L-077/L-080](https://cdck-file-uploads-us1.s3.dualstack.us-west-2.amazonaws.com/flex016/uploads/cartridgecollectors/original/3X/a/6/a6eb80e6c6e78ae788fd11e38e3344a9b06a6f87.pdf)). Furthermore, `Kh-58` and `PTB-3000` compete for Stations 1 & 4, and centerline `PTB-2000` is missing in vanilla v0.9.3. Zero vanilla missions reference this key. |
+| `Recon` | `2x PTB-3000` + `wp_pod_kkrm_vrecon` (St5) + `2x R-60MK` (St7) + `wp_pod_tangazh_elint` (St8); bug: `AKU58` visible | **Removed** | Unhistorical: `SRS-14 Tangazh` belonged strictly to the dedicated unarmed `Su-24MR` (centerline station №8, never outer wing) and `KKR-M` belonged to `Su-17M3R/M4R` ([Airwar.ru Su-24MR](https://airwar.ru/enc/spy/su24mr.html); [GlobalSecurity Su-24MR](https://www.globalsecurity.org/military/world/russia/su-24mr.htm); [CombatAVIA Su-24](https://www.combatavia.info/index2su24.html)). Zero vanilla missions reference this key. |
+
+## Vanilla Mission Compatibility Check
+
+- Searched all vanilla `StreamingAssets\original\missions\**\*.ini` files for `wp_su-24m`.
+- Only one mission references `wp_su-24m`: `original\missions\NATO\Northern Vigil.ini` (line 77 `Date=1988,6,1`, line 421 `wp_su-24m=Default,8`).
+- `Default` is unchanged and `Northern Vigil.ini` is unaffected by removing `SEADLongRange` and `Recon` or adding `1980` date gates.
+
+## Visual Inspection Checklist (In-Game Unit Reference)
+
+Pending user visual verification in Sea Power Unit Reference for `wp_su-24m`:
+1. Confirm `AvailableLoadouts` lists the 12 verified entries (no `SEADLongRange`, no `Recon`) plus `Default`, `Ferry`, `Empty`.
+2. Confirm `AKU58` ejector racks are **hidden** (no floating racks under drop tanks or bombs) on `Ferry`, `StrikeLongRange`, `StrikeDemo`, and `AntiShipLongRange`.
+3. Confirm `AKU58` ejector racks are **visible** and cleanly aligned on `Default`, `StrikePrecision` (`3x Kh-29L` on St1/4/6 + `2x R-60MK` on St7/8), `AntiShip` (`3x Kh-29T` on St1/4/6 + `2x R-60MK` on St7/8), `AntiShipPrecision`, and `SEAD` (`2x Kh-58` + `Fantasmagoria` + `2x R-60MK`, no `KAB-500L`).
+4. Confirm `LoadoutDate_*` tooltips show `1980` on `StrikePrecision`, `AntiShip`, `AntiShipPrecision`, and `SEAD`.
+
+## Primary & Authoritative Sources
+
+- Andrey Fomin, *Фронтовой бомбардировщик Су-24* (1996): https://djvu.online/file/cEizQCb8lLOxD
+- Viktor Markovskiy & Konstantin Perov, *Советские авиационные ракеты «воздух-земля»* (Exprint, 2005): https://ukr.bulletpicker.com/pdf/%D0%A1%D0%BE%D0%B2%D0%B5%D1%82%D1%81%D0%BA%D0%B8%D1%85%20%D0%90%D0%B2%D0%B8%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D1%8B%D0%B5%20%D0%A0%D0%B0%D0%BA%D0%B5%D1%82%D1%8B%20%D0%92%D0%BE%D0%B7%D0%B4%D1%83%D1%85-%D0%B7%D0%B5%D0%BC%D0%BB%D1%8F.pdf
+- Mikhail Pervov, *Отечественное ракетное оружие 1946–2000*: https://litresp.ru/chitat/ru/%D0%9F/pervov-mihail/otechestvennoe-raketnoe-oruzhie/13
+- 929th GLITs MO RF (State Flight Test Center) History (Kh-29L/T 1980): https://niivvs.narod.ru/history10.html
+- *Крылья Родины* 2009 No. 12 (Su-24M development and trials timeline): https://archive.org/stream/krylya-rodiny-1957-2010/2009,%20N12/%D0%9A%D1%80%D1%8B%D0%BB%D1%8C%D1%8F%20%D0%A0%D0%BE%D0%B4%D0%B8%D0%BD%D1%8B%202009_12_djvu.txt
+- *Авиация и космонавтика* 1995 No. 06 (Su-24M SUO-1-6M and standard loads): http://www.libma.ru/transport_i_aviacija/aviacija_i_kosmonavtika_1995_06/p35.php
+- Moscow Aviation Institute (MAI), Su-24M Technical Reference: https://oat.mai.ru/gal_la_2/la20_14/TXT_02.html
+- Airwar.ru Encyclopedia — Su-24M, Su-24MR, Kh-58U: https://www.airwar.ru/enc/bomber/su24m.html ; https://airwar.ru/enc/spy/su24mr.html ; https://airwar.ru/weapon/avz/x58u.html
+- Russian Aviation Museum (Kh-25M / Kh-25MP `Vyuga` pairing): https://xn--80aafy5bs.xn--p1ai/aviamuseum/dvigateli-i-vooruzhenie/aviatsionnoe-vooruzhenie/sssr/aviatsionnye-rakety/upravlyaemye-rakety/ur-vozduh-poverhnost/takticheskaya-aviatsionnaya-raketa-h-25/takticheskaya-aviatsionnaya-raketa-h-25m/
+- TsKBA Enterprise History (`L-080/L-081 Fantasmagoria` for `Kh-58`): https://oboron-prom.ru/page,24,predpriyatiya-351-400.html
+- GRAU Index Tables (`L-077` `PRGS-1VP` / `L-080` `Fantasmagoria-A`): https://cdck-file-uploads-us1.s3.dualstack.us-west-2.amazonaws.com/flex016/uploads/cartridgecollectors/original/3X/a/6/a6eb80e6c6e78ae788fd11e38e3344a9b06a6f87.pdf
+- VAUL Afghanistan Su-24 Combat Account (`3x FAB-1500`): https://vaul.ru/izdatelstvo/letchiki-o-poletakh-rasskazy/su-24-v-afganistane
+- Project Orlan (`Kh-59 Ovod` + `APK-9`): https://projectorlan.com/articles/kh-59.html
+- CombatAVIA Su-24 / Su-24MR & GlobalSecurity Su-24MR: https://www.combatavia.info/index2su24.html ; https://www.globalsecurity.org/military/world/russia/su-24mr.htm
+- AviaDejaVu Su-24M (`KAB-500L` ventral pylon & AV-MF service): https://aviadejavu.ru/Site/Crafts/Craft21191.htm
