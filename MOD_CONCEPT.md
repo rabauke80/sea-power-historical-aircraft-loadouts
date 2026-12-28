@@ -9,7 +9,7 @@ The mod replaces unverified, game-balanced, or anachronistic vanilla aircraft we
 1. **Zero inference:** Every weapon, pylon assignment, rack configuration, external tank, sensor/ECM pod, and operational date must trace to a verifiable primary or authoritative historical source.
 2. **Explicit uncertainty flags:** Where historical sources are genuinely ambiguous or where Sea Power's engine/3D asset set prevents a 1:1 recreation, an authentic configuration may be used only if explicitly flagged as `AUTHENTIC_FLAGGED` with the exact evidence boundary and engine constraint documented.
 3. **Full engine and ecosystem compatibility:** The mod ships as pure INI configuration data (zero compiled DLLs), preserves vanilla loadout keys used by scenarios and campaigns, leverages Sea Power's native `DateBased_*` and `LoadoutDate_*` timeline mechanics, and adheres strictly to Valve's Steam Workshop rules and Triassic Games' official modding guidelines.
-4. **Open, auditable version control:** Once local loadout editing is authorized, all mod files, per-aircraft research dossiers, and validation tooling will be stored and tracked in [github.com/rabauke80/sea-power-historical-aircraft-loadouts](https://github.com/rabauke80/sea-power-historical-aircraft-loadouts).
+4. **Open, auditable version control:** All mod files, per-aircraft research dossiers, and validation tooling are stored and tracked in [github.com/rabauke80/sea-power-historical-aircraft-loadouts](https://github.com/rabauke80/sea-power-historical-aircraft-loadouts).
 
 ---
 
@@ -18,12 +18,12 @@ The mod replaces unverified, game-balanced, or anachronistic vanilla aircraft we
 ### Historical Integrity Principles
 - **Primary sources outrank secondary summaries:** Official flight manuals (NATOPS, USAF Tech Orders `-1` and `-34-1-1`, Royal Navy/RAF Air Publications, Soviet Flight/Armament Manuals, official military histories, and archival photographs) take precedence over encyclopedias, reference monographs, and web databases.
 - **No silent extrapolation:** A weapon certified on a different variant, air force, or decade is never assigned by analogy. For example, USAF F-4E ordnance is not assumed valid for JASDF F-4EJ, IAF F-4E Kurnass, or IRIAF F-4E without operator-specific evidence.
-- **Variant and era discipline:** Loadouts must match the exact vanilla airframe variant (for example `usn_f-14a`, `rn_frs1`, `wp_su-24a` vs. `wp_su-24m`) and reflect operational IOC/FOC timelines via Sea Power's native date-gating system rather than anachronistic "best-ever" stores.
+- **Variant and era discipline:** Loadouts must match the exact vanilla airframe variant (for example `usn_f-14a`, `rn_frs1`, `wp_su-24a` vs. `wp_su-24m`) and reflect operational IOC/FOC timelines via Sea Power's native date-gating system rather than anachronistic "best-ever" stores. Every `DateBased_*` and `LoadoutDate_*` year must also be reconciled against Sea Power's per-munition `IOCDate` and `FOCDate` values in `original\ammunition\*.ini`.
 - **Physical and operational realism:** Every loadout must satisfy real-world airframe constraints: pylon stress limits, wiring/bus compatibility (wet pylons for drop tanks, MIL-STD-1553 or dedicated missile stations, laser/radar guidance pods), carrier launch/recovery weight limits (bringback weight), asymmetric load rules, and doctrinal sortie profiles.
 
 ### Software and Modding Architecture Principles
 - **Never modify `StreamingAssets\original`:** Per the official [Sea Power EA Manual](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1286220/manuals/9d1acaf69b93dc4b95044ce5894476713ea1bb0e/SeaPower_Manual_en003.pdf?t=1773348754), base game files must remain untouched. All changes live in an isolated mod directory mirroring `original`'s folder hierarchy.
-- **Minimal override surface:** Prefer selective INI override mechanisms (`#!extend` / file layers introduced in Sea Power v0.9.0) where verified to work cleanly, so future Triassic Games updates to flight models, radar parameters, damage models, or 3D meshes are not silently overwritten.
+- **Controlled full-file override surface (Locked in Phase 0):** Per `docs/PHASE0_SPIKE.md`, each modified aircraft uses a full-file override copied verbatim from vanilla v0.9.3 `original\aircraft\<id>.ini`, with edits strictly confined to `[WeaponSystems]` and `[WeaponSystem*]` loadout blocks (never altering `[Performance]`, `[SensorSystems]`, `[Models]`, `[Submodels]`, or `[Damage]`). Patch reconciliation against future Sea Power builds is performed cleanly via `git diff --no-index`.
 - **Contract preservation:** Vanilla scenarios, Task Force Mode campaigns, and third-party mods (such as Bungalow's Dynamic Campaign Mod) reference aircraft loadout names verbatim via `FlightDeck_ReadyUpTask*` and `AllowedLoadouts`. Existing vanilla loadout keys must never be removed or renamed silently.
 - **Reproducible, diffable data:** Every `.ini` edit maps 1:1 to a structured per-aircraft research record with full bibliographic citations and a verification status tag.
 
@@ -96,16 +96,16 @@ Direct file inspection already surfaced minor vanilla inconsistencies that shoul
 
 | Tier | Source Class | Examples | Permissible Use |
 |---|---|---|---|
-| **Tier 1 (Primary Official)** | Operator flight, weapons, and tactical manuals; official government/military archives | USN NATOPS (`NAVAIR 01-*`), USAF `-1` / `-34-1-1` Tactical Manuals, RN/RAF AP manuals, SAC/TAC/USAFE Standard Conventional Load (SCL) tables, Soviet RLE/armament manuals, declassified DoD/MoD/CIA/DIA reports, official war diaries | Authoritative proof for `VERIFIED_HISTORICAL` |
-| **Tier 2 (Primary Visual & Documentary)** | Dated archival combat/operational photography with identified unit, location, and date; official squadron histories and cruise books | National Archives (NARA), IWM, Defense Visual Information Distribution Service (DVIDS), Navy History and Heritage Command (NHHC), verified cruise books | Confirms actual operational carriage and station symmetry; pairs with Tier 1 for `VERIFIED_HISTORICAL` |
-| **Tier 3 (Authoritative Secondary)** | Peer-reviewed or defense-historian monographs citing primary archives | Norman Friedman, Yefim Gordon / Dmitriy Komissarov (Soviet aircraft), Tony Holmes / Osprey Combat Aircraft (where citing primary logs), Jane's All the World's Aircraft (contemporaneous annual editions), Royal Navy Falklands official histories | Acceptable for `VERIFIED_HISTORICAL` when cross-corroborated by >=2 independent Tier 3 sources or a Tier 1/2 source; single-source Tier 3 claims without primary citation are flagged `AUTHENTIC_FLAGGED` |
+| **Tier 1 (Primary Official)** | Operator flight, weapons, and tactical manuals; official government/military archives | USN NATOPS (`NAVAIR 01-*`), USAF `-1` / `-34-1-1` Tactical Manuals, RN/RAF AP manuals, SAC/TAC/USAFE Standard Conventional Load (SCL) tables, Soviet RLE/armament manuals, declassified DoD/MoD/CIA/DIA reports, official war diaries | Authoritative proof for `HISTORICAL_VERIFIED` |
+| **Tier 2 (Primary Visual & Documentary)** | Dated archival combat/operational photography with identified unit, location, and date; official squadron histories and cruise books | National Archives (NARA), IWM, Defense Visual Information Distribution Service (DVIDS), Navy History and Heritage Command (NHHC), verified cruise books | Confirms actual operational carriage and station symmetry; pairs with Tier 1 for `HISTORICAL_VERIFIED` |
+| **Tier 3 (Authoritative Secondary)** | Peer-reviewed or defense-historian monographs citing primary archives | Norman Friedman, Yefim Gordon / Dmitriy Komissarov (Soviet aircraft), Tony Holmes / Osprey Combat Aircraft (where citing primary logs), Jane's All the World's Aircraft (contemporaneous annual editions), Royal Navy Falklands official histories | Acceptable for `HISTORICAL_VERIFIED` when cross-corroborated by >=2 independent Tier 3 sources or a Tier 1/2 source; single-source Tier 3 claims without primary citation are flagged `AUTHENTIC_FLAGGED` |
 | **Tier 4 (Disallowed as Sole Evidence)** | Wikipedia, forums, other video game wikis (DCS, War Thunder, CMO), AI summaries, unattributed blogs | Wikipedia articles, Reddit posts, unsourced modeling threads | **Never cited as proof.** May only be used as a discovery index to locate Tier 1–3 primary references. |
 
 ### Four-State Classification Framework
 
-Every single loadout on every aircraft receives exactly one classification tag in its research dossier and in-file INI comment header:
+Every single loadout on every aircraft receives exactly one classification tag in its research dossier and in-file INI comment header. Whenever primary documentation permits, strict `HISTORICAL_VERIFIED` is prioritized over `AUTHENTIC_FLAGGED`:
 
-1. **`VERIFIED_HISTORICAL`**
+1. **`HISTORICAL_VERIFIED`**
    - Exact aircraft variant, operator, operational period, ordnance types, quantities, and station/pylon positions are confirmed by Tier 1/2 sources (or corroborated Tier 3 sources referencing primary documentation).
    - No unverified substitutions.
 
@@ -119,9 +119,9 @@ Every single loadout on every aircraft receives exactly one classification tag i
 4. **`UNARMED_NO_LOADOUT`**
    - Applies to verified unarmed civilian or non-combat military airframes where zero offensive ordnance loadouts is historically correct.
 
-### Per-Aircraft Research Dossier Template (Stored in `docs/research/`)
+### Per-Aircraft Research Dossier & Approval Gate (Stored in `docs/research/`)
 
-Before any aircraft `.ini` file is edited, a Markdown dossier (`docs/research/<faction>/<aircraft_id>.md`) must be completed and reviewed:
+Before any aircraft `.ini` file is edited, a structured **Finding / Verdict / Proposed Change** audit is presented and explicitly approved, and its Markdown dossier (`docs/research/<faction>/<aircraft_id>.md`) is recorded:
 
 ```markdown
 # Research Dossier: <aircraft_id> (<Official Designation & Operator>)
@@ -139,7 +139,7 @@ Before any aircraft `.ini` file is edited, a Markdown dossier (`docs/research/<f
 
 ## Verified Loadouts
 ### <LoadoutKey> (e.g., AirToAir)
-- Classification: VERIFIED_HISTORICAL | AUTHENTIC_FLAGGED
+- Classification: HISTORICAL_VERIFIED | AUTHENTIC_FLAGGED
 - Operational Era / Date Gating: <LoadoutDate / DateBased transitions>
 - Station-by-Station Breakdown:
   - Station 1: <weapon + rack> — [Citation]
@@ -174,11 +174,18 @@ From direct inspection of `original\aircraft\usn_f-14a.ini`, `usn_a-6e.ini`, `rn
   - Weapons declare `Mass` (kg, directly impacting aircraft range calculation), `AmmoPoints`, `IOCDate`, `FOCDate`, and optional `SupplyCategory` (`Harpoon`, `AirTorpedo`, `SovietAdvancedASM`, `AdvancedARM`, `Ovod`, `Phoenix`, `AM39`).
   - Drop tanks declare `Type=Fueltank` and `Fuel=<kg>` (and must be checked carefully — for example, `usn_tank_267_f-14.ini` carries a vanilla comment noting `Fuel=1636` because its single mesh originally doubled fuel).
 
-### Override Strategy and Phase 0 Technical Spike
-Sea Power supports INI meta-commands (`#!alias`, `#!copy`, `#!prepend`, `#!extend` — verified in `original\aircraft\raf_victor_k2.ini` using `#!copy`) as well as v0.9.0 **file layers** for selective overrides ([Sea Power v0.9.0 Steam News](https://store.steampowered.com/news/app/1286220/view/671759271402144728)).
+### Override Strategy (Locked in Phase 0 Spike)
+Sea Power supports INI meta-commands (`#!alias`, `#!copy`, `#!prepend`, `#!extend` — verified in `original\aircraft\raf_victor_k2.ini` using `#!copy`) as well as v0.9.0 **file layers** ([Sea Power v0.9.0 Steam News](https://store.steampowered.com/news/app/1286220/view/671759271402144728)).
 
-- **Preferred architecture:** Use `#!extend` / selective file-layer overrides for each modified `aircraft/<id>.ini` so non-loadout sections (`[Performance]`, `[SensorSystems]`, `[Models]`, `[Damage]`, etc.) stay inherited from `original` across game patches.
-- **Critical Phase 0 verification test:** Because `#!extend` merges keys on top of the base file, removing a weapon from a vanilla station (e.g., emptying `Station5` that vanilla populates) must be tested directly in Sea Power v0.9.3 (testing `Station5=` empty assignment vs. full section override vs. full file override). No override convention will be locked until empirically verified in-game.
+- **Locked architecture (`docs/PHASE0_SPIKE.md`):** Each modified aircraft ships as a **full-file override** copied verbatim from vanilla v0.9.3 `original\aircraft\<id>.ini`, with edits strictly confined to `[WeaponSystems]` and `[WeaponSystem*]` blocks. Full-file overrides guarantee clean station removal, loadout-key deletion, and deterministic parsing across vanilla Sea Power and third-party campaign tools without `#!extend` key-merge leftovers. Patch maintenance across future game builds uses `git diff --no-index` against updated `original\aircraft\*.ini`.
+
+### Empirical Engine & 3D Asset Guardrails (Phase 1 Learnings)
+Direct in-game verification across the five Phase 1 pilot airframes established four mandatory engineering rules for all subsequent phases:
+
+1. **`Default` vs. `AvailableLoadouts=` UI visibility:** Sea Power's Unit Reference, Flight Deck UI, and Dynamic Campaign Mod only expose keys listed in `AvailableLoadouts=` (0/143 vanilla aircraft include `Default` in `AvailableLoadouts`). Any signature loadout assigned to `Default` (such as `usn_f-14a` 2-3-2 Fleet CAP) must also be mapped to an explicit `AvailableLoadouts=` key (e.g., `AirToAirLongRange`) so players can select it.
+2. **Per-munition `IOCDate` / `FOCDate` reconciliation:** Every `DateBased_*` transition year and `LoadoutDate_*` gate must be cross-checked against Sea Power's `IOCDate` and `FOCDate` fields in `original\ammunition\*.ini` alongside primary historical sources.
+3. **`SubModelsToHide` 3D geometry rule:** Never assume a submodel's 3D role from its INI identifier alone. Sea Power reuses submodel meshes across store types — for example, `[AKU58]` (`wp_su-24M_AKU-58`) on `wp_su-24m` and `wp_su-24a` is the shared single-store inner-wing pylon adapter bridging the wing glove to `PTB-3000` drop tanks, `FAB-1500` bombs, and heavy missiles. Never add a submodel to `SubModelsToHide` unless vanilla already hides it under the same store/station type, or it is explicitly verified from a **front/side 3D angle** in-game (underside views alone can hide floating air gaps).
+4. **Vanilla INI/UI anomaly checks:** Audit every aircraft for phantom internal-bay store coordinates (e.g., `usn_sh-3h` vanilla `y=0.01` cabin sonobuoy stack), orphaned `SalvoFireAmount` lines referencing unequipped weapons (e.g., `wp_su-24m` `wp_fab-500`/`wp_rbk-500`), and vanilla localization quirks (e.g., `original\language_en\loadout_names.ini` line 45 has a trailing tab after `SEAD Advanced` that shifts `(YYYY)` tags past the dropdown width).
 
 ### Compatibility Contract
 1. **Standardized loadout keys first:** Map historical loadouts to the existing canonical keys in `original\language_en\loadout_names.ini` (`Default`, `Empty`, `Ferry`, `AirToAir`, `AirToAirLongRange`, `AirToAirIntercept`, `Strike`, `StrikeLongRange`, `StrikePrecision`, `StrikeHeavy`, `StrikeDemo`, `StrikeLowAlt`, `CAS`, `CASLight`, `AntiArmor`, `LandAttack`, `AntiShip`, `AntiShipLongRange`, `AntiShipPrecision`, `AntiShipHeavy`, `ASW`, `ASWHunter`, `ASWHunterLight`, `ASWKiller`, `ASWBomb`, `ASWLongRange`, `SEAD`, `SEADLongRange`, `SEADAdvanced`, `AEW`, `Recon`, `EW`, `Transport`, `Tanker`, `Gun`).
@@ -209,20 +216,18 @@ Every aspect of packaging, metadata, content licensing, and publication must com
 
 ## Repository Structure and GitHub Workflow
 
-Target remote repository: [https://github.com/rabauke80/sea-power-historical-aircraft-loadouts](https://github.com/rabauke80/sea-power-historical-aircraft-loadouts)
-Local workspace: `C:\Development\sea-power-historical-aircraft-loadouts`
+Remote repository: [https://github.com/rabauke80/sea-power-historical-aircraft-loadouts](https://github.com/rabauke80/sea-power-historical-aircraft-loadouts)
 
-(Note: No Git repository initialization, remote configuration, or extra file creation will be executed until explicitly authorized.)
-
-### Planned Repository Layout (When Implementation Begins)
+### Repository Layout
 
 ```text
-C:\Development\sea-power-historical-aircraft-loadouts\
+<repo-root>/
 ├── MOD_CONCEPT.md                  # Living architectural & historical specification (this file)
 ├── README.md                       # Public overview, installation, load order, and citation policy
 ├── CHANGELOG.md                    # Release history keyed to mod version & Sea Power build
-├── LICENSE                         # Clear license for research notes & INI configs
+├── LICENSE                         # Apache-2.0 (applies to original loadout edits, dossiers & scripts; base-game Sea Power INI data remains Triassic Games / MicroProse IP)
 ├── docs/
+│   ├── PHASE0_SPIKE.md             # Empirical Phase 0 override architecture decision record
 │   ├── VERIFICATION_MATRIX.md      # Master 143-aircraft status tracker (tier, flags, build tested)
 │   ├── ASSET_GAPS.md               # Documented historical weapons absent from vanilla 471 munitions
 │   ├── SOURCES.md                  # Master bibliography with full URLs / archival identifiers
@@ -238,7 +243,7 @@ C:\Development\sea-power-historical-aircraft-loadouts\
 ├── mod/                            # Clean, self-contained Steam Workshop payload ONLY
 │   ├── _info.ini                   # Official metadata + [Compatibility] ApproximateVersion=0.9.3
 │   ├── preview.jpg                 # < 1 MB square Workshop thumbnail
-│   └── aircraft/                   # Selective INI overrides mirroring original/aircraft/
+│   └── aircraft/                   # Full-file INI overrides mirroring original/aircraft/ (loadout sections only edited)
 ├── workshop/
 │   ├── description.bbcode          # Steam Workshop BBCode description (linking GitHub & citations)
 │   └── changenote.txt              # Concise plain-ASCII note for in-game Create Mod uploader
@@ -247,20 +252,24 @@ C:\Development\sea-power-historical-aircraft-loadouts\
     └── sync_to_game.ps1            # Copies ONLY mod/ to StreamingAssets/rubbeldiekatz_historical_aircraft_loadouts/ (never touches original/)
 ```
 
-### Planned `_info.ini` Template
+### `_info.ini` Metadata
 
 ```ini
 [Language_en]
 Name=Historical Aircraft Loadouts
-Description=Source-verified, historically accurate aircraft loadouts for Sea Power vanilla aircraft. Full research dossiers and citations: https://github.com/rabauke80/sea-power-historical-aircraft-loadouts
+Description=Source-verified, historically accurate aircraft loadouts for Sea Power vanilla aircraft. Research dossiers and citations: https://github.com/rabauke80/sea-power-historical-aircraft-loadouts
 
 [Compatibility]
+;ApproximateVersion checks MAJOR and MINOR match and accepts higher PATCH versions.
 ApproximateVersion=0.9.3
 ```
 
+### Licensing & IP Boundary
+- The repository is licensed under **Apache-2.0**, covering all original loadout edits, research dossiers, documentation, and validation/sync scripts.
+- Underlying base-game Sea Power `.ini` content retained inside full-file overrides remains the intellectual property of Triassic Games and MicroProse Software and is distributed solely for non-commercial Sea Power modding in compliance with MicroProse and Steam Workshop terms.
+
 ### Git Workflow & Quality Gates
-- **Branching:** `main` holds only verified, in-game-tested releases. Each faction batch or aircraft group is developed on a feature branch (e.g., `research/usn-carrier-wing`, `feat/rn-falklands-1982`).
-- **Commit granularity:** One aircraft (or tightly coupled variant family, such as `wp_su-24a` + `wp_su-24m`) per commit, pairing the `docs/research/<prefix>/<id>.md` dossier with its `mod/aircraft/<id>.ini` change so every line of INI has traceable provenance in Git history.
+- **Branching & commits:** Verified, validated aircraft overrides and their research dossiers are committed per aircraft (or tightly coupled variant family, such as `wp_su-24a` + `wp_su-24m`) directly to `main` (or via short-lived batch branches for larger faction passes), pairing `docs/research/<prefix>/<id>.md` with `mod/aircraft/<id>.ini` so every INI line has traceable provenance in Git history.
 - **Automated pre-release validation (`validate_mod.ps1`):**
   1. Verify every referenced ammunition ID exists in `original\ammunition\*.ini`.
   2. Verify every `|<RackTag>` offset exists as `<RackTag>Positions` in the target aircraft's `[WeaponSystemN]`.
@@ -268,21 +277,25 @@ ApproximateVersion=0.9.3
   4. Verify no vanilla mission/campaign `FlightDeck_ReadyUpTask` or `AllowedLoadouts` key was broken.
   5. Verify every modified aircraft has a completed dossier in `docs/research/` with zero uncited claims and every `AUTHENTIC_FLAGGED` item explicitly documented.
   6. Verify `mod/preview.jpg` is `< 1,000,000` bytes and `mod/` contains no `.git`, build, or temporary artifacts.
-- **In-game visual & functional QA:** Inspect each modified aircraft in the Mission Editor / Unit Reference / Flight Deck UI to verify 3D pylon alignment (no clipping or floating stores), correct `SubModelsToHide` toggles, date-gating transitions across scenario years (e.g., 1975, 1982, 1985, 1989), and carrier/airbase magazine deduction.
+- **In-game visual & functional QA:** Inspect each modified aircraft in Unit Reference / Mission Editor / Flight Deck UI across:
+  1. **Both underside AND front/side-quarter 3D angles** to catch clipping, stray racks, or floating pylon air gaps (`SubModelsToHide` regressions).
+  2. **`DateBased_*` hover tooltips (`*` suffix)** and `(YYYY)` `LoadoutDate_*` tags across scenario dates.
+  3. **Sea Power HTML session logs** (`0` errors or warnings referencing the modified aircraft or `rubbeldiekatz_historical_aircraft_loadouts`).
+  4. **Carrier/airbase magazine deduction** where accountable `SupplyCategory` weapons are modified.
 
 ---
 
 ## Phased Delivery Roadmap
 
-| Phase | Scope | Aircraft Count | Key Deliverables & Exit Criteria |
-|---|---|---:|---|
-| **Phase 0: Technical Spike & Repo Setup** | Engine override test + Git setup | 0 (1 test airframe) | Empirically verify `#!extend` vs. full-file override for station deletion/replacement in v0.9.3; initialize local Git repo connected to `rabauke80/sea-power-historical-aircraft-loadouts`; build `validate_mod.ps1` and `sync_to_game.ps1`. |
-| **Phase 1: Pilot Batch (5 Flagships)** | `usn_f-14a`, `usn_a-6e`, `rn_frs1`, `wp_su-24m`, `usn_sh-3h` | 5 | Validate research dossier rigor across fighter, carrier strike, V/STOL, Soviet strike, and ASW helicopter roles; test `DateBased_*`/`LoadoutDate_*`, 3D pylons, and Hidden Steam Workshop upload pipeline. |
-| **Phase 2: US Naval, Marine & Air Force** | Remaining armed `usn_*` (18), `usmc_*` (2), `usaf_*` (12) | 32 | Full NATOPS and USAF `-1`/`-34-1-1` backed coverage of US carrier air wings, maritime patrol, and tactical/strategic aviation. |
-| **Phase 3: South Atlantic 1982 & UK Forces** | Remaining armed `rn_*` (9), `raf_*` (6), `ara_*` (7) | 22 | Complete Royal Navy, RAF, and Argentine Navy/Air Force coverage (directly aligned with Sea Power v0.9.0+ Falklands campaigns). |
-| **Phase 4: Warsaw Pact / Soviet Aviation** | Remaining historical `wp_*` (26) | 26 | Complete Soviet Naval Aviation (AV-MF), VVS, and PVO coverage with verified Soviet weapon/rack designations. |
-| **Phase 5: Allied, Regional & PLA Forces** | `fr_*` (10), `jasdf_*` (3), armed `jmsdf_*` (2), `raaf_*` (4), `ran_*` (1), `iaf_*` (2), `iriaf_*` (4), `irina_*` (1), `iqaf_*` (1), `fab_*` (1), `pla_*` (8), `plan_*` (1) | 38 | Complete operator-specific historical loadouts for France, Japan, Australia, Israel, Iran, Iraq, Brazil, and China. |
-| **Phase 6: Edge-Case Audit & Workshop v1.0** | 7 `NON_HISTORICAL_AIRFRAME` + 13 `UNARMED_NO_LOADOUT` audit | 20 | Final audit table covering all **143/143** vanilla aircraft (`5 + 32 + 22 + 26 + 38 + 20 = 143`), full regression pass against vanilla missions/campaigns, and Public Steam Workshop v1.0 release. |
+| Phase | Scope | Aircraft Count | Status | Key Deliverables & Exit Criteria |
+|---|---|---:|---|---|
+| **Phase 0: Technical Spike & Repo Setup** | Engine override test + Git setup | 0 (1 test airframe) | Complete | Empirically locked full-file override architecture (`docs/PHASE0_SPIKE.md`), initialized Git repo at `rabauke80/sea-power-historical-aircraft-loadouts`, and built `validate_mod.ps1` and `sync_to_game.ps1`. |
+| **Phase 1: Pilot Batch (5 Flagships)** | `usn_f-14a`, `usn_a-6e`, `rn_frs1`, `wp_su-24m`, `usn_sh-3h` | 5 | Complete (5/5 verified) | Validated research dossier rigor across fighter, carrier strike, V/STOL, Soviet strike, and ASW helicopter roles; visually verified `DateBased_*`/`LoadoutDate_*`, 3D pylons (underside + front-quarter), and clean session logs in v0.9.3. |
+| **Phase 2: US Naval, Marine & Air Force** | Remaining armed `usn_*` (18), `usmc_*` (2), `usaf_*` (12) | 32 | Next | Full NATOPS and USAF `-1`/`-34-1-1` backed coverage of US carrier air wings, maritime patrol, and tactical/strategic aviation. |
+| **Phase 3: South Atlantic 1982 & UK Forces** | Remaining armed `rn_*` (9), `raf_*` (6), `ara_*` (7) | 22 | Pending | Complete Royal Navy, RAF, and Argentine Navy/Air Force coverage (directly aligned with Sea Power v0.9.0+ Falklands campaigns). |
+| **Phase 4: Warsaw Pact / Soviet Aviation** | Remaining historical `wp_*` (26) | 26 | Pending | Complete Soviet Naval Aviation (AV-MF), VVS, and PVO coverage with verified Soviet weapon/rack designations. |
+| **Phase 5: Allied, Regional & PLA Forces** | `fr_*` (10), `jasdf_*` (3), armed `jmsdf_*` (2), `raaf_*` (4), `ran_*` (1), `iaf_*` (2), `iriaf_*` (4), `irina_*` (1), `iqaf_*` (1), `fab_*` (1), `pla_*` (8), `plan_*` (1) | 38 | Pending | Complete operator-specific historical loadouts for France, Japan, Australia, Israel, Iran, Iraq, Brazil, and China. |
+| **Phase 6: Edge-Case Audit & Workshop v1.0** | 7 `NON_HISTORICAL_AIRFRAME` + 13 `UNARMED_NO_LOADOUT` audit | 20 | Pending | Final audit table covering all **143/143** vanilla aircraft (`5 + 32 + 22 + 26 + 38 + 20 = 143`), full regression pass against vanilla missions/campaigns, Hidden Workshop test, and Public Steam Workshop v1.0 release. |
 
 ---
 
@@ -313,4 +326,3 @@ ApproximateVersion=0.9.3
   - Triassic Games — [Sea Power v0.9.0 Release Notes (File Layers & Weapon Rotation)](https://store.steampowered.com/news/app/1286220/view/671759271402144728)
   - Triassic Games — [Sea Power Steam Workshop Policy Update (Dec 21, 2026)](https://steamcommunity.com/app/1286220/eventcomments/358763165797853042) and coverage via [Console & PC Gaming](https://consolepcgaming.com/sea-power-workshop-dll-mods-will-need-public-source-code-starting-jan-1/) (Direct fetch of the Steam announcement detail endpoint failed; policy details verified from the Steam store news preview, event thread, and CPG report.)
   - Community Reference — [Sea Power Kitbashing Guide (INI meta-commands `#!alias`, `#!copy`, `#!prepend`, `#!extend` and station offsets)](https://steamcommunity.com/sharedfiles/filedetails/?id=3369747503)
-- **GitHub target repository check:** Direct public HTTP fetch of `https://github.com/rabauke80/sea-power-historical-aircraft-loadouts` did not return a public page (likely private or not yet created); no remote state is assumed and no Git actions were performed.
