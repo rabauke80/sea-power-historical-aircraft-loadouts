@@ -121,7 +121,7 @@ Generated directly from Sea Power v0.9.3 (Build 261116) `StreamingAssets\origina
 | `usn_e-2c` | E-2C,E-2C | `usn` | 1 | No | Phase 2 | `PENDING` | - |
 | `usn_ea-6b` | EA-6B,EA-6B | `usn` | 3 | Yes | Phase 2 | `PENDING` | - |
 | `usn_eka-3b` | EKA-3B,EKA-3B | `usn` | 1 | No | Phase 2 | `PENDING` | - |
-| `usn_f-14a` | F-14A,F-14A | `usn` | 3 | Yes | Phase 1 | `PENDING` | - |
+| `usn_f-14a` | F-14A,F-14A | `usn` | 3 | Yes | Phase 1 | `AUTHENTIC_FLAGGED` | [usn_f-14a.md](research/usn/usn_f-14a.md) |
 | `usn_f-4j` | F-4J,F-4J | `usn` | 7 | Yes | Phase 2 | `PENDING` | - |
 | `usn_fa-18a` | F/A-18A,F/A-18A | `usn` | 12 | Yes | Phase 2 | `PENDING` | - |
 | `usn_ka-3b` | KA-3B,KA-3B | `usn` | 1 | No | Phase 2 | `PENDING` | - |

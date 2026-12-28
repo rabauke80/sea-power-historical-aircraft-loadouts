@@ -9,4 +9,4 @@ Whenever primary research confirms a historical weapon/rack/store that does not 
 
 | Aircraft ID | Loadout Key | Missing Historical Weapon | Primary Source | v1.0 Resolution | Vanilla Substitute (if any) | Notes |
 |---|---|---|---|---|---|---|
-| *(None logged yet - populated starting in Phase 1)* | - | - | - | - | - | - |
+| `usn_f-14a` | `Default`, `AirToAirLongRange`, `AirToAirIntercept` (1986+) | `AIM-54C` Phoenix (fleet deployment 1985; IOC Dec 1985/1986) | NAVAIR Backgrounder (https://www.navair.navy.mil/node/12701) | `AUTHENTIC_FLAGGED` | `usn_aim-54a` | Vanilla `usn_f-14a.ini` even had `//|1986,usn_aim-54c` commented out; no `usn_aim-54c.ini` exists in vanilla v0.9.3 |

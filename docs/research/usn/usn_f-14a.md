@@ -1,0 +1,61 @@
+# Research Dossier: `usn_f-14a` (Grumman F-14A Tomcat)
+
+- **Sea Power File:** `mod/aircraft/usn_f-14a.ini` (full-file override; non-loadout sections preserved verbatim from Sea Power v0.9.3 Build 261116)
+- **Service Era (USN):** September 1974 (first operational deployment, VF-1/VF-2 aboard USS Enterprise CVN-65) through 1990s Cold War/post-Cold War transition
+- **Overall Verification Status:**
+  - **1974-1985:** `HISTORICAL_VERIFIED`
+  - **1986+:** `AUTHENTIC_FLAGGED` (Option A asset gap: `AIM-54C` does not exist in Sea Power v0.9.3's 471 vanilla munitions; `usn_aim-54a` retained per confirmed Option A and logged in `docs/ASSET_GAPS.md`)
+
+## Weapon IOC / FOC Reconciliation (`DateBased_*` vs. Vanilla `ammunition/*.ini`)
+
+Sea Power displays per-munition `IOCDate` (low-availability / early service) and `FOCDate` (wide fleet deployment) from `original/ammunition/*.ini` alongside each aircraft's `DateBased_*` switchover years.
+
+| Family | Munition ID | Vanilla `IOCDate` | Vanilla `FOCDate` | Verified Historical Service Date (USN) | Vanilla `usn_f-14a` Switch Year | Modded Switch Year | Rationale |
+|---|---|---:|---:|---|---:|---:|---|
+| Sidewinder | `usn_aim-9h` | 1972 | 1974 | USN service 1972 | `0` | `0` | Standard USN Sidewinder at F-14A Sept 1974 deployment |
+| Sidewinder | `usn_aim-9l` | 1978 | 1982 | Production 1976; fleet deliveries 1977; operational ~1978 | `1977` | `1978` | Aligns with vanilla `IOCDate=1978` and USN operational fleet fielding (prevents pre-IOC date contradiction) |
+| Sidewinder | `usn_aim-9m` | 1981 | 1986 | USN deliveries began 1983 (Navy.mil / USMC Fact Sheet) | `1985` | `1983` | Front-line F-14A carrier air wings received AIM-9M at 1983 delivery start (within vanilla IOC 1981 / FOC 1986) |
+| Sparrow | `usn_aim-7e4` | - | 1974 | F-14 AWG-9 Sparrow variant from 1974 | `0` | `0` | Initial F-14A Sparrow |
+| Sparrow | `usn_aim-7f` | 1976 | 1980 | IOC April 1976 (Air Force Magazine / CBO) | `1977` | `1976` | Matches both historical April 1976 IOC and vanilla `IOCDate=1976` |
+| Sparrow | `usn_aim-7m` | 1982 | 1985 | Operational service FY83 / 1983 (Air Force Magazine) | `1983` | `1983` | Matches historical FY83 operational fielding (within vanilla IOC 1982 / FOC 1985) |
+| Phoenix | `usn_aim-54a` | 1975 | 1980 | Operational 1974 (NAVAIR Backgrounder) | `0` | `0` | Standard F-14A long-range missile from 1974 |
+| Phoenix | *(AIM-54C)* | N/A | N/A | Fleet deployment 1985; IOC Dec 1985/1986 (NAVAIR / NTSP) | *(commented out)* | `ENGINE_ASSET_GAP` | `usn_aim-54c.ini` absent from vanilla; retained `usn_aim-54a` per Option A |
+
+## Hardpoint Mapping (NATOPS vs. Sea Power `usn_f-14a.ini`)
+
+Per `NAVEDTRA 14024` (F-14 Missile Control System) and `NAVAIR 01-F14AAD-1` NATOPS:
+- **Stations 1A & 8A (wing glove outer rails):** AIM-9 only -> `WeaponSystem1` `Station1`, `Station2`
+- **Stations 1B & 8B (wing glove bottom multipurpose pylons):** AIM-9, AIM-7, or AIM-54 -> `WeaponSystem1` `Station3`, `Station4`
+- **Stations 2 & 7 (engine nacelle fuel tanks):** 2x FPU-1/A external tanks (267 gal early / 280 gal later per `NAVAIR 00-110AF14-1`) -> `WeaponSystem1` `Station9`, `Station10` (`usn_tank_267_f-14` retained because it carries the native F-14A 3D tank mesh; note vanilla `usn_tank_267_f-14.ini` doubles per-tank `Fuel=1636` kg, left untouched per Option A)
+- **Stations 3, 4, 5, 6 (fuselage tunnel):**
+  - 4x AIM-7 semi-submerged -> `WeaponSystem1` `Station5`, `Station6`, `Station7`, `Station8`
+  - 4x AIM-54 on Phoenix pallets (3R, 4R, 5R, 6R) -> `WeaponSystem2` `Station1` (left fwd), `Station2` (right fwd), `Station3` (left aft), `Station4` (right aft)
+  - Authorized mixed tunnel load (`NAVAIR 01-F14AAD-1`): 2x AIM-54 forward (`WeaponSystem2` `Station1`, `Station2` at `z = +0.0425`) + 1x AIM-7 aft centerline (`WeaponSystem1` `Station8` at `x = 0, z = -0.0275`)
+
+## Loadout Audit (Vanilla vs. Modded)
+
+| Loadout Key | Vanilla v0.9.3 | Modded (`Historical Aircraft Loadouts`) | Status | Historical Evidence |
+|---|---|---|---|---|
+| `Empty` | Clean, 675 rds 20mm M61A1, 25 chaff (`Phoenix_Pallets,Drop_Tanks` hidden) | Unchanged | `HISTORICAL_VERIFIED` | Matches `NAVAIR 00-110AF14-1` clean gun configuration |
+| `Ferry` | 2x 267-gal tanks (Phoenix pallets left visible) | 2x 267-gal tanks + `SubModelsToHide=Phoenix_Pallets` | `HISTORICAL_VERIFIED` | Matches `NAVAIR 00-110AF14-1` Configuration 9 (Ferry Range) |
+| `Default` | 4x AIM-54, 2x AIM-7, 2x AIM-9, 2x tanks (duplicate of `AirToAirIntercept`) | **2-3-2 Fleet CAP:** 2x AIM-54 (fwd tunnel), 3x AIM-7 (glove + aft tunnel), 2x AIM-9, 2x tanks | `HISTORICAL_VERIFIED` (1974-1985) / `AUTHENTIC_FLAGGED` (1986+, no AIM-54C) | `NAVAIR 01-F14AAD-1` explicitly authorizes AIM-7 on Station 4 with AIM-54 on Stations 3 & 6; standard Cold War CVW fleet CAP load |
+| `AirToAir` | 4x AIM-7, 4x AIM-9, 2x tanks (`Phoenix_Pallets` hidden) | Unchanged weapons/stations; corrected `DateBased_*` dates | `HISTORICAL_VERIFIED` | Matches `NAVEDTRA 14024`, NNAM F-14A spec, and US Navy fighter escort / air superiority doctrine |
+| `AirToAirLongRange` | 1x AIM-54 (asymmetric left fwd), 2x AIM-7, 2x AIM-9, 2x tanks | **2-2-2 Long-Range CAP:** 2x AIM-54 (fwd tunnel), 2x AIM-7 (glove), 2x AIM-9 (glove), 2x tanks | `HISTORICAL_VERIFIED` (1974-1985) / `AUTHENTIC_FLAGGED` (1986+, no AIM-54C) | Symmetric Cold War endurance CAP configuration reducing weight/drag vs. 2-3-2 and 4-2-2 |
+| `AirToAirIntercept` | 4x AIM-54, 2x AIM-7, 2x AIM-9, 2x tanks (`ReadyUpTime=30`) | **4-2-2 Heavy Fleet Air Defense:** 4x AIM-54, 2x AIM-7, 2x AIM-9, 2x tanks (`ReadyUpTime=30`), corrected `DateBased_*` | `HISTORICAL_VERIFIED` (1974-1985) / `AUTHENTIC_FLAGGED` (1986+, no AIM-54C) | Maximum practical carrier-recoverable Phoenix load within F-14A 54,000 lb carrier max trap weight limit (6x AIM-54 exceeded routine carrier bringback margins) |
+
+## Primary & Accredited Sources
+
+1. **Tier 1:** U.S. Navy, `NAVAIR 00-110AF14-1`, Standard Aircraft Characteristics - Navy Model F-14A Aircraft (July 1974 & April 1977): https://www.ibiblio.org/hyperwar/USN/SAC/F-14A_TomcatSAC-7704.pdf
+2. **Tier 1:** U.S. Navy, `NAVAIR 01-F14AAD-1`, NATOPS Flight Manual (store station numbers 1A-8B and authorized simultaneous loading of AIM-7 on Station 4 with AIM-54 on Stations 3 and 6): https://info.publicintelligence.net/F14AAD-1.pdf
+3. **Tier 1:** U.S. Navy, `NAVEDTRA 14024`, Aviation Ordnanceman - F-14 Missile Control System & Weapons Stations: https://navyaviation.tpub.com/14024/css/Missile-Control-System-416.htm
+4. **Tier 1:** Naval Air Systems Command (NAVAIR), Backgrounder - AIM-54 Phoenix Missile (1974 AIM-54A operational; 1984-1985/1986 AIM-54C FRP/fleet/IOC): https://www.navair.navy.mil/node/12701
+5. **Tier 1:** U.S. Navy Fact File, AIM-9 Sidewinder (AIM-9M deliveries 1983): https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2168989/aim-9x-sidewinder-missile/
+6. **Tier 1:** U.S. Marine Corps / U.S. Navy Fact Sheet, AIM-9 Sidewinder (AIM-9L production 1976 / deliveries 1977; AIM-9M deliveries 1983): https://www.miramar.marines.mil/News/Press-Release-View/Article/164061/aim-9-sidewinder/
+7. **Tier 1:** Congressional Budget Office (CBO), Past Trends in Procurement of Air Intercept Missiles (AIM-7F, AIM-7M, AIM-9L, AIM-9M procurement windows): https://www.cbo.gov/sites/default/files/cbofiles/ftpdocs/51xx/doc5103/doc20-entire.pdf
+8. **Tier 2:** National Naval Aviation Museum (NHHC), F-14A Tomcat Specifications & History: https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/f/f-14a-tomcat.html
+9. **Tier 2:** Air Force Magazine (May 2007), USAF/USN Air-to-Air Weapons Almanac (AIM-7F IOC April 1976; AIM-7M operational FY83; AIM-9M IOC circa 1983): https://www.airandspaceforces.com/PDF/MagazineArchive/Magazine%20Documents/2007/May%202007/0507weapons2.pdf
+10. **Tier 2:** MAPS Air Museum, Grumman F-14 Tomcat Fact Sheet (Cold War 2-3-2, 4-2-2, 0-4-4 configurations): https://mapsairmuseum.org/wp-content/uploads/2024/02/F-14-Tomcat.pdf
+
+## Pending In-Game Visual Verification
+
+- Confirm in Sea Power Encyclopedia / Mission Editor (`Default` loadout, 1985 date) that `Station8` aft centerline AIM-7 renders cleanly between the aft Phoenix pallets on `Phoenix_Pallets` without visual clipping, and confirm zero `ReadAmmoFromHardpointSystem` errors in `Sea Power_Data\logs\*_session_*.html`.

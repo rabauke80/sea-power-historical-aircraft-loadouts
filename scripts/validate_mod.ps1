@@ -126,6 +126,20 @@ foreach ($f in $modAcFiles) {
       }
     }
 
+    # Validate StationN= loadout assignments (skipping numeric coordinate definitions like Station1=-0.0545,...)
+    if ($clean -match '^Station\d+\s*=\s*(.+)$') {
+      $rhs = $Matches[1].Trim()
+      if ($rhs -notmatch '^-?\d+(\.\d+)?\s*,') {
+        $store = ($rhs -split '\|')[0].Trim()
+        if ($store -ne "" -and $store -notmatch '^(none|empty|null)$') {
+          $sLower = $store.ToLower()
+          if (-not $dateBasedKeys.ContainsKey($sLower) -and $origAmmoSet.Count -gt 0 -and -not $origAmmoSet.ContainsKey($sLower)) {
+            $errors.Add("$($f.Name):$lineNo unknown station store '$store' (not in vanilla 471 ammunition/*.ini or DateBased_*)")
+          }
+        }
+      }
+    }
+
     # Validate Ammunition= and DateBased_* references (Option A)
     if ($clean -match '^(Ammunition|Ammo|DateBased_[A-Za-z0-9_\-]+)\s*=\s*(.+)$') {
       $key = $Matches[1]
