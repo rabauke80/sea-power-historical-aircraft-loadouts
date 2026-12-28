@@ -134,7 +134,7 @@ Generated directly from Sea Power v0.9.3 (Build 261116) `StreamingAssets\origina
 | `usn_s-2e` | S-2E,S-2E | `usn` | 6 | Yes | Phase 2 | `PENDING` | - |
 | `usn_s-3a` | S-3A,S-3A | `usn` | 7 | Yes | Phase 2 | `PENDING` | - |
 | `usn_sh-2f` | SH-2F,SH-2F | `usn` | 7 | Yes | Phase 2 | `PENDING` | - |
-| `usn_sh-3h` | SH-3H,SH-3H | `usn` | 5 | Yes | Phase 1 | `PENDING` | - |
+| `usn_sh-3h` | SH-3H,SH-3H | `usn` | 5 | Yes | Phase 1 | `HISTORICAL_VERIFIED` | [usn_sh-3h.md](research/usn/usn_sh-3h.md) |
 | `usn_v-19a` | V-19A,V-19A | `usn` | 8 | No | Phase 6 | `NON_HISTORICAL_AIRFRAME` | - |
 | `wp_il-38` | Il-38,Il-38 | `wp` | 2 | No | Phase 4 | `PENDING` | - |
 | `wp_ka-25` | Ka-25PL,Ka-25PL | `wp` | 6 | No | Phase 4 | `PENDING` | - |
