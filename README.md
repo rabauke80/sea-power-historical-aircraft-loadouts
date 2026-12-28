@@ -1,49 +1,68 @@
-# Historical Aircraft Loadouts (Sea Power Mod)
+# Historical Aircraft Loadouts
 
 Source-verified, historically accurate aircraft loadouts for vanilla **Sea Power: Naval Combat in the Missile Age** (v0.9.3+).
 
+- **Type:** Data-only INI mod (zero DLLs / no executable code)
 - **Steam Workshop Author:** `Rubbeldiekatz`
-- **Mod Display Name:** `Historical Aircraft Loadouts`
-- **Local `StreamingAssets` Folder:** `rubbeldiekatz_historical_aircraft_loadouts`
-- **Repository:** https://github.com/rabauke80/sea-power-historical-aircraft-loadouts
+- **Target Baseline:** Sea Power v0.9.3 (Build 261116)
+- **Status:** Work in Progress — Phase 1 Complete (5 pilot aircraft verified in-game; 143 vanilla aircraft tracked)
+
+## Verified Aircraft (Phase 1 Pilot Batch)
+
+All Phase 1 aircraft have been researched against primary sources, validated against vanilla mission contracts, and visually inspected in-game across underside and front-quarter angles:
+
+| Aircraft | Designation | Status | Research Dossier |
+|---|---|---|---|
+| `usn_f-14a` | Grumman F-14A Tomcat (USN) | `AUTHENTIC_FLAGGED` | [usn_f-14a.md](docs/research/usn/usn_f-14a.md) |
+| `usn_a-6e` | Grumman A-6E Intruder (USN) | `HISTORICAL_VERIFIED` | [usn_a-6e.md](docs/research/usn/usn_a-6e.md) |
+| `rn_frs1` | BAe Sea Harrier FRS.1 (Royal Navy) | `AUTHENTIC_FLAGGED` | [rn_frs1.md](docs/research/rn/rn_frs1.md) |
+| `usn_sh-3h` | Sikorsky SH-3H Sea King (USN) | `HISTORICAL_VERIFIED` | [usn_sh-3h.md](docs/research/usn/usn_sh-3h.md) |
+| `wp_su-24m` | Sukhoi Su-24M Fencer-D (VVS / AV-MF) | `HISTORICAL_VERIFIED` | [wp_su-24m.md](docs/research/wp/wp_su-24m.md) |
+
+See the [Verification Matrix](docs/VERIFICATION_MATRIX.md) for the complete 143-aircraft roadmap and phase status.
 
 ## Core Principles
 
-1. **No inference - source-based facts only:** Every loadout edit is backed by verifiable primary/official sources (NATOPS, USAF `-1`/`-34-1-1`, Royal Navy/RAF, Soviet manuals, or accredited aviation historiography).
-2. **Explicit authenticity flagging:** Loadouts are either historically verified (`HISTORICAL_VERIFIED`) or explicitly flagged as authentic where primary documentation is ambiguous or vanilla weapon assets are absent (`AUTHENTIC_FLAGGED`).
-3. **Vanilla-first compatibility (v1.0):**
-   - Only Sea Power's 471 vanilla `ammunition/*.ini` assets are used (no custom munitions in v1.0).
-   - Only existing vanilla `loadout_names.ini` keys are used (preserves compatibility with missions and Dynamic Campaign mods).
-   - The 7 non-historical / what-if vanilla airframes remain untouched at vanilla defaults.
+1. **No inference — source-based facts only:** Every loadout, pylon assignment, rack, drop tank, and operational date traces to verifiable primary or accredited sources (USN NATOPS, USAF `-1`/`-34-1-1` manuals, Royal Navy/RAF Air Publications, Soviet armament manuals, and archival documentation).
+2. **Explicit authenticity flags:** Every modified aircraft is tagged either `HISTORICAL_VERIFIED` or `AUTHENTIC_FLAGGED` (where primary documentation is ambiguous or Sea Power's vanilla weapon catalog lacks a specific historical store).
+3. **Vanilla-first compatibility:**
+   - Uses only Sea Power's 471 vanilla `ammunition/*.ini` assets (no custom munitions in v1.0; missing historical stores are tracked in [Asset Gaps](docs/ASSET_GAPS.md)).
+   - Uses only canonical vanilla `loadout_names.ini` keys and preserves vanilla mission references, keeping full compatibility with official scenarios, Task Force Mode, and Dynamic Campaign Mod.
+   - Uses Sea Power's native `DateBased_*` and `LoadoutDate_*` timeline gates reconciled against vanilla `IOCDate` / `FOCDate` values.
+   - Leaves the 7 non-historical / what-if vanilla airframes untouched at vanilla defaults.
 
-## Repository Structure
+## Installation & Load Order
 
-```text
-+-- MOD_CONCEPT.md              # Full architectural & research specification
-+-- docs/
-|   +-- VERIFICATION_MATRIX.md  # 143/143 vanilla aircraft tracker
-|   +-- ASSET_GAPS.md           # Missing vanilla munitions log (Option A)
-|   +-- SOURCES.md              # 4-tier source hierarchy & bibliography
-|   +-- PHASE0_SPIKE.md         # v0.9.3 INI override technical spike notes
-|   +-- research/               # Per-aircraft research dossiers
-+-- mod/                        # Clean Steam Workshop payload ONLY
-|   +-- _info.ini
-|   +-- aircraft/
-+-- workshop/                   # Steam Workshop BBCode description & changenotes
-+-- scripts/
-    +-- validate_mod.ps1        # Automated INI, ammo, loadout-key & hygiene checks
-    +-- sync_to_game.ps1        # Mirrors mod/ to Sea Power StreamingAssets
-```
+### Steam Workshop
+Coming soon — the Workshop link will be added here upon initial public release.
 
-## Local Development Workflow
-
-1. Edit aircraft overrides inside `mod/aircraft/` and document sources in `docs/research/`.
-2. Validate:
-   ```powershell
-   .\scripts\validate_mod.ps1
+### Manual Install (From GitHub)
+1. Download or clone this repository.
+2. Copy the contents of the `mod/` folder into:
+   ```text
+   <Sea Power Install Folder>\Sea Power_Data\StreamingAssets\rubbeldiekatz_historical_aircraft_loadouts\
    ```
-3. Sync clean payload to Sea Power's `StreamingAssets\rubbeldiekatz_historical_aircraft_loadouts\`:
-   ```powershell
-   .\scripts\sync_to_game.ps1
-   ```
-4. Enable **Historical Aircraft Loadouts (Local)** in Sea Power's in-game **Mod Manager** and test.
+   (Never modify `StreamingAssets\original\`.)
+3. Launch Sea Power, open **Main Menu > Mods**, and enable **Historical Aircraft Loadouts**.
+
+### Recommended Load Order
+- Place **Historical Aircraft Loadouts** **above** `Base Game` (`original`).
+- Place it **below** any scenario, campaign, or overhaul mod that intentionally requires custom aircraft loadouts.
+
+## Documentation & Research
+
+- [Mod Concept & Technical Specification](MOD_CONCEPT.md) — Architecture, override rules, QA standards, and phased roadmap
+- [Verification Matrix](docs/VERIFICATION_MATRIX.md) — Master status tracker for all 143 vanilla aircraft
+- [Research Dossiers](docs/research/) — Per-aircraft vanilla audits, station-by-station breakdowns, and full source citations
+- [Asset Gaps](docs/ASSET_GAPS.md) — Documented historical weapons, tanks, and pods absent from Sea Power v0.9.3
+- [Sources & Evidence Hierarchy](docs/SOURCES.md) — Citation tiers and master bibliography
+- [Phase 0 Technical Spike](docs/PHASE0_SPIKE.md) — Empirical v0.9.3 INI override architecture verification
+
+## Contributing & Historical Corrections
+
+Source-backed corrections and additional primary references are welcome via GitHub Issues or Pull Requests. Please include verifiable Tier 1–3 citations (manual numbers, page/table references, or archival links) per the [Sources & Evidence Hierarchy](docs/SOURCES.md); unsourced claims or Wikipedia-only citations cannot be accepted.
+
+## License & Disclaimer
+
+- **Original mod content:** Licensed under the [Apache License 2.0](LICENSE), covering all original loadout edits, research dossiers, documentation, and validation/build scripts in this repository.
+- **Base-game assets:** Underlying Sea Power `.ini` configuration data retained in full-file aircraft overrides remains the intellectual property of Triassic Games and MicroProse Software and is distributed solely for non-commercial Sea Power modding in accordance with MicroProse and Steam Workshop terms.
