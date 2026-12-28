@@ -1,0 +1,78 @@
+# Research Dossier: `usn_a-6e` (Grumman A-6E TRAM Intruder)
+
+- **Sea Power Aircraft ID:** `usn_a-6e` (`original\aircraft\usn_a-6e.ini`, v0.9.3 Build 261116)
+- **Squadron Service Window:** `ServiceDate=1979|1997` (`original\aircraft\usn_a-6e_squadrons.ini`)
+- **Modeled Variant:** Grumman A-6E TRAM (`AN/APQ-156` radar, `AN/AAS-33` TRAM FLIR turret, `AN/AVQ-26` laser designator), covering WCSI (1981+) and SWIP (1988–1997) upgrades through U.S. Navy retirement on 28 February 1997.
+- **Verification Status:** `HISTORICAL_VERIFIED`
+- **Mod Override File:** `mod\aircraft\usn_a-6e.ini`
+
+## Weapon IOC / FOC Reconciliation (`DateBased_*` & `LoadoutDate_*` vs. Vanilla `ammunition/*.ini`)
+
+| Chain / Gate | Vanilla Setting | Modded Setting | Vanilla Munition `IOCDate` / `FOCDate` | Primary Historical Basis |
+|---|---|---|---|---|
+| `DateBased_Harpoon` | `0,usn_agm-84a\|1983,usn_agm-84c\|1988,usn_agm-84d` | **Unchanged** | `agm-84a`: 1977 / 1982; `agm-84c`: 1982 / 1985; `agm-84d`: 1985 / 1988 | DoD 4120.15-L confirms Navy `AGM-84A/C/D`; Block 1B (`AGM-84C`) deliveries began June 1982, Block 1C (`AGM-84D`) introduced 1985 (FOC 1988); VA-34/VA-85 still fired `AGM-84A` in Operation Prairie Fire (March 1986). |
+| `LoadoutDate_AntiShip*` | `1981` (`AntiShip`, `AntiShipLongRange`, `AntiShipHeavy`) | **Unchanged** (`1981`) | `usn_agm-84a`: 1977 / 1982 | First carrier deployment of Harpoon-capable A-6E TRAM by VA-65 aboard USS Constellation in October 1981 (NHHC Part 11). |
+| `LoadoutDate_AntiShipPrecision` | `1985` | **Unchanged** (`1985`) | `usn_agm-123`: FOC 1985 | First production AGM-123A Skipper II deliveries August 1985 / late-1985 IOC (USNI Proceedings May 1986; NAWCWPNS Arming the Fleet); combat debut 18 April 1988 with VA-95 (NHHC DANAS Vol. 1). |
+| `DateBased_AdvancedARM` + `LoadoutDate_SEADAdvanced` | `DateBased_AdvancedARM=0,usn_agm-78\|1988,usn_agm-88a` (no loadout date gate) | **Removed `DateBased_AdvancedARM`; added `LoadoutDate_SEADAdvanced=1988` with `usn_agm-88a`** | `usn_agm-88a`: 1983 / 1986 | Standard A-6E never carried AGM-78 Standard ARM; only the 19 specialized Vietnam-era A-6B Iron Hand conversions (1968–1977) did (NHHC DANAS Vol. 1 Appendix 1.1). First VX-5 A-6E HARM test firing 30 June 1987; first fleet A-6E SWIP HARM launch by VA-75 on 14 June 1988 (NHHC Part 11). |
+| `DateBased_GBU` + `LoadoutDate_StrikePrecision` | `0,usaf_gbu-2\|1978,usn_gbu-10\|1983,usn_gbu-24`; `LoadoutDate_StrikePrecision=1972` | **`0,usaf_gbu-2\|1977,usn_gbu-10\|1994,usn_gbu-24`**; `LoadoutDate_StrikePrecision=1972` | `usaf_gbu-2`: FOC 1968; `usn_gbu-10`: FOC 1977; `usn_gbu-24`: 1983 / 1986 | Vanilla switched to `GBU-24` in 1983 — two years before USAF `GBU-24A/B` service (May 1985) and over a decade before Navy `GBU-24B/B` fleet integration. U.S. Navy/USMC A-6Es dropped Paveway II (`GBU-10`/`12`/`16`) throughout Operation Desert Storm in 1991 (GWAPS Vol. IV). ASN(RDA) authorized Navy `GBU-24B/B` in 1991; A-6E/F/A-18 flight-test certification & OT-III completed Oct–Dec 1993 (NAWCAD SA-74R-93; Bouchard 1994); fleet initial training began in 1994 (Navy GBU-24 NTSP). |
+
+## Hardpoint Mapping (NATOPS vs. Sea Power `usn_a-6e.ini`)
+
+A-6E has 5 external store stations, each rated to **3,600 lb (1,633 kg)**, maximum external stores **18,000 lb (8,165 kg)**, maximum carrier catapult takeoff weight **58,600 lb**, and maximum carrier trap weight **36,000–38,000 lb** (NAWCADPAX/TR-2002/71; NHHC).
+
+| Sea Power Station | Real A-6E Station | Position | Supported Racks / Stores in Vanilla `usn_a-6e.ini` |
+|---|---|---|---|
+| `Station1` | Station 1 | Left Wing Outboard | `MER6`, `MER3`, `AGM84`, `AGM123`, `GBU10`, `GBU12`, `FT` |
+| `Station2` | Station 2 | Left Wing Inboard | `MER4L`, `MER3L`, `MER2L`, `AGM84`, `AGM123`, `GBU10`, `GBU12`, `FT` |
+| `Station3` | Station 3 | Fuselage Centerline | `FT_Center` (300-gal tank or `usn_d-704` buddy pod) |
+| `Station4` | Station 4 | Right Wing Inboard | `MER4R`, `MER3R`, `MER2R`, `AGM84`, `AGM123`, `GBU10`, `GBU12`, `FT` |
+| `Station5` | Station 5 | Right Wing Outboard | `MER6`, `MER3`, `AGM84`, `AGM123`, `GBU10`, `GBU12`, `FT` |
+
+Note on `[Submodels]` line 570 (`43=MER_Outer_Left`): IL inspection of `Seapower-Scripts.dll` (`ObjectBaseLoader.SubmodelNames` and `UnitAssetPreloader.SubmodelNames`) verified that for modern `[Submodels]` sections Sea Power calls `IniHandler.GetAllValuesOfSection("Submodels")`, reading every value regardless of key name. Consequently `43=MER_Outer_Left` loads and hides normally at runtime and is left verbatim in `mod\aircraft\usn_a-6e.ini`.
+
+## Loadout Audit (Vanilla vs. Modded)
+
+| Loadout Key | Date Gate | Vanilla Stores | Modded Stores | Verdict |
+|---|---|---|---|---|
+| `Empty` | None | Clean | Unchanged | `HISTORICAL_VERIFIED` |
+| `Ferry` | None | 5x 300-gal drop tanks (Stn 1–5) | Unchanged | `HISTORICAL_VERIFIED` |
+| `Default` (hidden fallback) | None | 20x Mk-82 (`6+4+tank+4+6`) + centerline tank | Unchanged | `HISTORICAL_VERIFIED` (within carrier catapult limit; respects inboard MLG-door clearance) |
+| `Strike` | None | 10x Mk-83 (`3+2+tank+2+3`) + centerline tank | Unchanged | `HISTORICAL_VERIFIED` (standard max carrier Mk-83 load with centerline tank) |
+| `StrikeLongRange` | None | 12x Mk-82 (Stn 1, 5 MER6) + 3x 300-gal tanks (Stn 2, 3, 4) | Unchanged | `HISTORICAL_VERIFIED` (standard 3-tank hi-lo-hi interdiction profile) |
+| `StrikePrecision` | `1972` | 4x `DateBased_GBU` (`GBU-2` -> `GBU-10` in 1978 -> **`GBU-24` in 1983**) + centerline tank | 4x `DateBased_GBU` (`GBU-2` -> **`GBU-10` in 1977** -> **`GBU-24` in 1994**) + centerline tank | `HISTORICAL_VERIFIED` (fixed premature 1983 `GBU-24` anachronism) |
+| `AntiShip` | `1981` | 2x `DateBased_Harpoon` (Stn 1, 5) + 4x Mk-20 Rockeye (Stn 2, 4) + centerline tank | Unchanged | `HISTORICAL_VERIFIED` (Operation Prairie Fire, March 1986, VA-34/VA-85) |
+| `AntiShipLongRange` | `1981` | Asymmetric WASEx: Stn 1 300-gal tank, Stn 2 1x Harpoon, Stn 3 300-gal tank, Stn 4 3x Rockeye MER, Stn 5 1x GBU-12 | Unchanged | `HISTORICAL_VERIFIED` (station-for-station match to documented USN A-6E `NH 502` SUCAP/WASEx loadout; VA-95 Operation Praying Mantis) |
+| `AntiShipHeavy` | `1981` | 4x `DateBased_Harpoon` (Stn 1, 2, 4, 5), clean centerline | Unchanged | `HISTORICAL_VERIFIED` (VX-5 1983 4x Harpoon configuration) |
+| `AntiShipPrecision` | `1985` | 2x `AGM-123` Skipper II (Stn 1, 5) + 4x Mk-20 Rockeye (Stn 2, 4) + centerline tank | Unchanged | `HISTORICAL_VERIFIED` (Operation Praying Mantis, 18 April 1988, VA-95) |
+| `SEAD` | None | 2x `AGM-45` Shrike (Stn 1, 5) + 4x Mk-20 Rockeye (Stn 2, 4) + centerline tank | Unchanged | `HISTORICAL_VERIFIED` |
+| `SEADLongRange` | None | 2x `AGM-45` Shrike (Stn 1, 5) + 3x 300-gal tanks (Stn 2, 3, 4) | Unchanged | `HISTORICAL_VERIFIED` |
+| `SEADAdvanced` | **`1988`** (added) | 2x `DateBased_AdvancedARM` (**`AGM-78` pre-1988** -> `AGM-88A` in 1988) + 3x 300-gal tanks | **2x `usn_agm-88a` (gated `LoadoutDate_SEADAdvanced=1988`)** + 3x 300-gal tanks | `HISTORICAL_VERIFIED` (removed ahistorical `AGM-78` from A-6E; locked to 1988 SWIP IOC) |
+| `Tanker` | None | 4x 300-gal tanks (Stn 1, 2, 4, 5) + centerline `usn_d-704` buddy pod | Unchanged | `HISTORICAL_VERIFIED` (authorized A-6 D-704 buddy tanker per NATOPS & Naval Aviation News Sept–Oct 1997) |
+
+## Primary & Accredited Sources
+
+1. Naval History and Heritage Command (NHHC), A-6E Intruder: https://www.history.navy.mil/research/histories/naval-aviation-history/naval-aircraft/attack-aircraft/a-6e-intruder.html
+2. National Naval Aviation Museum (NNAM), A-6E Intruder: https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/a/a-6e-intruder0.html
+3. NHHC, United States Naval Aviation 1910–1995, Part 10 (1970–1980) (A-6E TRAM fleet introduction 14 Oct 1979): https://www.history.navy.mil/content/dam/nhhc/research/histories/naval-aviation/pdf/PART10.PDF
+4. NHHC, United States Naval Aviation 1910–1995, Part 11 (1981–1990) (Oct 1981 VA-65 Harpoon deployment; 30 Jun 1987 VX-5 HARM; 14 Jun 1988 VA-75 A-6E SWIP HARM): https://www.history.navy.mil/content/dam/nhhc/research/histories/naval-aviation/pdf/part11.pdf
+5. NHHC, Dictionary of American Naval Aviation Squadrons Vol. 1, Appendix 1.1 (A-6B Iron Hand Standard ARM exclusivity): https://www.history.navy.mil/content/dam/nhhc/research/histories/naval-aviation/dictionary-of-american-naval-aviation-squadrons-volume-1/pdfs/app1-1.pdf
+6. NHHC, Dictionary of American Naval Aviation Squadrons Vol. 1, VA-76–104 (VA-95 Operation Praying Mantis Harpoon / Skipper / Rockeye / LGB): https://www.history.navy.mil/content/dam/nhhc/research/histories/naval-aviation/dictionary-of-american-naval-aviation-squadrons-volume-1/pdfs/va-76-104.pdf
+7. NHHC, H-Gram 018 (Operation Praying Mantis): https://www.history.navy.mil/content/dam/nhhc/about-us/leadership/hgram_pdfs/H-Gram_018.pdf
+8. NHHC DANFS, Farragut (DDG-37) (Operation Prairie Fire, 24 March 1986, AGM-84A Harpoon + Rockeye): https://www.history.navy.mil/research/histories/ship-histories/danfs/f/farragut-iv.html
+9. NHHC DANFS, Enterprise (CVN-65) VIII (Operation Prairie Fire VA-34/VA-85): https://www.history.navy.mil/research/histories/ship-histories/danfs/e/enterprise-cvan-65-viii-1986-1990.html
+10. NHHC, Naval Aviation News Sept–Oct 1997 (A-6E buddy tanker stores): https://www.history.navy.mil/content/dam/nhhc/research/histories/naval-aviation/Naval%20Aviation%20News/1990/1997/september-october/intruder.pdf
+11. U.S. Department of Defense, DoD 4120.15-L: Model Designation of Military Aerospace Vehicles (AGM-84A/C/D): https://www.esd.whs.mil/Portals/54/Documents/DD/issuances/dodm/412015l.pdf
+12. U.S. Department of Defense, Gulf War Air Power Survey (GWAPS) Vol. IV (ADA279744 — A-6E Desert Storm loadouts): https://media.defense.gov/2010/Sep/27/2001329817/-1/-1/0/gulf_war_air_power_survey-vol4.pdf
+13. NAWCADPAX/TR-2002/71, Carrier Approach Criteria for Fixed Wing Aircraft (A-6E / TRAM weights & IOC): https://rhef.net/docs/HQs/NAVAIR_2002_71.pdf
+14. Joseph C. Bouchard (1994), GBU-24B/B Store Certification Test Program for the F/A-18 and A-6 Airplanes, University of Tennessee (citing NAWCAD SA-74R-93, 5 Oct 1993): https://trace.tennessee.edu/entities/publication/590ea72a-d144-4382-9c68-e807f232efe0
+15. U.S. Navy, Navy Training System Plan (NTSP) for the GBU-24 Series (Paveway) Low Level Laser Guided Bomb (1991 authorization, Oct–Dec 1993 OT-III, 1994 fleet initial training): https://www.globalsecurity.org/military/library/policy/navy/ntsp/GBU24-D.htm
+16. Air Force Magazine May 2004 Weapons Almanac (GBU-24A/B USAF May 1985; GBU-24B/B Navy June 1992): https://www.airandspaceforces.com/PDF/MagazineArchive/Magazine%20Documents/2004/May%202004/0504weapons.pdf
+17. U.S. Naval Institute Proceedings May 1985 & May 1986 (Harpoon Block 1B/1C; Skipper II 1985 production deliveries): https://www.usni.org/magazines/proceedings/1985/may/us-naval-aircraft-and-missile-development-1984 and https://www.usni.org/magazines/proceedings/1986/may/u-s-naval-aircraft-and-missile-development-1985
+18. NAWCWPNS / GovInfo, Arming the Fleet (AGM-123 Skipper II 1985; AGM-84E SLAM 1990): https://www.govinfo.gov/content/pkg/GOVPUB-D202-PURL-gpo39985/pdf/GOVPUB-D202-PURL-gpo39985.pdf and https://www.govinfo.gov/content/pkg/GOVPUB-D202-PURL-gpo39984/pdf/GOVPUB-D202-PURL-gpo39984.pdf
+19. Osprey Combat Aircraft 221: A-6 Intruder Units 1974–96 (NH 502 exact station-by-station SUCAP/WASEx loadout & A-6B Iron Hand history): https://archive.org/stream/osprey-combat-aircraft-221-a-6-intruder-units-1974/osprey-combat-aircraft-221-a-6-intruder-units-1974_djvu.txt
+20. VA-95 Green Lizards Association, Operation Praying Mantis (WASEx loadout): https://atkron95.com/operation-praying-mantis/
+
+## In-Game Verification
+
+- **Automated validation:** Passed `scripts\validate_mod.ps1` (0 errors, 2 aircraft overrides checked) and synced via `scripts\sync_to_game.ps1` on 2026-12-28.
+- **Visual / Unit Reference check:** Pending in-game verification in Sea Power (verify `StrikePrecision` loads `GBU-10` in 1989 and `GBU-24` in 1994+; verify `SEADAdvanced` is date-locked pre-1988 and loads `2x AGM-88A HARM` in 1988+).

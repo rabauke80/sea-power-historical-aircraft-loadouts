@@ -115,7 +115,7 @@ Generated directly from Sea Power v0.9.3 (Build 261116) `StreamingAssets\origina
 | `usmc_ah-1t` | AH-1T,AH-1T | `usmc` | 4 | Yes | Phase 2 | `PENDING` | - |
 | `usmc_av-8a` | AV-8C,AV-8C | `usmc` | 7 | Yes | Phase 2 | `PENDING` | - |
 | `usn_a-3b` | A-3B,A-3B | `usn` | 1 | No | Phase 2 | `PENDING` | - |
-| `usn_a-6e` | A-6E,A-6E | `usn` | 11 | Yes | Phase 1 | `PENDING` | - |
+| `usn_a-6e` | A-6E,A-6E | `usn` | 11 | Yes | Phase 1 | `HISTORICAL_VERIFIED` | [usn_a-6e.md](research/usn/usn_a-6e.md) |
 | `usn_a-7e` | A-7E,A-7E | `usn` | 7 | Yes | Phase 2 | `PENDING` | - |
 | `usn_ch-46` | CH-46,CH-46 | `usn` | 1 | No | Phase 2 | `PENDING` | - |
 | `usn_e-2c` | E-2C,E-2C | `usn` | 1 | No | Phase 2 | `PENDING` | - |
