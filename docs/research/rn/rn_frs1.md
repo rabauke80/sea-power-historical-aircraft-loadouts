@@ -72,4 +72,6 @@ Note on anti-radiation missiles & Paveway II:
 
 ## In-Game Verification Log
 
-- Pending in-game Unit Reference visual check across `Empty`, `Ferry`, `AirToAir`, `Strike`, and `CAS` (confirming `IRM_Rails` hidden on `CAS`, `3x raf_bl755` mounted cleanly on Stations 1/3/5 without clipping, and `DateBased_Sidewinder` showing `AIM-9G` / `AIM-9L` / `AIM-9M` at 1980, 1985, and 1993 dates).
+- **2026-12-28 (2026-12-28_session_8.html):** Visually verified in Sea Power Encyclopedia Unit Reference (Source: Historical Aircraft Loadouts, scene date 1985-05-09 07:30:42Z, 0 mod errors in log):
+  - Default, Air to Air, Strike, Close Air Support (CAS), Empty, and Ferry all render cleanly with zero store clipping (3x raf_bl755 mounted flush on Stations 1/3/5 with centerline BL755 nestled cleanly between ventral ADEN pods, IRM_Rails hidden on CAS, usn_mk-82_snakeye absent).
+  - DateBased_Sidewinder verified via AIM-9L* hover tooltip displaying all three tiers: AIM-9G, 1982: AIM-9L, 1993: AIM-9M.
