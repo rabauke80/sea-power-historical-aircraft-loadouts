@@ -17,17 +17,21 @@
 | `AntiShipLongRange` (`3x wp_kab-500l` + `2x PTB-3000` + `2x wp_aa-8`) | None | **None (`1979+`)** | `wp_kab-500l`: unset (always available) | `KAB-500L` accepted **1975**, predating `ServiceDate=1979` ([Airwar.ru Su-24M](https://www.airwar.ru/enc/bomber/su24m.html)). |
 | Self-defense `wp_aa-8` (`R-60MK`) on 1979–1981 sorties | Always `wp_aa-8` | **Unchanged (`wp_aa-8`)** | `wp_aa-8`: unset / **`FOCDate=1982`** | Base `R-60` entered service in **1974** and `R-60M` in **1982**. Sea Power v0.9.3 contains only `wp_aa-8` (`R-60MK`, 44 kg); from 1982 onward (covering operational VVS/AV-MF service after the June 1983 acceptance decree) `wp_aa-8` is exact, while in the narrow 1979–1981 pre-acceptance window it serves as the closest vanilla substitute for 1974 `R-60`. |
 
-## First-Order Weight & Station Analysis
+## Hardpoint Mapping (Su-24M Technical Reference vs. Sea Power `wp_su-24m.ini`)
 
-Per Andrey Fomin's monograph ([Fomin 1996, Frontline Bomber Su-24](https://djvu.online/file/cEizQCb8lLOxD)), [Moscow Aviation Institute Su-24M Technical Reference](https://oat.mai.ru/gal_la_2/la20_14/TXT_02.html), [Airwar.ru Su-24M](https://www.airwar.ru/enc/bomber/su24m.html), and [2FLY.KZ Su-24 Armament](https://www.2fly.kz/bombardirovschiki/vooruzhenie-su-24):
+Per Andrey Fomin's monograph ([Fomin 1996, Frontline Bomber Su-24](https://djvu.online/file/cEizQCb8lLOxD)), [Moscow Aviation Institute Su-24M Technical Reference](https://oat.mai.ru/gal_la_2/la20_14/TXT_02.html), [Airwar.ru Su-24M](https://www.airwar.ru/enc/bomber/su24m.html), and [2FLY.KZ Su-24 Armament](https://www.2fly.kz/bombardirovschiki/vooruzhenie-su-24), the Su-24M has empty mass `~21,200–22,300 kg` (Sea Power `EmptyMass=21200.0`), internal fuel `9,800 kg`, maximum takeoff weight `39,700 kg`, maximum external combat payload **`8,000 kg`**, and **8 external stations** (4 underwing including 2 wet fixed inner pylons and 2 swiveling outer pylons rated to `500 kg` each, plus 4 ventral fuselage stations).
 
-- **Weights:** Empty mass `~21,200–22,300 kg` (Sea Power `EmptyMass=21200.0`), internal fuel `9,800 kg` (`MaxFuel=9800.0`), maximum takeoff weight `39,700 kg`, maximum external combat payload **`8,000 kg`** (heaviest practical bomb load `38x FAB-250 M-54` = `7,290 kg`).
-- **8 External Hardpoints (Sea Power Station Mapping vs. Real Soviet Station Numbering):**
-  - `Station1` & `Station4` (real №1 & №2, fixed inner wing glove pylons): heavy wet stations cleared for `2x PTB-3000` (3,050 L, `~2,570 kg` full each), `BD4-U` (`FAB-1500`), `AKU-58-1` (`Kh-29L/T`, `Kh-58`, `Kh-59`), `MBD3-U6-68` (`3x FAB-250 M-62` per rack due to M-62 bomb length), and twin racks (`2x FAB-500 M-62`, `2x B-8M1`, `2x O-25`/`S-25`).
-  - `Station2` & `Station3` (real №3 & №4, lateral rear fuselage): `BD3-U` single (`FAB-500`, `RBK-500`, `KAB-500L`) or twin (`2x FAB-250 M-62`).
-  - `Station5` (real №7, forward centerline fuselage): `BD4-U` (`FAB-1500`), `BD3-U` (`FAB-250`/`500`, `RBK-500`), or specialized guidance/targeting pods (`APK-9` for `Kh-59`, `L-080/L-081 Fantasmagoria` for `Kh-58`).
-  - `Station6` (real №8, rear centerline fuselage): `AKU-58-1` (3rd `Kh-29L`/`Kh-29T`), `BD3-U` (`FAB-250`/`500`, `RBK-500`, `KAB-500L`), or wet `PTB-2000` (1,860 L — absent in vanilla Sea Power).
-  - `Station7` & `Station8` (real №5 & №6, outer swiveling wing pylons, **500 kg max each**): `APU-60` single (`2x R-60/R-60M`) or `APU-60-2`/`P-62` twin (`4x R-60/R-60M`), `1x FAB-500 M-62`, `1x O-25`/`S-25` (`~370–410 kg`), or `APU-68UM2` (`Kh-25/Kh-25ML`, `300 kg`).
+| Sea Power Station | Real Su-24M Station | Position | Supported Racks / Stores in `mod\aircraft\wp_su-24m.ini` |
+|---|---|---|---|
+| `Station1` | №1 / №2 (center-section pair, wet) | Left Wing Glove Inner (Fixed) | `FT3000` (`PTB-3000`), `AS13` (`Kh-59`), `AS14` (`Kh-29L/T`), `AS11` (`Kh-58`), `FAB1500` (`FAB-1500`), `FAB250MBD3Wing` (`3x FAB-250`), `FAB500TwinWing` (`2x FAB-500`), `BM8InnerTwin` (`2x B-8M1`), `S25TwinWing` (`2x S-25`) |
+| `Station2` | №3 / №4 (lateral fuselage pair) | Left Rear Fuselage Lateral | `FAB250Twin` / single `wp_fab-250`, `FAB500` (`FAB-500`, `KAB-500L`), `RBK500` (`RBK-500`) |
+| `Station3` | №3 / №4 (lateral fuselage pair) | Right Rear Fuselage Lateral | `FAB250Twin` / single `wp_fab-250`, `FAB500` (`FAB-500`, `KAB-500L`), `RBK500` (`RBK-500`) |
+| `Station4` | №1 / №2 (center-section pair, wet) | Right Wing Glove Inner (Fixed) | `FT3000` (`PTB-3000`), `AS13` (`Kh-59`), `AS14` (`Kh-29L/T`), `AS11` (`Kh-58`), `FAB1500` (`FAB-1500`), `FAB250MBD3Wing` (`3x FAB-250`), `FAB500TwinWing` (`2x FAB-500`), `BM8InnerTwin` (`2x B-8M1`), `S25TwinWing` (`2x S-25`) |
+| `Station5` | №7 | Forward Fuselage Centerline | `APK9` (`APK-9`), `Fantasmagoria` (`L-080/L-081`), single `wp_fab-250`, `FAB500` (`FAB-500`, `FAB-1500`), `RBK500` (`RBK-500`) |
+| `Station6` | №8 (wet) | Rear Fuselage Centerline | `AS14Center` (`Kh-29L/T`), single `wp_fab-250`, `FAB500` (`FAB-500`, `KAB-500L`), `RBK500` (`RBK-500`) |
+| `Station7` | №5 / №6 (outer wing pair, 500 kg max) | Left Wing Outer (Swiveling) | `AA8` / `APU-60-2Left` (`R-60MK`), `FAB500` (`FAB-500`), `S25Outer` (`S-25`) |
+| `Station8` | №5 / №6 (outer wing pair, 500 kg max) | Right Wing Outer (Swiveling) | `AA8` / `APU-60-2Right` (`R-60MK`), `FAB500` (`FAB-500`), `S25Outer` (`S-25`) |
+
 - **Loadout Mass Verification (All Within 8,000 kg Max External Load):**
   - `Default` / `AntiShipPrecision`: `2x 930 + 260 + 2x 44 = 2,208 kg`
   - `Strike`: `12x 227 + 2x 44 = 2,812 kg`

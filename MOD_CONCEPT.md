@@ -121,35 +121,40 @@ Every single loadout on every aircraft receives exactly one classification tag i
 
 ### Per-Aircraft Research Dossier & Approval Gate (Stored in `docs/research/`)
 
-Before any aircraft `.ini` file is edited, a structured **Finding / Verdict / Proposed Change** audit is presented and explicitly approved, and its Markdown dossier (`docs/research/<faction>/<aircraft_id>.md`) is recorded:
+Before any aircraft `.ini` file is edited, a structured **Finding / Verdict / Proposed Change** audit is presented and explicitly approved, and its Markdown dossier (`docs/research/<faction>/<aircraft_id>.md`) is recorded using the standardized template below (including a mandatory four-column **Hardpoint Mapping** table):
 
 ```markdown
-# Research Dossier: <aircraft_id> (<Official Designation & Operator>)
+# Research Dossier: `<aircraft_id>` (<Official Designation & Operator>)
 
-## Metadata
-- Vanilla INI: StreamingAssets/original/aircraft/<aircraft_id>.ini
-- Historical Variant Represented: <exact block/mark>
-- Service Window in Scope: <YYYY–YYYY>
-- Dossier Status: Draft | Verified | Implemented | In-Game Tested
+- **Sea Power Aircraft ID:** `<aircraft_id>` (`original\aircraft\<aircraft_id>.ini`, v0.9.3 Build 261116)
+- **Squadron Service Window:** `<YYYY|YYYY>` (`original\aircraft\<aircraft_id>_squadrons.ini`)
+- **Modeled Variant:** <exact block/mark, radar/sensors, guns, external stations>
+- **Verification Status:** `HISTORICAL_VERIFIED` | `AUTHENTIC_FLAGGED`
+- **Mod Override File:** `mod\aircraft\<aircraft_id>.ini`
 
-## Baseline Vanilla Audit
-- Current AvailableLoadouts: <list>
-- Current Hardpoint Stations: <WeaponSystemN, Station1..K, existing racks/offsets>
-- Vanilla Discrepancies Found: <bullet list with exact line/weapon errors>
+## Weapon IOC / FOC Reconciliation (`DateBased_*` & `LoadoutDate_*` vs. Vanilla `ammunition/*.ini`)
 
-## Verified Loadouts
-### <LoadoutKey> (e.g., AirToAir)
-- Classification: HISTORICAL_VERIFIED | AUTHENTIC_FLAGGED
-- Operational Era / Date Gating: <LoadoutDate / DateBased transitions>
-- Station-by-Station Breakdown:
-  - Station 1: <weapon + rack> — [Citation]
-  - ...
-- Drop Tanks / Fuel / Pods / SubModelsToHide: <exact details>
-- Vanilla Asset Mapping & Gaps: <exact original/ammunition/<file>.ini or ENGINE_ASSET_GAP>
-- Flag Explanation (required if AUTHENTIC_FLAGGED): <exact ambiguity or engine limit>
+| Chain / Gate | Vanilla Setting | Modded Setting | Vanilla Munition `IOCDate` / `FOCDate` | Primary Historical Basis |
+|---|---|---|---|---|
 
-## Sources (Full URLs / Archival Identifiers)
-1. [Author/Agency, Document Title, Publication/Order Number, Date, Page/Table, URL if online]
+## Hardpoint Mapping (<Manual / Airframe> vs. Sea Power `<aircraft_id>.ini`)
+
+<Summary of station ratings, max external stores, takeoff/trap weight limits, and wiring/plumbing rules with primary source citation.>
+
+| Sea Power Station | Real <Aircraft> Station | Position | Supported Racks / Stores in `mod\aircraft\<aircraft_id>.ini` |
+|---|---|---|---|
+| `Station1` | <Real station ID> | <Physical position> | <Racks / stores or Unused rationale> |
+
+## Loadout Audit (Vanilla vs. Modded)
+
+| Loadout Key | Date Gate | Vanilla Stores | Modded Stores | Verdict |
+|---|---|---|---|---|
+
+## Primary & Accredited Sources
+1. <Author/Agency, Document Title, Publication/Order Number, Date, URL>
+
+## In-Game Verification
+- <Automated validation result, Unit Reference visual checks from underside + front/side-quarter angles, DateBased/LoadoutDate UI checks, and clean session log ID>
 ```
 
 ---
@@ -275,7 +280,7 @@ ApproximateVersion=0.9.3
   2. Verify every `|<RackTag>` offset exists as `<RackTag>Positions` in the target aircraft's `[WeaponSystemN]`.
   3. Verify every key in `AvailableLoadouts` has a matching `[WeaponSystemN<Key>]` section and a localized entry in `loadout_names.ini`.
   4. Verify no vanilla mission/campaign `FlightDeck_ReadyUpTask` or `AllowedLoadouts` key was broken.
-  5. Verify every modified aircraft has a completed dossier in `docs/research/` with zero uncited claims and every `AUTHENTIC_FLAGGED` item explicitly documented.
+  5. Verify every modified aircraft has a completed dossier in `docs/research/<prefix>/<id>.md` containing the required `## Hardpoint Mapping` table (`| Sea Power Station |`), zero uncited claims, and every `AUTHENTIC_FLAGGED` item explicitly documented.
   6. Verify `mod/preview.jpg` is `< 1,000,000` bytes and `mod/` contains no `.git`, build, or temporary artifacts.
 - **In-game visual & functional QA:** Inspect each modified aircraft in Unit Reference / Mission Editor / Flight Deck UI across:
   1. **Both underside AND front/side-quarter 3D angles** to catch clipping, stray racks, or floating pylon air gaps (`SubModelsToHide` regressions).

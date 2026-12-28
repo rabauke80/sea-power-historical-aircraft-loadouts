@@ -15,21 +15,22 @@
 | `DateBased_Buoy2` | `0,usn_ssq-47\|1982,usn_ssq-62` | **Unchanged** | `usn_ssq-47`: FOC 1968; `usn_ssq-62` (DICASS): 1980 / 1983 | `AN/SSQ-62` DICASS received Navy Approval for Service Use in June 1980 (DTIC ADA597432); `1982` sits inside `1980–1983` IOC–FOC immediately after `AQS-13E` 1981 service entry. |
 | `DateBased_Buoy3` | `0,usn_ssq-41\|1972,usn_ssq-53\|1983,usn_ssq-77` | **Unchanged** | `usn_ssq-53`: 1972 / 1980; `usn_ssq-77` (VLAD): 1980 / 1986 | Pre-1980 SH-3H relayed DIFAR buoys to carrier ASWOC via `AN/AKT-22` data link (NAVAIR 00-110AH3-3 p. 3); `AN/SSQ-77A` VLAD received ASU June 1980 and entered production in 1981 (DTIC ADA597432), matching `1983` within `1980–1986` IOC–FOC. |
 
-## First-Order Weight & Station Analysis (NAVAIR 00-110AH3-3 & NAVEDTRA 14030)
+## Hardpoint Mapping (NAVAIR 00-110AH3-3 & NAVEDTRA 14030 vs. Sea Power `usn_sh-3h.ini`)
 
-Per the official April 1972 NAVAIR SH-3H Standard Aircraft Characteristics (`NAVAIR 00-110AH3-3`, pp. 2–6):
-- **Weights:** Empty `13,892 lb`; Basic ASW Operating Weight `14,809 lb` (4 crew + dipping sonar + MAD + avionics); Max Takeoff / Max Landing Weight **`21,000 lb`** (limit load factor `2.25`).
-- **Basic ASW Mission (`2x Mk 46`):** `14,809 lb` operating + `4,615 lb` fuel + **`1,576 lb` payload** = **`21,000 lb` MTOW**, at which sea-level OGE vertical rate of climb (Military power) is **`0 fpm`** (`0 ft` OGE hover ceiling).
-- **Four Fixed Launching Points** (`NAVAIR 00-110AH3-3` p. 3; `NAVEDTRA 14030` p. 7-18):
-  - Forward pair (`Station1`, `Station2`, sponsons/stub struts): primary ASW ordnance (`2x Mk 46` torpedoes or alternate `2x AN-Mk 54 Mod 1` depth bombs) or `2x 110 US gal` droppable auxiliary fuel tanks.
-  - Aft pair (`Station4`, `Station5`, rear fuselage): `2x AN/ALE-37` chaff dispenser units (`306 lb`, ASMD mission). Nowhere in `NAVAIR 00-110AH3-3` is a 4-weapon or mixed torpedo + depth-bomb load authorized.
-- **Integral Sonobuoy Launcher (`NAVEDTRA 14030` Ch. 7, p. 7-16):**
-  - The SH-3 series incorporates **12 Size A free-fall launcher tubes** as an integral part of the aft fuselage floor (2 rows of 6, `y = 0`).
-  - Vanilla `usn_sh-3h.ini` stacked a second phantom layer of 12 buoys inside the cabin (`y = 0.01`) for 24 total. To maintain strict `HISTORICAL_VERIFIED` sourcing with zero inference (no accessible primary `NAVAIR 01-230HLH-1` NATOPS page verifies a 24-buoy cabin reload figure), `mod\aircraft\usn_sh-3h.ini` partitions the **12 exact `y = 0` floor tubes** cleanly into three non-overlapping groups:
-    - `SonobuoysPositions` (`6` tubes, Row 1 `z = -0.0478`): `DateBased_Buoy1`
-    - `SonobuoysActivePositions` (`4` tubes, Row 2 inner `z = -0.0452`): `DateBased_Buoy2`
-    - `SonobuoysVLADPositions` (`2` tubes, Row 2 outer `z = -0.0452`): `DateBased_Buoy3` (or `DateBased_Buoy2` in `ASWHunterLight`)
-  - With `2x Mk 46` (`~1,016 lb`) + `12x Size A sonobuoys` (`~240–300 lb`) + markers/launchers (`~250 lb`), total payload is `~1,506–1,566 lb` — directly matching the `1,576 lb` SAC Basic ASW Mission payload.
+Per the official April 1972 NAVAIR SH-3H Standard Aircraft Characteristics (`NAVAIR 00-110AH3-3`, pp. 2–6) and `NAVEDTRA 14030` (Ch. 7, pp. 7-16 & 7-18), the SH-3H has empty weight `13,892 lb`, basic ASW operating weight `14,809 lb`, maximum takeoff/landing weight **`21,000 lb`** (`0 fpm` OGE hover ceiling at MTOW with `1,576 lb` payload), **4 fixed external launching points** (forward pair for primary ASW ordnance or auxiliary tanks; aft pair for `AN/ALE-37` chaff pods), and **12 integral Size A free-fall sonobuoy launcher tubes** in the aft fuselage floor (2 rows of 6 at `y = 0`).
+
+| Sea Power Station | Real SH-3H Station | Position | Supported Racks / Stores in `mod\aircraft\usn_sh-3h.ini` |
+|---|---|---|---|
+| `Station1` | Forward Port Launching Point | Left Stub Wing / Sponson | `DateBased_Torpedo\|MK46`, `usn_mk54_dc\|MK46` |
+| `Station2` | Forward Starboard Launching Point | Right Stub Wing / Sponson | `DateBased_Torpedo\|MK46`, `usn_mk54_dc\|MK46` |
+| `Station3` | Integral Sonobuoy Launcher (Row 1, 6 Size A tubes) | Aft Fuselage Floor (`y=0, z=-0.0478`) | `DateBased_Buoy1\|Sonobuoys` |
+| `Station4` | Aft Port Launching Point | Rear Fuselage Left | Unused in mod (real SH-3H mounted `AN/ALE-37` chaff pod per `NAVAIR 00-110AH3-3`, not torpedoes/depth bombs) |
+| `Station5` | Aft Starboard Launching Point | Rear Fuselage Right | Unused in mod (real SH-3H mounted `AN/ALE-37` chaff pod per `NAVAIR 00-110AH3-3`, not torpedoes/depth bombs) |
+| `Station6`–`Station7` | *(None — vanilla IRINA what-if B-8M1 mounts)* | Forward Sponson (alternate) | Unused in mod |
+| `Station8` | Integral Sonobuoy Launcher (Row 2 inner, 4 Size A tubes) | Aft Fuselage Floor (`y=0, z=-0.0452`) | `DateBased_Buoy2\|SonobuoysActive` |
+| `Station9` | Integral Sonobuoy Launcher (Row 2 outer, 2 Size A tubes) | Aft Fuselage Floor (`y=0, z=-0.0452`) | `DateBased_Buoy3\|SonobuoysVLAD`, `DateBased_Buoy2\|SonobuoysVLAD` |
+
+Note on first-order payload & sonobuoy check: Vanilla `usn_sh-3h.ini` stacked a second phantom layer of 12 buoys inside the cabin (`y = 0.01`) for 24 total. Partitioning the 12 exact `y = 0` floor tubes cleanly (`6 + 4 + 2`) with `2x Mk 46` (`~1,016 lb`) + `12x Size A sonobuoys` (`~240–300 lb`) + markers/launchers (`~250 lb`) yields `~1,506–1,566 lb` total payload, directly matching the `1,576 lb` SAC Basic ASW Mission payload.
 
 ## Loadout Audit (Vanilla vs. Modded)
 

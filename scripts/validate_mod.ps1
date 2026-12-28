@@ -101,6 +101,22 @@ foreach ($f in $modAcFiles) {
     $errors.Add("Filename mismatch: $($f.Name) does not exist in StreamingAssets\original\aircraft\")
   }
 
+  # Verify matching research dossier and required Hardpoint Mapping table
+  $acId = $f.BaseName.ToLower()
+  $prefix = ($acId -split '_')[0]
+  $dossierPath = Join-Path $RepoRoot ("docs\research\{0}\{1}.md" -f $prefix, $acId)
+  if (-not (Test-Path $dossierPath)) {
+    $errors.Add("Missing research dossier for $($f.Name): expected $dossierPath")
+  } else {
+    $dossierRaw = Get-Content $dossierPath -Raw
+    if ($dossierRaw -notmatch '(?m)^##\s+Hardpoint Mapping\b') {
+      $errors.Add("Dossier $dossierPath missing required '## Hardpoint Mapping' section")
+    }
+    if ($dossierRaw -notmatch '(?m)^\|\s*Sea Power Station\s*\|') {
+      $errors.Add("Dossier $dossierPath missing required '| Sea Power Station |' Hardpoint Mapping table")
+    }
+  }
+
   $lines = Get-Content $f.FullName
   $dateBasedKeys = @{}
   foreach ($l in $lines) {

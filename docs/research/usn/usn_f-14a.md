@@ -23,14 +23,26 @@ Sea Power displays per-munition `IOCDate` (low-availability / early service) and
 
 ## Hardpoint Mapping (NATOPS vs. Sea Power `usn_f-14a.ini`)
 
-Per `NAVEDTRA 14024` (F-14 Missile Control System) and `NAVAIR 01-F14AAD-1` NATOPS:
-- **Stations 1A & 8A (wing glove outer rails):** AIM-9 only -> `WeaponSystem1` `Station1`, `Station2`
-- **Stations 1B & 8B (wing glove bottom multipurpose pylons):** AIM-9, AIM-7, or AIM-54 -> `WeaponSystem1` `Station3`, `Station4`
-- **Stations 2 & 7 (engine nacelle fuel tanks):** 2x FPU-1/A external tanks (267 gal early / 280 gal later per `NAVAIR 00-110AF14-1`) -> `WeaponSystem1` `Station9`, `Station10` (`usn_tank_267_f-14` retained because it carries the native F-14A 3D tank mesh; note vanilla `usn_tank_267_f-14.ini` doubles per-tank `Fuel=1636` kg, left untouched under the vanilla-munitions-only policy)
-- **Stations 3, 4, 5, 6 (fuselage tunnel):**
-  - 4x AIM-7 semi-submerged -> `WeaponSystem1` `Station5`, `Station6`, `Station7`, `Station8`
-  - 4x AIM-54 on Phoenix pallets (3R, 4R, 5R, 6R) -> `WeaponSystem2` `Station1` (left fwd), `Station2` (right fwd), `Station3` (left aft), `Station4` (right aft)
-  - Authorized mixed tunnel load (`NAVAIR 01-F14AAD-1`): 2x AIM-54 forward (`WeaponSystem2` `Station1`, `Station2` at `z = +0.0425`) + 1x AIM-7 aft centerline (`WeaponSystem1` `Station8` at `x = 0, z = -0.0275`)
+Per `NAVEDTRA 14024` / `NAVEDTRA 14313` (F-14 Missile Control System, Fig. 15-4), `NAVAIR 01-F14AAD-1` NATOPS, and `NAVAIR 00-110AF14-1` SAC, the F-14A has 8 primary external/semi-submerged weapon stations (1A/1B, 2, 3, 4, 5, 6, 7, 8A/8B), maximum carrier landing (trap) weight **54,000 lb**, and an internal M61A1 20mm Vulcan cannon (675 rounds).
+
+| Sea Power Station | Real F-14A Station | Position | Supported Racks / Stores in `mod\aircraft\usn_f-14a.ini` |
+|---|---|---|---|
+| `WeaponSystem1` `Station1` | Station 1A | Left Wing Glove Outer Rail | `DateBased_Sidewinder` (`AIM-9` only) |
+| `WeaponSystem1` `Station2` | Station 8A | Right Wing Glove Outer Rail | `DateBased_Sidewinder` (`AIM-9` only) |
+| `WeaponSystem1` `Station3` | Station 1B | Left Wing Glove Bottom Multipurpose Pylon | `DateBased_Sidewinder`, `DateBased_Sparrow\|Rack1` |
+| `WeaponSystem1` `Station4` | Station 8B | Right Wing Glove Bottom Multipurpose Pylon | `DateBased_Sidewinder`, `DateBased_Sparrow\|Rack1` |
+| `WeaponSystem1` `Station5` | Station 3 (LAU-92 well) | Fuselage Tunnel Forward Left | `DateBased_Sparrow\|Rack1` |
+| `WeaponSystem1` `Station6` | Station 6 (LAU-92 well) | Fuselage Tunnel Forward Right | `DateBased_Sparrow\|Rack1` |
+| `WeaponSystem1` `Station7` | Station 5 (LAU-92 well) | Fuselage Tunnel Center Forward (`x=0, z=+0.0265`) | `DateBased_Sparrow\|Rack1` |
+| `WeaponSystem1` `Station8` | Station 4 (LAU-92 well) | Fuselage Tunnel Center Aft (`x=0, z=-0.0275`) | `DateBased_Sparrow\|Rack1` (authorized with forward Phoenix on 3R/6R per `NAVAIR 01-F14AAD-1`) |
+| `WeaponSystem1` `Station9` | Station 2 | Left Engine Nacelle Fuel Tank | `usn_tank_267_f-14` (267/280-gal FPU-1/A) |
+| `WeaponSystem1` `Station10` | Station 7 | Right Engine Nacelle Fuel Tank | `usn_tank_267_f-14` (267/280-gal FPU-1/A) |
+| `WeaponSystem2` `Station1` | Station 3R (Phoenix pallet) | Fuselage Tunnel Forward Left (`z=+0.0425`) | `DateBased_Phoenix` |
+| `WeaponSystem2` `Station2` | Station 6R (Phoenix pallet) | Fuselage Tunnel Forward Right (`z=+0.0425`) | `DateBased_Phoenix` |
+| `WeaponSystem2` `Station3` | Station 4R (Phoenix pallet) | Fuselage Tunnel Aft Left (`z=-0.0225`) | `DateBased_Phoenix` |
+| `WeaponSystem2` `Station4` | Station 5R (Phoenix pallet) | Fuselage Tunnel Aft Right (`z=-0.0225`) | `DateBased_Phoenix` |
+
+Note on `usn_tank_267_f-14`: retained on Stations 9 & 10 because it carries the native F-14A 3D tank mesh; vanilla `usn_tank_267_f-14.ini` doubles per-tank `Fuel=1636` kg and is left untouched under the vanilla-munitions-only policy.
 
 ## Loadout Audit (Vanilla vs. Modded)
 
@@ -47,7 +59,7 @@ Per `NAVEDTRA 14024` (F-14 Missile Control System) and `NAVAIR 01-F14AAD-1` NATO
 
 1. **Tier 1:** U.S. Navy, `NAVAIR 00-110AF14-1`, Standard Aircraft Characteristics - Navy Model F-14A Aircraft (July 1974 & April 1977): https://www.ibiblio.org/hyperwar/USN/SAC/F-14A_TomcatSAC-7704.pdf
 2. **Tier 1:** U.S. Navy, `NAVAIR 01-F14AAD-1`, NATOPS Flight Manual (store station numbers 1A-8B and authorized simultaneous loading of AIM-7 on Station 4 with AIM-54 on Stations 3 and 6): https://info.publicintelligence.net/F14AAD-1.pdf
-3. **Tier 1:** U.S. Navy, `NAVEDTRA 14024`, Aviation Ordnanceman - F-14 Missile Control System & Weapons Stations: https://navyaviation.tpub.com/14024/css/Missile-Control-System-416.htm
+3. **Tier 1:** U.S. Navy, `NAVEDTRA 14024` & `NAVEDTRA 14313`, Aviation Ordnanceman - F-14 Missile Control System & Weapons Stations (Fig. 15-4): https://navyaviation.tpub.com/14024/css/Missile-Control-System-416.htm and https://legacy.maritime.org/doc/pdf/aviationordnanceman.pdf
 4. **Tier 1:** Naval Air Systems Command (NAVAIR), Backgrounder - AIM-54 Phoenix Missile (1974 AIM-54A operational; 1984-1985/1986 AIM-54C FRP/fleet/IOC): https://www.navair.navy.mil/node/12701
 5. **Tier 1:** U.S. Navy Fact File, AIM-9 Sidewinder (AIM-9M deliveries 1983): https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2168989/aim-9x-sidewinder-missile/
 6. **Tier 1:** U.S. Marine Corps / U.S. Navy Fact Sheet, AIM-9 Sidewinder (AIM-9L production 1976 / deliveries 1977; AIM-9M deliveries 1983): https://www.miramar.marines.mil/News/Press-Release-View/Article/164061/aim-9-sidewinder/
