@@ -72,11 +72,12 @@ Vanilla `AvailableLoadouts` had 14 slots; modded `AvailableLoadouts` retains 12 
 
 ## Visual Inspection Checklist (In-Game Unit Reference)
 
-Pending user visual verification in Sea Power Unit Reference for `wp_su-24m`:
-1. Confirm `AvailableLoadouts` lists the 12 verified entries (no `SEADLongRange`, no `Recon`) plus `Default`, `Ferry`, `Empty`.
-2. Confirm `AKU58` ejector racks are **hidden** (no floating racks under drop tanks or bombs) on `Ferry`, `StrikeLongRange`, `StrikeDemo`, and `AntiShipLongRange`.
-3. Confirm `AKU58` ejector racks are **visible** and cleanly aligned on `Default`, `StrikePrecision` (`3x Kh-29L` on St1/4/6 + `2x R-60MK` on St7/8), `AntiShip` (`3x Kh-29T` on St1/4/6 + `2x R-60MK` on St7/8), `AntiShipPrecision`, and `SEAD` (`2x Kh-58` + `Fantasmagoria` + `2x R-60MK`, no `KAB-500L`).
-4. Confirm `LoadoutDate_*` tooltips show `1980` on `StrikePrecision`, `AntiShip`, `AntiShipPrecision`, and `SEAD`.
+**PASSED — Visually verified in Sea Power v0.9.3 Unit Reference (2026-12-28) across all 15 views (`Default`/Overview, 12 `AvailableLoadouts`, `Empty`, and `Ferry`):**
+1. **Verified:** `Source: Historical Aircraft Loadouts`, 12 selectable `AvailableLoadouts` plus `Default`, `Empty`, and `Ferry` (no `SEADLongRange`, no `Recon`, no `AS-10`/`AS-12`/`RBK-250` in armament summary).
+2. **Verified:** `AKU58` ejector racks are cleanly hidden with zero floating geometry on `Ferry`, `StrikeLongRange`, `StrikeDemo`, and `AntiShipLongRange`.
+3. **Verified:** `AKU58` ejector racks are cleanly aligned on `Default`, `StrikePrecision` (`3x AS-14A` on St1/4/6 + `2x AA-8` on St7/8), `AntiShip` (`3x AS-14B` on St1/4/6 + `2x AA-8` on St7/8), `AntiShipPrecision` (`2x AS-13` + `APK-9` + `2x AA-8`), and `SEAD` (`2x AS-11` + `Fantasmagoria` + `2x AA-8`, with ventral `KAB-500L` removed).
+4. **Verified:** `(1980)` date tags display accurately on `Strike Precision(1980)`, `Anti Ship(1980)`, `Anti Ship Precision(1980)`, and `SEAD(1980)`.
+5. **Verified:** `Strike` (`12x FAB-250` + `2x AA-8`), `Strike Heavy` (`10x FAB-500 M-62`), `Close Air Support` (`80x S-8` + `4x RBK-500` + `4x AA-8`), `AntiTank` (`6x S-25`), `Gun Only`, and `Empty` render cleanly with zero clipping or stray racks.
 
 ## Primary & Authoritative Sources
 
