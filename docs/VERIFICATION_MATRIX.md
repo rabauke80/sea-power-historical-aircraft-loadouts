@@ -89,7 +89,7 @@ Generated directly from Sea Power v0.9.3 (Build 261116) `StreamingAssets\origina
 | `raf_vulcan` | Vulcan B.2,Vulcan | `raf` | 2 | No | Phase 3 | `PENDING` | - |
 | `ran_a-4g` | A-4G,A-4G | `ran` | 7 | No | Phase 5 | `PENDING` | - |
 | `rn_canberra` | Canberra,Canberra | `rn` | 1 | No | Phase 3 | `PENDING` | - |
-| `rn_frs1` | FRS.1,FRS.1 | `rn` | 4 | Yes | Phase 1 | `PENDING` | - |
+| `rn_frs1` | FRS.1,FRS.1 | `rn` | 3 | Yes | Phase 1 | `AUTHENTIC_FLAGGED` | [rn_frs1.md](research/rn/rn_frs1.md) |
 | `rn_lynx_has2` | Lynx HAS.2,Lynx HAS.2 | `rn` | 3 | Yes | Phase 3 | `PENDING` | - |
 | `rn_nimrod_mr1` | HS.801 MR1,MR1 | `rn` | 2 | No | Phase 3 | `PENDING` | - |
 | `rn_nimrod_mr2` | HS.801 MR2,MR2 | `rn` | 4 | No | Phase 3 | `PENDING` | - |
