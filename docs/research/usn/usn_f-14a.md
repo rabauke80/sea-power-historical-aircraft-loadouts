@@ -59,4 +59,4 @@ Per `NAVEDTRA 14024` (F-14 Missile Control System) and `NAVAIR 01-F14AAD-1` NATO
 ## In-Game Verification
 
 - **Verified (2026-12-28, Sea Power v0.9.3, session log `2026-12-28_session_5.html`):** Mod loads with `Source: Historical Aircraft Loadouts` in Unit Reference, zero `usn_f-14a` errors in session log, `Ferry` hides `Phoenix_Pallets`, `AirToAir` (0-4-4) and `AirToAirIntercept` (4-2-2) render cleanly with `AIM-9M` / `AIM-7M` / `AIM-54A` at 1985-05-09.
-- **Pending visual spot-check after Option 1 update:** Confirm in Unit Reference (`AirToAirLongRange`, 2-3-2) that `Station8` aft centerline AIM-7 renders cleanly between the aft Phoenix pallets without visual clipping.
+- **Verified (2026-12-28, Sea Power v0.9.3, session log `2026-12-28_session_6.html`):** All five selectable loadouts (`AirToAirLongRange` 2-3-2, `AirToAir` 0-4-4, `AirToAirIntercept` 4-2-2, `Empty`, `Ferry`) visually verified in Unit Reference at 1985-05-09; `Station8` aft centerline AIM-7M on `AirToAirLongRange` renders cleanly centered between the rear Phoenix pallets with zero clipping and zero `usn_f-14a` log errors.
