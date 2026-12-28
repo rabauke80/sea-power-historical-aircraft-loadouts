@@ -76,7 +76,7 @@ Inspection of `original\language_en\aircraft_names.ini` identified **two edge-ca
    - `wp_p-42` and `wp_p-42_rldn` (Beriev P-42 ASW and AEW — cancelled Project 1160 Orel carrier aircraft)
    - `wp_taifun` and `wp_taifun_ew` (Ko-45 / Ko-45E EW — cancelled Project 1160 Orel carrier attack/EW aircraft)
    - `wp_mig-23a` (navalized carrier MiG-23A for Project 1160 Orel — cancelled concept)
-   - **Confirmed Policy (Option A):** Because these airframes never entered operational service, historical loadouts do not exist. They are classified `NON_HISTORICAL_AIRFRAME`, left untouched at vanilla defaults, and documented in `docs/VERIFICATION_MATRIX.md` so the mod makes zero unverified historical claims.
+   - **Confirmed Policy:** Because these airframes never entered operational service, historical loadouts do not exist. They are classified `NON_HISTORICAL_AIRFRAME`, left untouched at vanilla defaults, and documented in `docs/VERIFICATION_MATRIX.md` so the mod makes zero unverified historical claims.
 
 2. **Civilian and unarmed/utility airframes (13 aircraft with 0 `AvailableLoadouts`):**
    - 9 civilian aircraft (`civ_707`, `civ_c340`, `civ_dc-10`, `civ_e100`, `civ_h700`, `civ_il-18`, `civ_il-62`, `civ_tu-154`, `civ_v35`) — verified unarmed; excluded from ordnance changes.
@@ -190,7 +190,7 @@ Direct in-game verification across the five Phase 1 pilot airframes established 
 ### Compatibility Contract
 1. **Standardized loadout keys first:** Map historical loadouts to the existing canonical keys in `original\language_en\loadout_names.ini` (`Default`, `Empty`, `Ferry`, `AirToAir`, `AirToAirLongRange`, `AirToAirIntercept`, `Strike`, `StrikeLongRange`, `StrikePrecision`, `StrikeHeavy`, `StrikeDemo`, `StrikeLowAlt`, `CAS`, `CASLight`, `AntiArmor`, `LandAttack`, `AntiShip`, `AntiShipLongRange`, `AntiShipPrecision`, `AntiShipHeavy`, `ASW`, `ASWHunter`, `ASWHunterLight`, `ASWKiller`, `ASWBomb`, `ASWLongRange`, `SEAD`, `SEADLongRange`, `SEADAdvanced`, `AEW`, `Recon`, `EW`, `Transport`, `Tanker`, `Gun`).
 2. **Never silently delete scenario-referenced keys:** Before removing any vanilla key from an aircraft's `AvailableLoadouts`, scan `original\missions` and `original\campaigns` for references (`FlightDeck_ReadyUpTask*`, `AllowedLoadouts`). If a vanilla mission depends on a key, retain that key with the closest verified historical loadout (or flag explicitly).
-3. **Vanilla-only loadout key scope (Confirmed Option A):** v1.0 strictly refines and date-gates existing vanilla loadout keys in `original\language_en\loadout_names.ini` (no custom loadout keys added), avoiding `MISSING TEXT` localization issues and maximizing compatibility with vanilla scenarios, Task Force Mode, and Dynamic Campaign Mod.
+3. **Vanilla-only loadout key scope:** v1.0 strictly refines and date-gates existing vanilla loadout keys in `original\language_en\loadout_names.ini` (no custom loadout keys added), avoiding `MISSING TEXT` localization issues and maximizing compatibility with vanilla scenarios, Task Force Mode, and Dynamic Campaign Mod.
 4. **Mod Manager load order:** Instruct users to place this mod **above** `Base Game` (`original`) and **below** any mission/unit pack that intentionally requires custom fictional loadouts for a specific scenario, per the hierarchical load order documented in the [Sea Power EA Manual](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1286220/manuals/9d1acaf69b93dc4b95044ce5894476713ea1bb0e/SeaPower_Manual_en003.pdf?t=1773348754).
 
 ---
@@ -306,9 +306,9 @@ ApproximateVersion=0.9.3
 | **Mod Display Name** | `Historical Aircraft Loadouts` | Used in `_info.ini` (`[Language_en] Name`) and Steam Workshop listing |
 | **Steam Workshop Author** | `Rubbeldiekatz` | Verified from Steam Workshop profile |
 | **`StreamingAssets` Folder Slug** | `rubbeldiekatz_historical_aircraft_loadouts` | Dedicated top-level folder under `Sea Power_Data\StreamingAssets\` to avoid collisions |
-| **7 Non-Historical / What-If Airframes** | **Option A** — Leave untouched at vanilla defaults | Classified `NON_HISTORICAL_AIRFRAME` (`usn_v-19a`, `wp_mig-28`, `wp_p-42`, `wp_p-42_rldn`, `wp_taifun`, `wp_taifun_ew`, `wp_mig-23a`) and documented in `docs/VERIFICATION_MATRIX.md` |
-| **Loadout Key Scope** | **Option A** — Existing vanilla loadout keys only | Refine and date-gate canonical `loadout_names.ini` keys without adding custom keys in v1.0 |
-| **Missing Historical Weapons (`ENGINE_ASSET_GAP`)** | **Option A** — Vanilla `ammunition\*.ini` only (471 assets) | Do not author custom munitions in v1.0; if a verified historical weapon is absent from vanilla, either omit the loadout or use the closest verified vanilla equivalent explicitly tagged `AUTHENTIC_FLAGGED` and logged in `docs/ASSET_GAPS.md` |
+| **7 Non-Historical / What-If Airframes** | **Untouched vanilla defaults** | Classified `NON_HISTORICAL_AIRFRAME` (`usn_v-19a`, `wp_mig-28`, `wp_p-42`, `wp_p-42_rldn`, `wp_taifun`, `wp_taifun_ew`, `wp_mig-23a`) and documented in `docs/VERIFICATION_MATRIX.md` |
+| **Loadout Key Scope** | **Existing vanilla loadout keys only** | Refine and date-gate canonical `loadout_names.ini` keys without adding custom keys in v1.0 |
+| **Missing Historical Weapons (`ENGINE_ASSET_GAP`)** | **Vanilla munitions only** (`ammunition\*.ini`, 471 assets) | Do not author custom munitions in v1.0; if a verified historical weapon is absent from vanilla, either omit the loadout or use the closest verified vanilla equivalent explicitly tagged `AUTHENTIC_FLAGGED` and logged in `docs/ASSET_GAPS.md` |
 
 ---
 

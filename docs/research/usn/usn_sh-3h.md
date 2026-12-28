@@ -43,7 +43,7 @@ Per the official April 1972 NAVAIR SH-3H Standard Aircraft Characteristics (`NAV
 | `ASWHunterLight` | `12` passive buoys (`8 B1` + `4 B1`, **0 active**) | **`8` buoys** (`6 B1` + `2 B2`), 0 weapons | `HISTORICAL_VERIFIED` (fixes missing active buoys and makes light hunter strictly lighter than 12-tube `ASWHunter`) |
 | `ASWBomb` | **`4x Mk 54 DC`** + `16` buoys | **`2x usn_mk54_dc`** (Stn 1–2) + **`12` buoys** (`6 B1` + `4 B2` + `2 B3`) | `HISTORICAL_VERIFIED` (matches NAVAIR 00-110AH3-3 Alternate Armament: `2 MK-54 (Mod 1) Depth Bombs`) |
 
-## Option A Asset Gaps Logged
+## Vanilla Asset Gaps Logged
 
 See `docs\ASSET_GAPS.md` for full entries:
 - `B57` / `Mk 101` nuclear depth bombs (`1x`, certified through September 1991 PNI withdrawal) — `OMITTED` (no nuclear depth bombs in vanilla `ammunition\`).

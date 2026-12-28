@@ -62,7 +62,7 @@ if (Test-Path $previewJpg) {
   $warnings.Add("mod\preview.jpg not present yet (required before Steam Workshop submission; < 1 MB square .jpg)")
 }
 
-# 4. Load vanilla catalogs for Option A validation
+# 4. Load vanilla catalogs for v1.0 vanilla-only validation
 $origAircraftSet = @{}
 $origAmmoSet = @{}
 $origLoadoutKeys = @{}
@@ -95,7 +95,7 @@ foreach ($f in $modAcFiles) {
   $nameLower = $f.Name.ToLower()
 
   if ($nonHistorical -contains $nameLower) {
-    $errors.Add("Option A violation: non-historical airframe $($f.Name) must remain untouched at vanilla defaults")
+    $errors.Add("Policy violation: non-historical airframe $($f.Name) must remain untouched at vanilla defaults")
   }
   if ($origAircraftSet.Count -gt 0 -and -not $origAircraftSet.ContainsKey($nameLower)) {
     $errors.Add("Filename mismatch: $($f.Name) does not exist in StreamingAssets\original\aircraft\")
@@ -116,7 +116,7 @@ foreach ($f in $modAcFiles) {
     $clean = ($l -split '//|#')[0].Trim()
     if ($clean -eq "") { continue }
 
-    # Validate AvailableLoadouts keys (Option A)
+    # Validate AvailableLoadouts keys (vanilla loadout keys only)
     if ($clean -match '^AvailableLoadouts\s*=\s*(.+)$') {
       $vals = $Matches[1] -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne "" }
       foreach ($v in $vals) {
@@ -140,7 +140,7 @@ foreach ($f in $modAcFiles) {
       }
     }
 
-    # Validate Ammunition= and DateBased_* references (Option A)
+    # Validate Ammunition= and DateBased_* references (vanilla munitions only)
     if ($clean -match '^(Ammunition|Ammo|DateBased_[A-Za-z0-9_\-]+)\s*=\s*(.+)$') {
       $key = $Matches[1]
       $rhs = $Matches[2]

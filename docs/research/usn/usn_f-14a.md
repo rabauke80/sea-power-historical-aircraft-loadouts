@@ -4,7 +4,7 @@
 - **Service Era (USN):** September 1974 (first operational deployment, VF-1/VF-2 aboard USS Enterprise CVN-65) through 1990s Cold War/post-Cold War transition
 - **Overall Verification Status:**
   - **1974-1985:** `HISTORICAL_VERIFIED`
-  - **1986+:** `AUTHENTIC_FLAGGED` (Option A asset gap: `AIM-54C` does not exist in Sea Power v0.9.3's 471 vanilla munitions; `usn_aim-54a` retained per confirmed Option A and logged in `docs/ASSET_GAPS.md`)
+  - **1986+:** `AUTHENTIC_FLAGGED` (vanilla asset gap: `AIM-54C` does not exist in Sea Power v0.9.3's 471 vanilla munitions; `usn_aim-54a` retained under the vanilla-munitions-only policy and logged in `docs/ASSET_GAPS.md`)
 
 ## Weapon IOC / FOC Reconciliation (`DateBased_*` vs. Vanilla `ammunition/*.ini`)
 
@@ -19,14 +19,14 @@ Sea Power displays per-munition `IOCDate` (low-availability / early service) and
 | Sparrow | `usn_aim-7f` | 1976 | 1980 | IOC April 1976 (Air Force Magazine / CBO) | `1977` | `1976` | Matches both historical April 1976 IOC and vanilla `IOCDate=1976` |
 | Sparrow | `usn_aim-7m` | 1982 | 1985 | Operational service FY83 / 1983 (Air Force Magazine) | `1983` | `1983` | Matches historical FY83 operational fielding (within vanilla IOC 1982 / FOC 1985) |
 | Phoenix | `usn_aim-54a` | 1975 | 1980 | Operational 1974 (NAVAIR Backgrounder) | `0` | `0` | Standard F-14A long-range missile from 1974 |
-| Phoenix | *(AIM-54C)* | N/A | N/A | Fleet deployment 1985; IOC Dec 1985/1986 (NAVAIR / NTSP) | *(commented out)* | `ENGINE_ASSET_GAP` | `usn_aim-54c.ini` absent from vanilla; retained `usn_aim-54a` per Option A |
+| Phoenix | *(AIM-54C)* | N/A | N/A | Fleet deployment 1985; IOC Dec 1985/1986 (NAVAIR / NTSP) | *(commented out)* | `ENGINE_ASSET_GAP` | `usn_aim-54c.ini` absent from vanilla; retained `usn_aim-54a` under vanilla-munitions-only policy |
 
 ## Hardpoint Mapping (NATOPS vs. Sea Power `usn_f-14a.ini`)
 
 Per `NAVEDTRA 14024` (F-14 Missile Control System) and `NAVAIR 01-F14AAD-1` NATOPS:
 - **Stations 1A & 8A (wing glove outer rails):** AIM-9 only -> `WeaponSystem1` `Station1`, `Station2`
 - **Stations 1B & 8B (wing glove bottom multipurpose pylons):** AIM-9, AIM-7, or AIM-54 -> `WeaponSystem1` `Station3`, `Station4`
-- **Stations 2 & 7 (engine nacelle fuel tanks):** 2x FPU-1/A external tanks (267 gal early / 280 gal later per `NAVAIR 00-110AF14-1`) -> `WeaponSystem1` `Station9`, `Station10` (`usn_tank_267_f-14` retained because it carries the native F-14A 3D tank mesh; note vanilla `usn_tank_267_f-14.ini` doubles per-tank `Fuel=1636` kg, left untouched per Option A)
+- **Stations 2 & 7 (engine nacelle fuel tanks):** 2x FPU-1/A external tanks (267 gal early / 280 gal later per `NAVAIR 00-110AF14-1`) -> `WeaponSystem1` `Station9`, `Station10` (`usn_tank_267_f-14` retained because it carries the native F-14A 3D tank mesh; note vanilla `usn_tank_267_f-14.ini` doubles per-tank `Fuel=1636` kg, left untouched under the vanilla-munitions-only policy)
 - **Stations 3, 4, 5, 6 (fuselage tunnel):**
   - 4x AIM-7 semi-submerged -> `WeaponSystem1` `Station5`, `Station6`, `Station7`, `Station8`
   - 4x AIM-54 on Phoenix pallets (3R, 4R, 5R, 6R) -> `WeaponSystem2` `Station1` (left fwd), `Station2` (right fwd), `Station3` (left aft), `Station4` (right aft)
@@ -40,7 +40,7 @@ Per `NAVEDTRA 14024` (F-14 Missile Control System) and `NAVAIR 01-F14AAD-1` NATO
 | `Ferry` | 2x 267-gal tanks (Phoenix pallets left visible) | 2x 267-gal tanks + `SubModelsToHide=Phoenix_Pallets` | `HISTORICAL_VERIFIED` | Matches `NAVAIR 00-110AF14-1` Configuration 9 (Ferry Range) |
 | `Default` | 4x AIM-54, 2x AIM-7, 2x AIM-9, 2x tanks (duplicate of `AirToAirIntercept`) | **2-3-2 Fleet CAP:** 2x AIM-54 (fwd tunnel), 3x AIM-7 (glove + aft tunnel), 2x AIM-9, 2x tanks | `HISTORICAL_VERIFIED` (1974-1985) / `AUTHENTIC_FLAGGED` (1986+, no AIM-54C) | `NAVAIR 01-F14AAD-1` explicitly authorizes AIM-7 on Station 4 with AIM-54 on Stations 3 & 6; standard Cold War CVW fleet CAP load |
 | `AirToAir` | 4x AIM-7, 4x AIM-9, 2x tanks (`Phoenix_Pallets` hidden) | Unchanged weapons/stations; corrected `DateBased_*` dates | `HISTORICAL_VERIFIED` | Matches `NAVEDTRA 14024`, NNAM F-14A spec, and US Navy fighter escort / air superiority doctrine |
-| `AirToAirLongRange` | 1x AIM-54 (asymmetric left fwd), 2x AIM-7, 2x AIM-9, 2x tanks | **2-3-2 Fleet CAP:** 2x AIM-54 (fwd tunnel), 3x AIM-7 (glove + aft tunnel), 2x AIM-9, 2x tanks | `HISTORICAL_VERIFIED` (1974-1985) / `AUTHENTIC_FLAGGED` (1986+, no AIM-54C) | Mapped to `AirToAirLongRange` (Option 1) because Sea Power Unit Reference, Flight Ops, and DCM only expose `AvailableLoadouts=` keys (0/143 vanilla aircraft list `Default`); preserves three distinct selectable roles (2-3-2 CAP, 0-4-4 Phoenix-free escort, 4-2-2 FAD) within Policy Option A |
+| `AirToAirLongRange` | 1x AIM-54 (asymmetric left fwd), 2x AIM-7, 2x AIM-9, 2x tanks | **2-3-2 Fleet CAP:** 2x AIM-54 (fwd tunnel), 3x AIM-7 (glove + aft tunnel), 2x AIM-9, 2x tanks | `HISTORICAL_VERIFIED` (1974-1985) / `AUTHENTIC_FLAGGED` (1986+, no AIM-54C) | Mapped to `AirToAirLongRange` because Sea Power Unit Reference, Flight Ops, and DCM only expose `AvailableLoadouts=` keys (0/143 vanilla aircraft list `Default`); preserves three distinct selectable roles (2-3-2 CAP, 0-4-4 Phoenix-free escort, 4-2-2 FAD) using canonical vanilla loadout keys |
 | `AirToAirIntercept` | 4x AIM-54, 2x AIM-7, 2x AIM-9, 2x tanks (`ReadyUpTime=30`) | **4-2-2 Heavy Fleet Air Defense:** 4x AIM-54, 2x AIM-7, 2x AIM-9, 2x tanks (`ReadyUpTime=30`), corrected `DateBased_*` | `HISTORICAL_VERIFIED` (1974-1985) / `AUTHENTIC_FLAGGED` (1986+, no AIM-54C) | Maximum practical carrier-recoverable Phoenix load within F-14A 54,000 lb carrier max trap weight limit (6x AIM-54 exceeded routine carrier bringback margins) |
 
 ## Primary & Accredited Sources

@@ -3,7 +3,7 @@
 - **Sea Power Aircraft ID:** `rn_frs1` (`original\aircraft\rn_frs1.ini`, v0.9.3 Build 261116)
 - **Squadron Service Window:** `1980|1981` (high-viz) and `1982|2006` (low-viz) in `original\aircraft\rn_frs1_squadrons.ini`; historical Royal Navy service: delivered 18 June 1979 (700A IFTU Sept 1979; 800 NAS formed 31 March 1980; 801 NAS formed 28 January 1981) through retirement of the final FRS.1 on 17 March 1995 as FA.2 replaced it.
 - **Modeled Variant:** Royal Navy British Aerospace Sea Harrier FRS.1 (`Blue_Fox` radar, `AircraftRWR`, 2x 30mm ADEN Mk.4 ventral gun pods with 130 rounds each = 260 rounds total, 5 external hardpoints).
-- **Verification Status:** `AUTHENTIC_FLAGGED` (Option A — 100% historically flown Royal Navy FRS.1 weapons/loadouts; five missing vanilla assets logged in `docs\ASSET_GAPS.md`, notably post-1982 190 Imp gal drop tanks and twin Sidewinder rail adapters).
+- **Verification Status:** `AUTHENTIC_FLAGGED` (100% historically flown Royal Navy FRS.1 weapons/loadouts; five missing vanilla assets logged in `docs\ASSET_GAPS.md` under the vanilla-munitions-only policy, notably post-1982 190 Imp gal drop tanks and twin Sidewinder rail adapters).
 - **Mod Override File:** `mod\aircraft\rn_frs1.ini`
 - **Vanilla Mission References:** `0` matches across `original\missions\`.
 
@@ -41,7 +41,7 @@ The Sea Harrier FRS.1 has 5 external store pylons (4 underwing, 1 fuselage cente
 | `StrikeLowAlt` | **3x `usn_mk-82_snakeye` (Stn 1, 3, 5)** + 2x `rn_tank_230_frs` | **Removed (`OMITTED`)** | Ahistorical US bomb removed; British No. 117 retarded 1,000-lb bomb logged in `docs\ASSET_GAPS.md` |
 | `SEAD` -> **`CAS`** | **`SEAD`: 2x `raf_bl755` (Stn 1, 5) + 2x tanks; MISSING `SubModelsToHide=IRM_Rails`** | **`CAS`: 3x `raf_bl755` (Stn 1, 3, 5) + 2x `rn_tank_230_frs` (Stn 2, 4) + `SubModelsToHide=IRM_Rails`** | `HISTORICAL_VERIFIED` (FRS.1 never had a SEAD/ARM role; `3x BL755 + 2x 100-gal tanks` matches 1 May 1982 800 NAS Port Stanley and Goose Green ground/airfield-attack sorties) |
 
-## Confirmed Historical Weapons Omitted Under Option A (`docs\ASSET_GAPS.md`)
+## Confirmed Historical Weapons Omitted (Vanilla-Only Asset Scope — `docs\ASSET_GAPS.md`)
 
 1. **BAe Sea Eagle anti-ship missile (1985/1986–1995):** Approved for RN Sea Harrier (Hansard 3 Jul 1981; USNI Proceedings Mar 1985; SIPRI Yearbook 1986; 2x on inner pylons + 2x AIM-9L). Absent from vanilla `original\ammunition\`; `AntiShip` omitted.
 2. **British 1,000-lb HE MC Mk.13/18 No. 117 Parachute-Retarded Bomb (1979–1995):** Used in low-level laydown attacks during the 1982 Falklands War (Osprey Duel 81). Absent from vanilla `original\ammunition\`; `StrikeLowAlt` omitted.

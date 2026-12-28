@@ -11,15 +11,15 @@ Generated directly from Sea Power v0.9.3 (Build 261116) `StreamingAssets\origina
 | Phase 3 | South Atlantic 1982 & UK Forces | 22 |
 | Phase 4 | Warsaw Pact / Soviet Aviation | 26 |
 | Phase 5 | Allied, Regional & PLA Forces | 38 |
-| Phase 6 | 7 Non-Historical (Option A) + 13 Unarmed Audit | 20 |
+| Phase 6 | 7 Non-Historical (Untouched) + 13 Unarmed Audit | 20 |
 | **Total** | **All Vanilla Aircraft** | **143** |
 
 ## Status Taxonomy
 
 - `PENDING`: Not yet researched or implemented.
 - `HISTORICAL_VERIFIED`: Implemented and backed by Tier 1/2 primary sources with full citations.
-- `AUTHENTIC_FLAGGED`: Implemented with explicit disclosure where primary documentation is ambiguous or vanilla munitions require an authentic substitute (Option A).
-- `NON_HISTORICAL_AIRFRAME`: Confirmed Option A - left untouched at vanilla defaults.
+- `AUTHENTIC_FLAGGED`: Implemented with explicit disclosure where primary documentation is ambiguous or vanilla munitions require an authentic substitute under the vanilla-munitions-only policy.
+- `NON_HISTORICAL_AIRFRAME`: Left untouched at vanilla defaults.
 - `UNARMED_NO_LOADOUT`: Vanilla aircraft with 0 `AvailableLoadouts` entries; audited in Phase 6.
 
 ## Master Aircraft Table
