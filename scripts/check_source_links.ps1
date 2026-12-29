@@ -180,9 +180,28 @@ $workerScript = {
             } else {
                 $curlErr = ($metaStr -replace '\s+', ' ').Trim()
             }
-            if ($httpCode -in @(0, 400, 403, 405, 501)) {
+            if ($httpCode -in @(0, 400, 403, 404, 405, 429, 500, 501, 502, 503, 504)) {
+                for ($attempt = 1; $attempt -le 2; $attempt++) {
+                    $curlErr = ""
+                    $meta = & curl.exe -sSL -r 0-65535 -A $userAgent -m $TimeoutSeconds -o $tmpBody -w "`n__META__|%{http_code}|%{url_effective}|%{content_type}" "$Url" 2>&1
+                    $metaStr = ($meta | Out-String)
+                    if ($metaStr -match '__META__\|(\d+)\|([^\|]*)\|([^\r\n]*)') {
+                        $httpCode = [int]$matches[1]
+                        $finalUrl = $matches[2].Trim()
+                        $contentType = $matches[3].Trim()
+                        if ($metaStr -match 'curl:\s*\(\d+\)[^\r\n]+') { $curlErr = $matches[0].Trim() }
+                    } else {
+                        $httpCode = 0
+                        $curlErr = ($metaStr -replace '\s+', ' ').Trim()
+                    }
+                    if ($httpCode -notin @(0, 400, 429, 500, 502, 503, 504)) { break }
+                    if ($attempt -lt 2) { Start-Sleep -Milliseconds 1200 }
+                }
+            }
+        } else {
+            for ($attempt = 1; $attempt -le 2; $attempt++) {
                 $curlErr = ""
-                $meta = & curl.exe -sSL -r 0-65535 -A $userAgent -m $TimeoutSeconds -o $tmpBody -w "`n__META__|%{http_code}|%{url_effective}|%{content_type}" "$Url" 2>&1
+                $meta = & curl.exe -sSL -A $userAgent -m $TimeoutSeconds -o $tmpBody -w "`n__META__|%{http_code}|%{url_effective}|%{content_type}" "$Url" 2>&1
                 $metaStr = ($meta | Out-String)
                 if ($metaStr -match '__META__\|(\d+)\|([^\|]*)\|([^\r\n]*)') {
                     $httpCode = [int]$matches[1]
@@ -190,19 +209,11 @@ $workerScript = {
                     $contentType = $matches[3].Trim()
                     if ($metaStr -match 'curl:\s*\(\d+\)[^\r\n]+') { $curlErr = $matches[0].Trim() }
                 } else {
+                    $httpCode = 0
                     $curlErr = ($metaStr -replace '\s+', ' ').Trim()
                 }
-            }
-        } else {
-            $meta = & curl.exe -sSL -A $userAgent -m $TimeoutSeconds -o $tmpBody -w "`n__META__|%{http_code}|%{url_effective}|%{content_type}" "$Url" 2>&1
-            $metaStr = ($meta | Out-String)
-            if ($metaStr -match '__META__\|(\d+)\|([^\|]*)\|([^\r\n]*)') {
-                $httpCode = [int]$matches[1]
-                $finalUrl = $matches[2].Trim()
-                $contentType = $matches[3].Trim()
-                if ($metaStr -match 'curl:\s*\(\d+\)[^\r\n]+') { $curlErr = $matches[0].Trim() }
-            } else {
-                $curlErr = ($metaStr -replace '\s+', ' ').Trim()
+                if ($httpCode -notin @(0, 400, 429, 500, 502, 503, 504)) { break }
+                if ($attempt -lt 2) { Start-Sleep -Milliseconds 1200 }
             }
         }
 

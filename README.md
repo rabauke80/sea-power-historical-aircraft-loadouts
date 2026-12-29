@@ -46,6 +46,7 @@ Coming soon — the Workshop link will be added here upon initial public release
 
 ## Documentation & Research
 
+- [Agent & Audit Pipeline Contract](AGENTS.md) — Deterministic 6-stage research, validation, deployment, and visual verification workflow (`scripts/run_pipeline.ps1`)
 - [Mod Concept & Technical Specification](MOD_CONCEPT.md) — Architecture, override rules, QA standards, and phased roadmap
 - [Verification Matrix](docs/VERIFICATION_MATRIX.md) — Master status tracker for all 143 vanilla aircraft
 - [Research Dossiers](docs/research/) — Per-aircraft vanilla audits, station-by-station breakdowns, and full source citations
