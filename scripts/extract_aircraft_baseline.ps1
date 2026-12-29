@@ -6,6 +6,9 @@
     language_en/aircraft_names.ini, ammunition/*.ini (IOCDate/FOCDate),
     missions/**/*.ini (LoadoutVariant and FlightDeck_ReadyUpTask contracts),
     and docs/WEAPON_SOURCES.md to produce a complete pre-research audit sheet.
+    Aggregates all WeaponSystem<N> sections per loadout, counts rack *Positions=
+    coordinates, detects mirrored station pairs, audits implicit Empty/Ferry/Default
+    loadouts, renders a Loadout x SubModelsToHide matrix, and flags common INI anomalies.
 #>
 
 [CmdletBinding()]
@@ -50,6 +53,12 @@ function Parse-IniSections {
         }
     }
     return $ordered
+}
+
+function Test-DropTankMunition {
+    param([string]$MunId)
+    $m = $MunId.Trim().ToLower()
+    return ($m -match '(tank|droptank|fueltank|^ft_|_ft_|_ptb|_ptb\d|drop_tank|ext_tank)')
 }
 
 # 1. Load localized display name
@@ -136,17 +145,24 @@ $flares = "-"
 $availableLoadouts = New-Object System.Collections.Generic.List[string]
 $dateBasedChains = New-Object System.Collections.Specialized.OrderedDictionary
 $loadoutDates = @{}
-$rackTags = New-Object System.Collections.Generic.List[string]
-$submodels = New-Object System.Collections.Generic.List[string]
+$rackPosCounts = New-Object System.Collections.Specialized.OrderedDictionary
+$allMeshSubmodels = New-Object System.Collections.Generic.List[string]
+$storeSubmodels = New-Object System.Collections.Generic.List[string]
 $gunSystems = New-Object System.Collections.Generic.List[string]
 $allUsedMunitions = New-Object System.Collections.Generic.HashSet[string]
+$hardpointSystems = New-Object System.Collections.Specialized.OrderedDictionary  # wsNum -> metadata
 
 foreach ($secName in $sections.Keys) {
     $kvs = $sections[$secName]
     if ($secName -eq "Submodels") {
-        foreach ($kv in $kvs) { $submodels.Add("$($kv.Key)=$($kv.Value)") }
+        foreach ($kv in $kvs) {
+            $allMeshSubmodels.Add("$($kv.Key)=$($kv.Value)")
+        }
     }
+
+    $hasMesh = $false
     foreach ($kv in $kvs) {
+        if ($kv.Key -eq "Mesh") { $hasMesh = $true }
         if ($kv.Key -eq "EmptyMass") { $emptyMass = $kv.Value }
         if ($kv.Key -eq "MaxFuel" -or $kv.Key -eq "FuelCapacity") { $maxFuel = "$($kv.Key)=$($kv.Value)" }
         if ($kv.Key -match '^(Chaff|Flares|NumberOfChaff|NumberOfFlares)$') {
@@ -166,20 +182,73 @@ foreach ($secName in $sections.Keys) {
             $loadoutDates[$Matches[1].ToLower()] = $kv.Value
         }
         if ($kv.Key -match '^([A-Za-z0-9_\-]+)Positions$') {
-            if ($rackTags -notcontains $Matches[1]) { $rackTags.Add($Matches[1]) }
+            $tagName = $Matches[1]
+            if ($secName -match '^WeaponSystem(\d+)$') {
+                $wsTagKey = "WS$($Matches[1]).$tagName"
+                $posEntries = @($kv.Value -split '\|' | Where-Object { $_.Trim() -ne "" })
+                $rackPosCounts[$wsTagKey] = $posEntries.Count
+            }
         }
     }
-    # Check non-loadout weapon systems (guns / countermeasures) and magazines
-    if ($secName -match '^WeaponSystem\d+$') {
+
+    if ($hasMesh -and $secName -notmatch '^(__ROOT__|Models|General)$') {
+        $allMeshSubmodels.Add($secName)
+        if ($secName -match '(?i)(Tank|Fuel|(^|_)(TER|MER|AKU|LAU|BRU|ADU)(_|$)|Rack|Pylon|Pod|Rail|(^|_)Launcher|Refuel|Buddy|Adaptor|Adapter)') {
+            $storeSubmodels.Add($secName)
+        }
+    }
+
+    # Check weapon systems (Hardpoint vs Guns/CM) and magazines
+    if ($secName -match '^WeaponSystem(\d+)$') {
+        $wsIdx = [int]$Matches[1]
         $sysType = ""
         $sysName = ""
         $magRef = ""
+        $numStns = 0
+        $stnCoords = @{}
         foreach ($kv in $kvs) {
             if ($kv.Key -eq "Type") { $sysType = $kv.Value }
             if ($kv.Key -eq "SystemName") { $sysName = $kv.Value }
             if ($kv.Key -eq "AssociatedMagazine") { $magRef = $kv.Value }
+            if ($kv.Key -eq "NumberOfStations" -and $kv.Value -match '^\d+$') { $numStns = [int]$kv.Value }
+            if ($kv.Key -match '^Station(\d+)$') {
+                $sNum = [int]$Matches[1]
+                $parts = $kv.Value -split ','
+                if ($parts.Count -ge 3) {
+                    $cx = 0.0; $cy = 0.0; $cz = 0.0
+                    $okX = [double]::TryParse($parts[0].Trim(), [System.Globalization.NumberStyles]::Float, [System.Globalization.CultureInfo]::InvariantCulture, [ref]$cx)
+                    $okY = [double]::TryParse($parts[1].Trim(), [System.Globalization.NumberStyles]::Float, [System.Globalization.CultureInfo]::InvariantCulture, [ref]$cy)
+                    $okZ = [double]::TryParse($parts[2].Trim(), [System.Globalization.NumberStyles]::Float, [System.Globalization.CultureInfo]::InvariantCulture, [ref]$cz)
+                    if ($okX -and $okY -and $okZ) {
+                        $stnCoords[$sNum] = [PSCustomObject]@{ X = $cx; Y = $cy; Z = $cz }
+                    }
+                }
+            }
         }
-        if ($sysType -ne "" -and $sysType -ne "Hardpoint") {
+        if ($sysType -eq "Hardpoint") {
+            # Detect mirrored left/right station pairs by X reflection
+            $mirrorPairs = New-Object System.Collections.Generic.List[object]
+            $sNums = @($stnCoords.Keys | Sort-Object)
+            for ($i = 0; $i -lt $sNums.Count; $i++) {
+                $a = $sNums[$i]
+                $ca = $stnCoords[$a]
+                if ([Math]::Abs($ca.X) -lt 0.002) { continue }
+                for ($j = $i + 1; $j -lt $sNums.Count; $j++) {
+                    $b = $sNums[$j]
+                    $cb = $stnCoords[$b]
+                    if ([Math]::Abs($ca.X + $cb.X) -le 0.0015 -and [Math]::Abs($ca.Y - $cb.Y) -le 0.0015 -and [Math]::Abs($ca.Z - $cb.Z) -le 0.0015) {
+                        $mirrorPairs.Add([PSCustomObject]@{ Left = $a; Right = $b })
+                    }
+                }
+            }
+            $hardpointSystems["WS$wsIdx"] = [PSCustomObject]@{
+                WsIdx       = $wsIdx
+                SystemName  = $sysName
+                NumStations = $numStns
+                Coords      = $stnCoords
+                MirrorPairs = $mirrorPairs
+            }
+        } elseif ($sysType -ne "") {
             $gunSystems.Add("[$secName] Type=$sysType System=$sysName Magazine=$magRef".Trim())
         }
     }
@@ -196,11 +265,16 @@ foreach ($secName in $sections.Keys) {
     }
 }
 
-# Collect built-in + AvailableLoadouts details & station usage
+$multiWs = ($hardpointSystems.Count -gt 1)
+
+# Collect built-in implicit + AvailableLoadouts details across ALL WeaponSystem<N> sections
 $allLoadoutKeys = New-Object System.Collections.Generic.List[string]
+$implicitPresent = @{}
 foreach ($bi in @("Empty", "Ferry", "Default")) {
+    $implicitPresent[$bi] = $false
     foreach ($sn in $sections.Keys) {
-        if ($sn -match ('^WeaponSystem\d+' + [regex]::Escape($bi) + '$')) {
+        if ($sn -match ('^WeaponSystem(\d+)' + [regex]::Escape($bi) + '$')) {
+            $implicitPresent[$bi] = $true
             if ($allLoadoutKeys -notcontains $bi) { $allLoadoutKeys.Add($bi) }
             break
         }
@@ -210,42 +284,75 @@ foreach ($ak in $availableLoadouts) {
     if ($allLoadoutKeys -notcontains $ak) { $allLoadoutKeys.Add($ak) }
 }
 
-$stationMap = @{}
+$stationMap = New-Object System.Collections.Specialized.OrderedDictionary
 $loadoutRows = New-Object System.Collections.Generic.List[object]
+$globalAnomalies = New-Object System.Collections.Generic.List[string]
+$anyLoadoutUsesExternalFuel = $false
+$anyLoadoutUsesDropTankMunition = $false
+$anyLoadoutHasSubModelHide = $false
+$allHiddenSubmodelNames = New-Object System.Collections.Generic.HashSet[string]([System.StringComparer]::OrdinalIgnoreCase)
 
 foreach ($lk in $allLoadoutKeys) {
-    $matchedSec = $null
+    $matchedSecs = New-Object System.Collections.Generic.List[object]
     foreach ($sn in $sections.Keys) {
-        if ($sn -match ('^WeaponSystem\d+' + [regex]::Escape($lk) + '$')) {
-            $matchedSec = $sn
-            break
+        if ($sn -match ('^WeaponSystem(\d+)' + [regex]::Escape($lk) + '$')) {
+            $matchedSecs.Add([PSCustomObject]@{ WsIdx = [int]$Matches[1]; Name = $sn })
         }
     }
+    $matchedSecs = @($matchedSecs | Sort-Object WsIdx)
+
     $storesList = New-Object System.Collections.Generic.List[string]
     $mountedMuns = New-Object System.Collections.Generic.HashSet[string]
-    $hideStr = "-"
+    $hideEntries = New-Object System.Collections.Generic.List[string]
+    $hideSet = New-Object System.Collections.Generic.HashSet[string]([System.StringComparer]::OrdinalIgnoreCase)
+    $rackTagsUsed = New-Object System.Collections.Generic.HashSet[string]([System.StringComparer]::OrdinalIgnoreCase)
+    $fuelEntries = New-Object System.Collections.Generic.List[string]
     $salvoList = New-Object System.Collections.Generic.List[string]
-    $salvoIssues = New-Object System.Collections.Generic.List[string]
+    $anomalies = New-Object System.Collections.Generic.List[string]
+    $hasDropTankHere = $false
 
-    if ($null -ne $matchedSec) {
-        foreach ($kv in $sections[$matchedSec]) {
+    # Track DateBased_<key> -> set of distinct rack tags used in this loadout
+    $dateBasedRackUsage = @{}
+
+    foreach ($ms in $matchedSecs) {
+        $wsIdx = $ms.WsIdx
+        $secName = $ms.Name
+        $wsPrefix = if ($multiWs) { "WS$wsIdx." } else { "" }
+        $wsStations = @{}
+
+        foreach ($kv in $sections[$secName]) {
             if ($kv.Key -match '^Station(\d+)$') {
                 $stNum = [int]$Matches[1]
                 $val = $kv.Value
-                $storesList.Add("Stn$stNum=$val")
-                if (-not $stationMap.ContainsKey($stNum)) {
-                    $stationMap[$stNum] = New-Object System.Collections.Generic.HashSet[string]
+                $wsStations[$stNum] = $val
+                $storesList.Add("$($wsPrefix)Stn$stNum=$val")
+
+                $mapKey = if ($multiWs) { "WS$wsIdx.Station$stNum" } else { "Station$stNum" }
+                if (-not $stationMap.Contains($mapKey)) {
+                    $stationMap[$mapKey] = New-Object System.Collections.Generic.HashSet[string]
                 }
-                [void]$stationMap[$stNum].Add($val)
-                $baseStore = ($val -split '\|')[0].Trim().ToLower()
+                [void]$stationMap[$mapKey].Add($val)
+
+                $valParts = $val -split '\|'
+                $baseStore = $valParts[0].Trim().ToLower()
+                $rackTag = if ($valParts.Count -ge 2) { $valParts[1].Trim() } else { "" }
+                if ($rackTag -ne "") { [void]$rackTagsUsed.Add($rackTag) }
+
                 if ($baseStore -ne "" -and $baseStore -notmatch '^(none|empty|null)$') {
                     [void]$mountedMuns.Add($baseStore)
+                    if (Test-DropTankMunition -MunId $baseStore) {
+                        $hasDropTankHere = $true
+                        $anyLoadoutUsesDropTankMunition = $true
+                    }
                     if ($baseStore -notmatch '^datebased_') {
                         [void]$allUsedMunitions.Add($baseStore)
                         $bm = Get-AmmoMeta -MunId $baseStore
                         if ($bm.Child -ne "") { [void]$mountedMuns.Add($bm.Child) }
                     } else {
-                        # Add every munition in the DateBased chain
+                        if (-not $dateBasedRackUsage.ContainsKey($baseStore)) {
+                            $dateBasedRackUsage[$baseStore] = New-Object System.Collections.Generic.HashSet[string]([System.StringComparer]::OrdinalIgnoreCase)
+                        }
+                        if ($rackTag -ne "") { [void]$dateBasedRackUsage[$baseStore].Add($rackTag) }
                         foreach ($dbKey in $dateBasedChains.Keys) {
                             if ($dbKey.ToLower() -eq $baseStore) {
                                 foreach ($seg in ($dateBasedChains[$dbKey] -split '\|')) {
@@ -254,6 +361,10 @@ foreach ($lk in $allLoadoutKeys) {
                                         $mm = $p[1].Trim().ToLower()
                                         [void]$mountedMuns.Add($mm)
                                         [void]$allUsedMunitions.Add($mm)
+                                        if (Test-DropTankMunition -MunId $mm) {
+                                            $hasDropTankHere = $true
+                                            $anyLoadoutUsesDropTankMunition = $true
+                                        }
                                         $cm = Get-AmmoMeta -MunId $mm
                                         if ($cm.Child -ne "") { [void]$mountedMuns.Add($cm.Child) }
                                     }
@@ -262,30 +373,113 @@ foreach ($lk in $allLoadoutKeys) {
                         }
                     }
                 }
+            } elseif ($kv.Key -eq "Fuel") {
+                $fuelEntries.Add("$($wsPrefix)Fuel=$($kv.Value)")
+                $anyLoadoutUsesExternalFuel = $true
             } elseif ($kv.Key -eq "SubModelsToHide") {
-                $hideStr = $kv.Value
+                $anyLoadoutHasSubModelHide = $true
+                $hideEntries.Add("$($wsPrefix)$($kv.Value)")
+                foreach ($hm in ($kv.Value -split ',')) {
+                    $th = $hm.Trim()
+                    if ($th -ne "") {
+                        [void]$hideSet.Add($th)
+                        [void]$allHiddenSubmodelNames.Add($th)
+                    }
+                }
             } elseif ($kv.Key -eq "SalvoFireAmount") {
                 $salvoList.Add($kv.Value)
             }
         }
-        # Detect orphan SalvoFireAmount bugs
-        foreach ($sv in $salvoList) {
-            $svMun = ($sv -split ',')[0].Trim().ToLower()
-            if ($svMun -ne "" -and -not $mountedMuns.Contains($svMun)) {
-                $salvoIssues.Add("ORPHAN_SALVO($sv)")
+
+        # Check mirrored left/right station pairs for asymmetry
+        $hpKey = "WS$wsIdx"
+        if ($hardpointSystems.Contains($hpKey)) {
+            foreach ($mp in $hardpointSystems[$hpKey].MirrorPairs) {
+                $hasL = $wsStations.ContainsKey($mp.Left)
+                $hasR = $wsStations.ContainsKey($mp.Right)
+                if ($hasL -xor $hasR) {
+                    $anomalies.Add("ASYM_WING($($wsPrefix)Stn$($mp.Left)/Stn$($mp.Right))")
+                } elseif ($hasL -and $hasR) {
+                    $baseL = ($wsStations[$mp.Left] -split '\|')[0].Trim().ToLower()
+                    $baseR = ($wsStations[$mp.Right] -split '\|')[0].Trim().ToLower()
+                    if ($baseL -ne $baseR) {
+                        $anomalies.Add("ASYM_WING($($wsPrefix)Stn$($mp.Left)=$baseL vs Stn$($mp.Right)=$baseR)")
+                    }
+                }
             }
         }
     }
+
+    # Detect duplicate DateBased_* across distinct rack tags in the same loadout
+    foreach ($dbu in $dateBasedRackUsage.Keys) {
+        if ($dateBasedRackUsage[$dbu].Count -gt 1) {
+            $tagsJoined = (@($dateBasedRackUsage[$dbu] | Sort-Object)) -join '/'
+            $anomalies.Add("DUP_DATEBASED($dbu on $tagsJoined)")
+        }
+    }
+
+    # Detect orphan SalvoFireAmount bugs
+    foreach ($sv in $salvoList) {
+        $svMun = ($sv -split ',')[0].Trim().ToLower()
+        if ($svMun -ne "" -and -not $mountedMuns.Contains($svMun)) {
+            $anomalies.Add("ORPHAN_SALVO($sv)")
+        }
+    }
+
+    # Detect Empty loadout with external fuel or drop tanks
+    if ($lk -eq "Empty" -and ($fuelEntries.Count -gt 0 -or $hasDropTankHere)) {
+        $anomalies.Add("EMPTY_HAS_FUEL")
+        $globalAnomalies.Add("EMPTY_HAS_FUEL: [WeaponSystem*Empty] carries external Fuel=/drop tanks (violates loadout_names.ini clean Empty contract).")
+    }
+
     $dg = if ($loadoutDates.ContainsKey($lk.ToLower())) { $loadoutDates[$lk.ToLower()] } else { "-" }
+    $isImplicitOnly = ($availableLoadouts -notcontains $lk)
+    $storeSummary = New-Object System.Collections.Generic.List[string]
+    if ($storesList.Count -gt 0) { $storeSummary.Add(($storesList -join '; ')) }
+    if ($fuelEntries.Count -gt 0) { $storeSummary.Add(($fuelEntries -join '; ')) }
+    $finalStores = if ($storeSummary.Count -gt 0) { $storeSummary -join '; ' } else { "Clean" }
+
     $loadoutRows.Add([PSCustomObject]@{
-        Key         = $lk
-        Section     = $matchedSec
-        DateGate    = $dg
-        Stores      = if ($storesList.Count -gt 0) { $storesList -join '; ' } else { "Clean" }
-        Hide        = $hideStr
-        Salvo       = if ($salvoList.Count -gt 0) { $salvoList -join '; ' } else { "-" }
-        SalvoIssues = if ($salvoIssues.Count -gt 0) { $salvoIssues -join '; ' } else { "-" }
+        Key          = $lk
+        ImplicitOnly = $isImplicitOnly
+        Sections     = ($matchedSecs | ForEach-Object { $_.Name }) -join ', '
+        DateGate     = $dg
+        Stores       = $finalStores
+        FuelStr      = if ($fuelEntries.Count -gt 0) { $fuelEntries -join ', ' } else { "-" }
+        RackTags     = if ($rackTagsUsed.Count -gt 0) { (@($rackTagsUsed | Sort-Object)) -join ', ' } else { "-" }
+        RackTagSet   = $rackTagsUsed
+        Hide         = if ($hideEntries.Count -gt 0) { $hideEntries -join '; ' } else { "-" }
+        HideSet      = $hideSet
+        Salvo        = if ($salvoList.Count -gt 0) { $salvoList -join '; ' } else { "-" }
+        Anomalies    = $anomalies
     })
+}
+
+# Cross-loadout anomaly checks: MISSING_FERRY and TER/MER SubModelsToHide parity
+$hasTankSubmodel = $false
+foreach ($sm in $storeSubmodels) {
+    if ($sm -match '(?i)(Fuel_Tank|Drop_?Tank|External_?Tank|Tank)') { $hasTankSubmodel = $true; break }
+}
+if ((-not $implicitPresent["Ferry"]) -and ($anyLoadoutUsesExternalFuel -or $anyLoadoutUsesDropTankMunition -or $hasTankSubmodel)) {
+    $globalAnomalies.Add("MISSING_FERRY: Aircraft uses external Fuel=/drop tanks or defines tank submodel(s) but lacks implicit [WeaponSystem*Ferry].")
+}
+
+# Check if any loadout hides TER/MER submodels while another loadout without TER/MER rack tags leaves them unhidden
+$terMerHiddenSubmodels = @($allHiddenSubmodelNames | Where-Object { $_ -match '(?i)(^|_)(TER|MER)(_|$)' } | Sort-Object)
+if ($terMerHiddenSubmodels.Count -gt 0) {
+    foreach ($lr in $loadoutRows) {
+        $usesTerMerRack = $false
+        foreach ($rt in $lr.RackTagSet) {
+            if ($rt -match '(?i)(TER|MER)') { $usesTerMerRack = $true; break }
+        }
+        if (-not $usesTerMerRack) {
+            $missingHides = @($terMerHiddenSubmodels | Where-Object { -not $lr.HideSet.Contains($_) })
+            if ($missingHides.Count -gt 0) {
+                $lr.Anomalies.Add("HIDE_MISMATCH(unhidden $($missingHides -join ','))")
+                $globalAnomalies.Add("HIDE_MISMATCH on ``$($lr.Key)``: mounts no TER/MER rack tag yet leaves $($missingHides -join ', ') unhidden.")
+            }
+        }
+    }
 }
 
 # Also add munitions from DateBased_* even if unused
@@ -344,9 +538,32 @@ $sb = New-Object System.Text.StringBuilder
 [void]$sb.AppendLine("- **Fuel:** $maxFuel")
 [void]$sb.AppendLine("- **Countermeasures:** $chaff / $flares")
 [void]$sb.AppendLine("- **Squadron ServiceDate Windows:** " + $(if ($squadronWindows.Count -gt 0) { $squadronWindows -join '; ' } else { "None found" }))
+[void]$sb.AppendLine("- **Hardpoint WeaponSystems:** " + $(if ($hardpointSystems.Count -gt 0) { (@($hardpointSystems.Values | ForEach-Object { "WS$($_.WsIdx) ($($_.SystemName), $($_.NumStations) stns)" })) -join ' | ' } else { "None" }))
 [void]$sb.AppendLine("- **Non-Loadout Weapon Systems (Guns/CM):** " + $(if ($gunSystems.Count -gt 0) { $gunSystems -join ' | ' } else { "None" }))
-[void]$sb.AppendLine("- **Rack Tags (*Positions):** " + $(if ($rackTags.Count -gt 0) { ($rackTags | Sort-Object) -join ', ' } else { "None" }))
-[void]$sb.AppendLine("- **Submodels Count:** $($submodels.Count)")
+$rackSummary = New-Object System.Collections.Generic.List[string]
+foreach ($rk in $rackPosCounts.Keys) { $rackSummary.Add("$rk($($rackPosCounts[$rk]))") }
+[void]$sb.AppendLine("- **Rack Tags (*Positions counts):** " + $(if ($rackSummary.Count -gt 0) { $rackSummary -join ', ' } else { "None" }))
+[void]$sb.AppendLine("- **Mesh Submodels Count:** $($allMeshSubmodels.Count) (Store/Rack/Tank submodels: " + $(if ($storeSubmodels.Count -gt 0) { ($storeSubmodels | Sort-Object -Unique) -join ', ' } else { "None detected" }) + ")")
+[void]$sb.AppendLine("")
+
+[void]$sb.AppendLine("## Implicit System Loadouts & Stage 1 Anomaly Flags")
+$emptyStatus = if ($implicitPresent["Empty"]) { "PRESENT" } else { "MISSING" }
+$ferryStatus = if ($implicitPresent["Ferry"]) { "PRESENT" } else { "MISSING" }
+$defaultStatus = if ($implicitPresent["Default"]) { "PRESENT" } else { "MISSING" }
+[void]$sb.AppendLine("- **Implicit Sections Present:** ``Empty``=$emptyStatus | ``Ferry``=$ferryStatus | ``Default``=$defaultStatus (note: Sea Power exposes ``[WeaponSystem*Empty]``, ``[WeaponSystem*Ferry]``, and ``[WeaponSystem*Default]`` implicitly even when omitted from ``AvailableLoadouts``)")
+if ($globalAnomalies.Count -eq 0) {
+    $inlineCount = 0
+    foreach ($lr in $loadoutRows) { $inlineCount += $lr.Anomalies.Count }
+    if ($inlineCount -eq 0) {
+        [void]$sb.AppendLine("- **Stage 1 Flags:** None detected.")
+    } else {
+        [void]$sb.AppendLine("- **Stage 1 Flags:** $inlineCount loadout-level flag(s) listed in the Vanilla Loadouts table below.")
+    }
+} else {
+    foreach ($ga in $globalAnomalies) {
+        [void]$sb.AppendLine("- **FLAG:** $ga")
+    }
+}
 [void]$sb.AppendLine("")
 
 [void]$sb.AppendLine("## DateBased Chains & LoadoutDate Gates")
@@ -390,19 +607,31 @@ foreach ($m in ($allUsedMunitions | Sort-Object)) {
 [void]$sb.AppendLine("## Vanilla Hardpoint Summary")
 [void]$sb.AppendLine("| Sea Power Station | Distinct Store / Rack Assignments Across Vanilla Loadouts |")
 [void]$sb.AppendLine("|---|---|")
-foreach ($stNum in ($stationMap.Keys | Sort-Object)) {
-    $vals = ($stationMap[$stNum] | Sort-Object) -join ', '
-    [void]$sb.AppendLine("| ``Station$stNum`` | $vals |")
+foreach ($stKey in $stationMap.Keys) {
+    $vals = ($stationMap[$stKey] | Sort-Object) -join ', '
+    [void]$sb.AppendLine("| ``$stKey`` | $vals |")
 }
 [void]$sb.AppendLine("")
 
 [void]$sb.AppendLine("## Vanilla Loadouts ($($loadoutRows.Count))")
-[void]$sb.AppendLine("| Loadout Key | Date Gate | Stores | SubModelsToHide | SalvoFireAmount | Anomalies |")
-[void]$sb.AppendLine("|---|---|---|---|---|---|")
+[void]$sb.AppendLine("| Loadout Key | Scope | Date Gate | Stores & Fuel | SubModelsToHide | SalvoFireAmount | Anomalies |")
+[void]$sb.AppendLine("|---|---|---|---|---|---|---|")
 foreach ($lr in $loadoutRows) {
-    [void]$sb.AppendLine("| ``$($lr.Key)`` | $($lr.DateGate) | $($lr.Stores) | $($lr.Hide) | $($lr.Salvo) | $($lr.SalvoIssues) |")
+    $scopeTag = if ($lr.ImplicitOnly) { "Implicit" } else { "Available" }
+    $anomText = if ($lr.Anomalies.Count -gt 0) { $lr.Anomalies -join '; ' } else { "-" }
+    [void]$sb.AppendLine("| ``$($lr.Key)`` | $scopeTag | $($lr.DateGate) | $($lr.Stores) | $($lr.Hide) | $($lr.Salvo) | $anomText |")
 }
 [void]$sb.AppendLine("")
+
+if ($anyLoadoutHasSubModelHide) {
+    [void]$sb.AppendLine("## Loadout x SubModelsToHide Matrix")
+    [void]$sb.AppendLine("| Loadout Key | External Fuel | Rack Tags Used | SubModelsToHide |")
+    [void]$sb.AppendLine("|---|---|---|---|")
+    foreach ($lr in $loadoutRows) {
+        [void]$sb.AppendLine("| ``$($lr.Key)`` | $($lr.FuelStr) | $($lr.RackTags) | $($lr.Hide) |")
+    }
+    [void]$sb.AppendLine("")
+}
 
 [void]$sb.AppendLine("## Vanilla Mission Contracts (`original/missions/**/*.ini`)")
 if ($missionHits.Count -eq 0) {

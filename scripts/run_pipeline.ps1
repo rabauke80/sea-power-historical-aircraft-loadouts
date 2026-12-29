@@ -18,6 +18,7 @@ param(
     [switch]$Scaffold,
     [switch]$VanillaVerified,
     [switch]$FullLinkCheck,
+    [switch]$NoCache,
     [string]$RepoRoot = "",
     [string]$StreamingAssetsDir = "C:\Program Files (x86)\Steam\steamapps\common\Sea Power\Sea Power_Data\StreamingAssets",
     [string]$PlayerLogPath = ""
@@ -63,7 +64,8 @@ function Invoke-VerifyChain {
     param(
         [string]$TargetAcId,
         [string]$TargetDossierPath,
-        [switch]$RunFullLinkCheck
+        [switch]$RunFullLinkCheck,
+        [switch]$BypassLinkCache
     )
 
     if ($TargetAcId -ne "") {
@@ -91,8 +93,10 @@ function Invoke-VerifyChain {
     }
 
     Invoke-Step "Step 2/3: Live-verify source URLs (check_source_links.ps1)" {
+        $linkArgs = @{}
+        if ($BypassLinkCache) { $linkArgs["NoCache"] = $true }
         if ($RunFullLinkCheck) {
-            & (Join-Path $PSScriptRoot "check_source_links.ps1")
+            & (Join-Path $PSScriptRoot "check_source_links.ps1") @linkArgs
         } elseif ($TargetAcId -ne "") {
             $linkTargets = New-Object System.Collections.Generic.List[string]
             $linkTargets.Add($TargetDossierPath)
@@ -109,15 +113,116 @@ function Invoke-VerifyChain {
                     }
                 }
             }
-            & (Join-Path $PSScriptRoot "check_source_links.ps1") -Path $linkTargets.ToArray()
+            & (Join-Path $PSScriptRoot "check_source_links.ps1") -Path $linkTargets.ToArray() @linkArgs
         } else {
-            & (Join-Path $PSScriptRoot "check_source_links.ps1") -ChangedOnly
+            & (Join-Path $PSScriptRoot "check_source_links.ps1") -ChangedOnly @linkArgs
         }
     }
 
     Invoke-Step "Step 3/3: Validate mod payload, mission contracts, IOC/FOC & dossier schema" {
         & (Join-Path $PSScriptRoot "validate_mod.ps1") -RepoRoot $RepoRoot -SeaPowerOriginal $seaPowerOriginal
     }
+}
+
+function Write-VisualInspectionChecklist {
+    param(
+        [string]$TargetAcId
+    )
+    $modIni = Join-Path $RepoRoot ("mod\aircraft\{0}.ini" -f $TargetAcId)
+    $origIni = Join-Path $seaPowerOriginal ("aircraft\{0}.ini" -f $TargetAcId)
+    $activeIni = if (Test-Path $modIni) { $modIni } elseif (Test-Path $origIni) { $origIni } else { "" }
+    if ($activeIni -eq "") { return }
+
+    function Get-IniSummary {
+        param([string]$IniFile)
+        $avail = New-Object System.Collections.Generic.List[string]
+        $secKeys = New-Object System.Collections.Generic.List[string]
+        $hidesByLoadout = @{}
+        $dateBased = New-Object System.Collections.Specialized.OrderedDictionary
+        $loadoutDates = New-Object System.Collections.Specialized.OrderedDictionary
+        $curSec = ""
+        foreach ($l in (Get-Content -Path $IniFile -Encoding UTF8)) {
+            $c = ($l -split '//|#')[0].Trim()
+            if ($c -eq "") { continue }
+            if ($c -match '^\[([^\]]+)\]$') {
+                $curSec = $Matches[1].Trim()
+                if ($curSec -match '^WeaponSystem\d+([A-Za-z0-9_\-]+)$') {
+                    $lk = $Matches[1]
+                    if ($secKeys -notcontains $lk) { $secKeys.Add($lk) }
+                }
+                continue
+            }
+            if ($c -match '^AvailableLoadouts\s*=\s*(.+)$') {
+                foreach ($k in ($Matches[1] -split ',')) {
+                    $tk = $k.Trim()
+                    if ($tk -ne "" -and $avail -notcontains $tk) { $avail.Add($tk) }
+                }
+            }
+            if ($c -match '^(DateBased_[A-Za-z0-9_\-]+)\s*=\s*(.+)$') {
+                $dateBased[$Matches[1]] = $Matches[2].Trim()
+            }
+            if ($c -match '^(LoadoutDate_[A-Za-z0-9_\-]+)\s*=\s*(.+)$') {
+                $loadoutDates[$Matches[1]] = $Matches[2].Trim()
+            }
+            if ($curSec -match '^WeaponSystem\d+([A-Za-z0-9_\-]+)$') {
+                $lk = $Matches[1]
+                if ($c -match '^SubModelsToHide\s*=\s*(.+)$') {
+                    if (-not $hidesByLoadout.ContainsKey($lk)) { $hidesByLoadout[$lk] = New-Object System.Collections.Generic.HashSet[string]([System.StringComparer]::OrdinalIgnoreCase) }
+                    foreach ($hm in ($Matches[1] -split ',')) {
+                        $th = $hm.Trim()
+                        if ($th -ne "") { [void]$hidesByLoadout[$lk].Add($th) }
+                    }
+                }
+            }
+        }
+        return [PSCustomObject]@{
+            Avail        = $avail
+            SecKeys      = $secKeys
+            Hides        = $hidesByLoadout
+            DateBased    = $dateBased
+            LoadoutDates = $loadoutDates
+        }
+    }
+
+    $act = Get-IniSummary -IniFile $activeIni
+    $orig = if (Test-Path $origIni) { Get-IniSummary -IniFile $origIni } else { $null }
+
+    $orderedKeys = New-Object System.Collections.Generic.List[string]
+    foreach ($bi in @("Empty", "Ferry", "Default")) {
+        if ($act.SecKeys -contains $bi -and $orderedKeys -notcontains $bi) { $orderedKeys.Add($bi) }
+    }
+    foreach ($ak in $act.Avail) {
+        if ($orderedKeys -notcontains $ak) { $orderedKeys.Add($ak) }
+    }
+
+    Write-Host ""
+    Write-Host "================ UNIT REFERENCE VISUAL CHECKLIST ($TargetAcId) ================" -ForegroundColor Cyan
+    Write-Host ("  Active INI : {0}" -f $(if (Test-Path $modIni) { "mod/aircraft/$TargetAcId.ini" } else { "original/aircraft/$TargetAcId.ini (vanilla-verified)" })) -ForegroundColor Gray
+    Write-Host "  1. Confirm header shows 'Source: Historical Aircraft Loadouts', gun rounds, and countermeasures."
+    Write-Host ("  2. Inspect all {0} loadouts (underside + front/side-quarter 3D angles):" -f $orderedKeys.Count)
+    foreach ($lk in $orderedKeys) {
+        $scope = if ($act.Avail -contains $lk) { "Available" } else { "Implicit" }
+        $actHideStr = if ($act.Hides.ContainsKey($lk)) { (@($act.Hides[$lk] | Sort-Object)) -join ',' } else { "-" }
+        $origHideStr = if ($null -ne $orig -and $orig.Hides.ContainsKey($lk)) { (@($orig.Hides[$lk] | Sort-Object)) -join ',' } else { "-" }
+        $isNewSection = ($null -ne $orig -and $orig.SecKeys -notcontains $lk)
+        $diffNote = ""
+        if ($isNewSection) {
+            $diffNote = " [NEW LOADOUT - hide: $actHideStr]"
+        } elseif ($actHideStr -ne $origHideStr) {
+            $diffNote = " [CHECK 3D SUBMODEL HIDE: vanilla='$origHideStr' -> mod='$actHideStr']"
+        }
+        Write-Host ("     [ ] {0,-20} ({1}){2}" -f $lk, $scope, $diffNote)
+    }
+    if ($act.DateBased.Count -gt 0 -or $act.LoadoutDates.Count -gt 0) {
+        Write-Host "  3. Hover every DateBased_* / LoadoutDate_* tooltip:"
+        foreach ($dbk in $act.DateBased.Keys) {
+            Write-Host ("     [ ] {0} = {1}" -f $dbk, $act.DateBased[$dbk])
+        }
+        foreach ($ldk in $act.LoadoutDates.Keys) {
+            Write-Host ("     [ ] {0} = {1}" -f $ldk, $act.LoadoutDates[$ldk])
+        }
+    }
+    Write-Host "===============================================================================" -ForegroundColor Cyan
 }
 
 Write-Host "==================================================================" -ForegroundColor White
@@ -171,13 +276,13 @@ switch ($Stage) {
     }
 
     "verify" {
-        Invoke-VerifyChain -TargetAcId $acId -TargetDossierPath $dossierPath -RunFullLinkCheck:$FullLinkCheck
+        Invoke-VerifyChain -TargetAcId $acId -TargetDossierPath $dossierPath -RunFullLinkCheck:$FullLinkCheck -BypassLinkCache:$NoCache
         Write-Host ""
         Write-Host "VERIFY STAGE PASSED." -ForegroundColor Green
     }
 
     "deploy" {
-        Invoke-VerifyChain -TargetAcId $acId -TargetDossierPath $dossierPath -RunFullLinkCheck:$FullLinkCheck
+        Invoke-VerifyChain -TargetAcId $acId -TargetDossierPath $dossierPath -RunFullLinkCheck:$FullLinkCheck -BypassLinkCache:$NoCache
 
         Invoke-Step "Step 4/4: Sync validated mod payload to Sea Power StreamingAssets" {
             & (Join-Path $PSScriptRoot "sync_to_game.ps1") -RepoRoot $RepoRoot -StreamingAssetsDir $StreamingAssetsDir -SkipValidate
@@ -186,7 +291,9 @@ switch ($Stage) {
         Write-Host ""
         Write-Host "DEPLOY STAGE PASSED." -ForegroundColor Green
         if ($acId -ne "") {
-            Write-Host "NEXT GATE: Inspect '$acId' in Sea Power Unit Reference (all loadouts + DateBased_* tooltips), update" -ForegroundColor Yellow
+            Write-VisualInspectionChecklist -TargetAcId $acId
+            Write-Host ""
+            Write-Host "NEXT GATE: Complete the checklist above in Sea Power Unit Reference, update" -ForegroundColor Yellow
             Write-Host "docs/research/$prefix/$acId.md '## In-Game Verification', then run: -Stage postcheck -AircraftId $acId" -ForegroundColor Yellow
         }
     }

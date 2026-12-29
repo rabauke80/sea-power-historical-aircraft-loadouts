@@ -183,16 +183,32 @@ if ($sections.Contains("WeaponSystems")) {
 # Capture raw station comments from [WeaponSystem<N>] (Hardpoint) sections
 $stationComments = @{}
 $curRawSec = ""
+$hardpointWsNums = New-Object System.Collections.Generic.List[int]
+foreach ($secName in $sections.Keys) {
+    if ($secName -match '^WeaponSystem(\d+)$') {
+        foreach ($kv in $sections[$secName]) {
+            if ($kv.Key -eq "Type" -and $kv.Value -ieq "Hardpoint") {
+                $hardpointWsNums.Add([int]$Matches[1])
+                break
+            }
+        }
+    }
+}
+$multiWs = ($hardpointWsNums.Count -gt 1)
+
 foreach ($rawLine in (Get-Content -Path $iniPath -Encoding UTF8)) {
     $trimmed = $rawLine.Trim()
     if ($trimmed -match '^\[([^\]]+)\]') {
         $curRawSec = $Matches[1].Trim()
         continue
     }
-    if ($curRawSec -match '^WeaponSystem\d+$' -and $trimmed -match '^(Station\d+)\s*=.*?//\s*(.+)$') {
-        $stKey = $Matches[1]
-        if (-not $stationComments.ContainsKey($stKey)) {
-            $stationComments[$stKey] = $Matches[2].Trim()
+    if ($curRawSec -match '^WeaponSystem(\d+)$') {
+        $wsNumRaw = $Matches[1]
+        if ($trimmed -match '^(Station\d+)\s*=.*?//\s*(.+)$') {
+            $stKey = if ($multiWs) { "WS$wsNumRaw.$($Matches[1])" } else { $Matches[1] }
+            if (-not $stationComments.ContainsKey($stKey)) {
+                $stationComments[$stKey] = $Matches[2].Trim()
+            }
         }
     }
 }
@@ -200,31 +216,35 @@ foreach ($rawLine in (Get-Content -Path $iniPath -Encoding UTF8)) {
 # Collect all stations defined in Hardpoint [WeaponSystem<N>] and stores in [WeaponSystem<N><LoadoutKey>]
 $stationStores = New-Object System.Collections.Specialized.OrderedDictionary
 $loadoutSections = New-Object System.Collections.Specialized.OrderedDictionary
+$usesExternalTanks = $false
 
 foreach ($secName in $sections.Keys) {
     if ($secName -match '^WeaponSystem(\d+)$') {
-        $isHardpoint = $false
-        foreach ($kv in $sections[$secName]) {
-            if ($kv.Key -eq "Type" -and $kv.Value -ieq "Hardpoint") { $isHardpoint = $true }
-        }
-        if ($isHardpoint) {
+        $wsNum = [int]$Matches[1]
+        if ($hardpointWsNums -contains $wsNum) {
             foreach ($kv in $sections[$secName]) {
                 if ($kv.Key -match '^Station(\d+)$') {
-                    if (-not $stationStores.Contains($kv.Key)) {
-                        $stationStores[$kv.Key] = New-Object System.Collections.Generic.List[string]
+                    $stKey = if ($multiWs) { "WS$wsNum.$($kv.Key)" } else { $kv.Key }
+                    if (-not $stationStores.Contains($stKey)) {
+                        $stationStores[$stKey] = New-Object System.Collections.Generic.List[string]
                     }
                 }
             }
         }
     } elseif ($secName -match '^WeaponSystem(\d+)([A-Za-z][A-Za-z0-9_\-]+)$') {
+        $wsNum = [int]$Matches[1]
         $lk = $Matches[2]
         if (-not $loadoutSections.Contains($lk)) {
             $loadoutSections[$lk] = New-Object System.Collections.Generic.List[object]
         }
         foreach ($kv in $sections[$secName]) {
             $loadoutSections[$lk].Add($kv)
+            if ($kv.Key -eq "Fuel") { $usesExternalTanks = $true }
             if ($kv.Key -match '^Station(\d+)$') {
-                $stName = $kv.Key
+                $stName = if ($multiWs) { "WS$wsNum.$($kv.Key)" } else { $kv.Key }
+                if (($kv.Value -split '\|')[0].Trim().ToLower() -match '(tank|droptank|fueltank|^ft_|_ft_|_ptb|_ptb\d|drop_tank|ext_tank)') {
+                    $usesExternalTanks = $true
+                }
                 if (-not $stationStores.Contains($stName)) {
                     $stationStores[$stName] = New-Object System.Collections.Generic.List[string]
                 }
@@ -236,8 +256,11 @@ foreach ($secName in $sections.Keys) {
     }
 }
 
-# Build sorted station list (Station1..StationN)
-$sortedStations = @($stationStores.Keys | Sort-Object { [int]($_ -replace '^Station', '') })
+# Build sorted station list (preserving WS order then Station number)
+$sortedStations = @($stationStores.Keys | Sort-Object {
+    if ($_ -match '^WS(\d+)\.Station(\d+)$') { ([int]$Matches[1] * 1000) + [int]$Matches[2] }
+    else { [int]($_ -replace '^Station', '') }
+})
 
 # Determine badge and paths
 $badgeUrl = if ($Status -eq "HISTORICAL_VERIFIED") {
@@ -334,6 +357,8 @@ $orderedKeys = New-Object System.Collections.Generic.List[string]
 foreach ($baseKey in @("Empty", "Ferry", "Default")) {
     if ($loadoutSections.Contains($baseKey) -and (-not $orderedKeys.Contains($baseKey))) {
         $orderedKeys.Add($baseKey)
+    } elseif ($baseKey -eq "Ferry" -and $usesExternalTanks -and (-not $orderedKeys.Contains("Ferry"))) {
+        $orderedKeys.Add("Ferry")
     }
 }
 foreach ($ak in $availLoadouts) {
@@ -350,25 +375,32 @@ foreach ($lk in $orderedKeys) {
             if ($loadoutDates[$ldk] -match '(\d{4})') { $dg = $Matches[1] }
         }
     }
-    $storeSummary = "Clean"
+    $storeSummary = if ($loadoutSections.Contains($lk)) { "Clean" } else { "None (missing in vanilla)" }
+    $modTodo = if ($loadoutSections.Contains($lk)) { "TODO: Unchanged or exact modded stores" } else { "TODO: Evaluate adding implicit [WeaponSystem*Ferry] with max external drop tanks" }
     if ($loadoutSections.Contains($lk)) {
         $counts = New-Object System.Collections.Specialized.OrderedDictionary
+        $fuels = New-Object System.Collections.Generic.List[string]
         foreach ($kv in $loadoutSections[$lk]) {
             if ($kv.Key -match '^Station\d+$') {
                 $sv = $kv.Value
                 if (-not $counts.Contains($sv)) { $counts[$sv] = 0 }
                 $counts[$sv] = [int]$counts[$sv] + 1
+            } elseif ($kv.Key -eq "Fuel") {
+                $fuels.Add("Fuel=$($kv.Value)")
             }
         }
-        if ($counts.Count -gt 0) {
-            $parts = New-Object System.Collections.Generic.List[string]
-            foreach ($sk in $counts.Keys) {
-                $parts.Add("$($counts[$sk])x ``$($sk -replace '\|', '\|')``")
-            }
+        $parts = New-Object System.Collections.Generic.List[string]
+        foreach ($sk in $counts.Keys) {
+            $parts.Add("$($counts[$sk])x ``$($sk -replace '\|', '\|')``")
+        }
+        foreach ($fl in $fuels) {
+            $parts.Add("``$fl``")
+        }
+        if ($parts.Count -gt 0) {
             $storeSummary = $parts -join ' + '
         }
     }
-    $md.Add("| ``$lk`` | $dg | $storeSummary | TODO: Unchanged or exact modded stores | ``$Status`` | TODO: Cite primary source and weight/station check. |")
+    $md.Add("| ``$lk`` | $dg | $storeSummary | $modTodo | ``$Status`` | TODO: Cite primary source and weight/station check. |")
 }
 $md.Add("")
 

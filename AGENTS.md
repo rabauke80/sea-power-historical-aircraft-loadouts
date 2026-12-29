@@ -16,6 +16,7 @@ This document is the authoritative, step-by-step operating procedure for every A
 7. **Live URL verification:** Every cited URL must return HTTP 200 (or verified non-404 status) via `scripts/check_source_links.ps1` before committing.
 8. **Dossier hygiene:** Never use internal option-letter/option-number shorthand or the author slug `rubbeldiekatz` inside any `docs/research/*/*.md` file (use `mod or aircraft errors/warnings` for log checks).
 9. **Git privacy & attribution:** Always commit with repo-local identity `rabauke80 <67376231+rabauke80@users.noreply.github.com>` and include `Co-authored-by: Perplexity <noreply@perplexity.ai>` once at the end of the commit message.
+10. **Implicit `Empty` & `Ferry` parity:** Sea Power exposes `[WeaponSystem*Empty]`, `[WeaponSystem*Ferry]`, and `[WeaponSystem*Default]` automatically in Unit Reference even when omitted from `AvailableLoadouts`. Audit all three on every aircraft: keep `Empty` strictly clean (zero external `Fuel=` or drop tanks, matching `loadout_names.ini`) and include implicit `[WeaponSystem*Ferry]` with maximum external drop tanks on every tank-capable fixed-wing aircraft.
 
 ## 6-Stage Chained Execution Pipeline
 
@@ -27,19 +28,19 @@ All scripted stages run through the single fail-fast orchestrator `scripts/run_p
 powershell -ExecutionPolicy Bypass -File .\scripts\run_pipeline.ps1 -Stage prepare -AircraftId <aircraft_id>
 ```
 
-- Deterministically extracts vanilla INI (`AvailableLoadouts`, `WeaponSystem*`, `DateBased_*`, `LoadoutDate_*`, `DropFuelTanks`, `SubModelsToHide`, `Type=Container` child ammo, `IOCDate`/`FOCDate`, vanilla mission contracts, and existing `docs/WEAPON_SOURCES.md` hits) to stdout and `tmp/baseline_<aircraft_id>.txt`.
+- Deterministically extracts vanilla INI across **all** `WeaponSystem<N>` sections (`AvailableLoadouts`, implicit `Empty`/`Ferry`/`Default`, `DateBased_*`, `LoadoutDate_*`, `Fuel=`, `*Positions=` coordinate counts, `SubModelsToHide` matrix, `Type=Container` child ammo, `IOCDate`/`FOCDate`, vanilla mission contracts, and `docs/WEAPON_SOURCES.md` hits) plus automatic anomaly flags (`EMPTY_HAS_FUEL`, `MISSING_FERRY`, `ORPHAN_SALVO`, `DUP_DATEBASED`, `ASYM_WING`, `HIDE_MISMATCH`) to stdout and `tmp/baseline_<aircraft_id>.txt`.
 - Refuses to run on the 7 non-historical airframes.
 
 ### Stage 2 — Research & Pre-Approval Audit (MANDATORY STOP GATE)
 
 1. Research Tier 1/2 primary sources (NAVAIR NATOPS / SAC, USAF `-1`/`-34-1-1`, Royal Navy/RAF APs, NHHC Command Operation Reports, DTIC/NWC technical reports, archival museum specs) covering:
    - Exact airframe variant, empty weight, internal fuel, catapult/field MTOW, and station-by-station structural/wet limits.
-   - Internal gun rounds, countermeasures, and avionics/radar era capabilities.
-   - Every vanilla loadout key, rack/pylon fit, drop tank compatibility, and `DateBased_*` / `LoadoutDate_*` year.
-2. Live-check every candidate URL before citing it (never cite unverified links or dead PDFs).
+   - Internal gun rounds, countermeasures, sonobuoy/bay capacities (`*Positions=` counts), and avionics/radar era capabilities.
+   - Every explicit `AvailableLoadouts` key, every implicit loadout (`Empty`, `Ferry`, `Default`), rack/pylon fit, `SubModelsToHide` sibling parity, drop tank compatibility, and every `DateBased_*` / `LoadoutDate_*` year.
+2. Live-check every candidate URL before citing it (verify HTTP 200 or non-404 status).
 3. **STOP and present the audit to the user** with:
-   - Airframe weight/station baseline and vanilla mission contracts.
-   - Explicit **Finding / Verdict / Proposed Change** table covering every `DateBased_*` / `LoadoutDate_*` gate and every loadout.
+   - Airframe weight/station baseline, Stage 1 anomaly disposition, and vanilla mission contracts.
+   - Explicit **Finding / Verdict / Proposed Change** table accounting for every `DateBased_*` / `LoadoutDate_*` gate, every explicit loadout, and implicit `Empty` / `Ferry` / `Default`.
    - Any candidate `docs/ASSET_GAPS.md` entries or `AUTHENTIC_FLAGGED` trade-offs.
    - Wait for explicit user approval before modifying any INI.
 
@@ -63,8 +64,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\run_pipeline.ps1 -Stage verif
 Chains fail-fast in strict order:
 1. Enforces zero `TODO` / `example.invalid` placeholders in the target dossier.
 2. Runs `scripts/update_verification_matrix.ps1` (regenerates `docs/VERIFICATION_MATRIX.md`).
-3. Runs `scripts/check_source_links.ps1` (live-verifies every URL in the target dossier and shared registries; pass `-FullLinkCheck` for a full-repo sweep).
-4. Runs `scripts/validate_mod.ps1` (validates INI syntax, vanilla ammo/loadout/mission contracts, `Type=Container` `SalvoFireAmount`, `IOCDate`/`FOCDate` alignment, dossier schema, and matrix parity).
+3. Runs `scripts/check_source_links.ps1` (live-verifies every URL in the target dossier and shared registries using a 30-minute session cache in `tmp/link_cache.json` for PASS/WARN hits; pass `-NoCache` to force live requests or `-FullLinkCheck` for a full-repo sweep).
+4. Runs `scripts/validate_mod.ps1` (validates INI syntax, vanilla ammo/loadout/mission contracts, clean `Empty` hygiene, `SubModelsToHide` rack parity warnings, `Type=Container` `SalvoFireAmount`, `IOCDate`/`FOCDate` alignment, dossier schema, and matrix parity).
 
 ### Stage 5 — Deploy & In-Game Visual Inspection
 
@@ -72,7 +73,7 @@ Chains fail-fast in strict order:
 powershell -ExecutionPolicy Bypass -File .\scripts\run_pipeline.ps1 -Stage deploy -AircraftId <aircraft_id>
 ```
 
-1. Re-runs the full Stage 4 verification chain, then mirrors `mod/` to `StreamingAssets\rubbeldiekatz_historical_aircraft_loadouts` via `scripts/sync_to_game.ps1` (unvalidated files can never be synced).
+1. Re-runs the full Stage 4 verification chain, mirrors `mod/` to `StreamingAssets\rubbeldiekatz_historical_aircraft_loadouts` via `scripts/sync_to_game.ps1` (unvalidated files can never be synced), and prints a deterministic **Unit Reference Visual Inspection Checklist** covering all explicit + implicit loadouts, `DateBased_*`/`LoadoutDate_*` tooltips, and `SubModelsToHide` diffs against vanilla.
 2. Commit and push the verified implementation if the user inspects in batches, or inspect immediately in Sea Power **Unit Reference**:
    - Verify `Source: Historical Aircraft Loadouts`, gun rounds, countermeasures, and every `DateBased_*` / `LoadoutDate_*` tooltip.
    - Inspect every loadout from underside and front/side-quarter angles for pylon gaps, clipping, floating stores, or stray racks.

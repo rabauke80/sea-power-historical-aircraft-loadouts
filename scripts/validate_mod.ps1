@@ -256,6 +256,10 @@ foreach ($acId in $auditIds) {
   $modSectionMuns = @{}
   $modSectionSalvos = @{}
   $modSectionHides = @{}
+  $modLoadoutRackTags = @{}
+  $modLoadoutHides = @{}
+  $modLoadoutDbRacks = @{}
+  $modAllHiddenSubmodels = New-Object System.Collections.Generic.HashSet[string]([System.StringComparer]::OrdinalIgnoreCase)
 
   $curSec = ""
   foreach ($l in $lines) {
@@ -321,10 +325,26 @@ foreach ($acId in $auditIds) {
           if ($hasModIni -and -not $dateBasedKeys.ContainsKey($sLower) -and $origAmmoSet.Count -gt 0 -and -not $origAmmoSet.ContainsKey($sLower)) {
             $errors.Add("$activeIniLabel`:$lineNo unknown station store '$store' (not in vanilla 471 ammunition/*.ini or DateBased_*)")
           }
-          if ($curSec -match '^weaponsystem\d+[a-z]') {
+          if ($curSec -match '^weaponsystem\d+([a-z0-9_\-]+)$') {
+            $curLoadoutKey = $Matches[1]
             $modSectionStations[$curSec] = $true
             if (-not $modSectionMuns.ContainsKey($curSec)) { $modSectionMuns[$curSec] = New-Object System.Collections.Generic.HashSet[string] }
             [void]$modSectionMuns[$curSec].Add($sLower)
+            if ($hasModIni -and $curLoadoutKey -eq "empty" -and $sLower -match '(tank|droptank|fueltank|^ft_|_ft_|_ptb|_ptb\d|drop_tank|ext_tank)') {
+              $errors.Add("$activeIniLabel`:$lineNo [$curSec] mounts external tank '$store' in Empty loadout (violates loadout_names.ini clean Empty contract)")
+            }
+            if ($parts.Count -gt 1) {
+              $rtVal = $parts[1].Trim()
+              if ($rtVal -ne "") {
+                if (-not $modLoadoutRackTags.ContainsKey($curLoadoutKey)) { $modLoadoutRackTags[$curLoadoutKey] = New-Object System.Collections.Generic.HashSet[string]([System.StringComparer]::OrdinalIgnoreCase) }
+                [void]$modLoadoutRackTags[$curLoadoutKey].Add($rtVal)
+                if ($sLower -match '^datebased_') {
+                  if (-not $modLoadoutDbRacks.ContainsKey($curLoadoutKey)) { $modLoadoutDbRacks[$curLoadoutKey] = @{} }
+                  if (-not $modLoadoutDbRacks[$curLoadoutKey].ContainsKey($sLower)) { $modLoadoutDbRacks[$curLoadoutKey][$sLower] = New-Object System.Collections.Generic.HashSet[string]([System.StringComparer]::OrdinalIgnoreCase) }
+                  [void]$modLoadoutDbRacks[$curLoadoutKey][$sLower].Add($rtVal)
+                }
+              }
+            }
             if ($origAmmoChildren.ContainsKey($sLower)) {
               [void]$modSectionMuns[$curSec].Add($origAmmoChildren[$sLower])
             }
@@ -351,16 +371,25 @@ foreach ($acId in $auditIds) {
       }
     }
 
-    if ($hasModIni -and $curSec -match '^weaponsystem\d+[a-z]') {
+    if ($hasModIni -and $curSec -match '^weaponsystem\d+([a-z0-9_\-]+)$') {
+      $curLoadoutKey2 = $Matches[1]
+      if ($curLoadoutKey2 -eq "empty" -and $clean -match '^Fuel\s*=\s*(.+)$') {
+        $errors.Add("$activeIniLabel`:$lineNo [$curSec] defines Fuel=$($Matches[1].Trim()) in Empty loadout (violates loadout_names.ini clean Empty contract -- move external fuel to [WeaponSystem*Ferry])")
+      }
       if ($clean -match '^SalvoFireAmount\s*=\s*(.+)$') {
         if (-not $modSectionSalvos.ContainsKey($curSec)) { $modSectionSalvos[$curSec] = New-Object System.Collections.Generic.List[object] }
         $modSectionSalvos[$curSec].Add([PSCustomObject]@{ Line = $lineNo; Value = $Matches[1].Trim() })
       }
       if ($clean -match '^SubModelsToHide\s*=\s*(.+)$') {
         $mhSet = New-Object System.Collections.Generic.HashSet[string]
+        if (-not $modLoadoutHides.ContainsKey($curLoadoutKey2)) { $modLoadoutHides[$curLoadoutKey2] = New-Object System.Collections.Generic.HashSet[string]([System.StringComparer]::OrdinalIgnoreCase) }
         foreach ($hm in ($Matches[1] -split ',')) {
           $hmt = $hm.Trim()
-          if ($hmt -ne "") { [void]$mhSet.Add($hmt) }
+          if ($hmt -ne "") {
+            [void]$mhSet.Add($hmt)
+            [void]$modLoadoutHides[$curLoadoutKey2].Add($hmt)
+            [void]$modAllHiddenSubmodels.Add($hmt)
+          }
         }
         $modSectionHides[$curSec] = $mhSet
       }
@@ -435,6 +464,40 @@ foreach ($acId in $auditIds) {
         $inSameOrig = ($null -ne $origSet -and $origSet.Contains($hm))
         if (-not $inSameOrig -and -not $origAllHiddenUnderStores.Contains($hm)) {
           $warnings.Add("$activeIniLabel [$sk] hides submodel '$hm' while carrying stores, which vanilla never hid under stores (verify 3D underside/quarter fit in-game)")
+        }
+      }
+    }
+
+    # Duplicate DateBased_* on distinct rack tags in the same loadout
+    foreach ($lkDb in $modLoadoutDbRacks.Keys) {
+      foreach ($dbKeyName in $modLoadoutDbRacks[$lkDb].Keys) {
+        if ($modLoadoutDbRacks[$lkDb][$dbKeyName].Count -gt 1) {
+          $rList = (@($modLoadoutDbRacks[$lkDb][$dbKeyName] | Sort-Object)) -join '/'
+          $warnings.Add("$activeIniLabel loadout '$lkDb' assigns '$dbKeyName' to multiple distinct rack tags ($rList) -- verify this is not a copy-paste bug")
+        }
+      }
+    }
+
+    # TER/MER SubModelsToHide sibling parity warning
+    $terMerSubmodels = @($modAllHiddenSubmodels | Where-Object { $_ -match '(?i)(^|_)(TER|MER)(_|$)' } | Sort-Object)
+    if ($terMerSubmodels.Count -gt 0) {
+      $allModLoadoutKeys = New-Object System.Collections.Generic.HashSet[string]([System.StringComparer]::OrdinalIgnoreCase)
+      foreach ($sn in $sectionNames.Keys) {
+        if ($sn -match '^weaponsystem\d+([a-z0-9_\-]+)$') { [void]$allModLoadoutKeys.Add($Matches[1]) }
+      }
+      foreach ($lkH in ($allModLoadoutKeys | Sort-Object)) {
+        $usesTerMer = $false
+        if ($modLoadoutRackTags.ContainsKey($lkH)) {
+          foreach ($rtH in $modLoadoutRackTags[$lkH]) {
+            if ($rtH -match '(?i)(TER|MER)') { $usesTerMer = $true; break }
+          }
+        }
+        if (-not $usesTerMer) {
+          $lkHideSet = if ($modLoadoutHides.ContainsKey($lkH)) { $modLoadoutHides[$lkH] } else { $null }
+          $unhidden = @($terMerSubmodels | Where-Object { $null -eq $lkHideSet -or -not $lkHideSet.Contains($_) })
+          if ($unhidden.Count -gt 0) {
+            $warnings.Add("$activeIniLabel loadout '$lkH' mounts no TER/MER rack tag yet leaves submodel(s) '$($unhidden -join ', ')' unhidden")
+          }
         }
       }
     }

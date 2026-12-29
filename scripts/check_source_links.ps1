@@ -14,7 +14,9 @@ param(
     [switch]$ChangedOnly,
     [int]$TimeoutSeconds = 20,
     [int]$MaxParallel = 8,
-    [switch]$FailOnWaf
+    [switch]$FailOnWaf,
+    [int]$CacheTtlMinutes = 30,
+    [switch]$NoCache
 )
 
 $ErrorActionPreference = "Stop"
@@ -293,41 +295,117 @@ $workerScript = {
     }
 }
 
-# 4. Run deduplicated URL checks (parallel RunspacePool or sequential when MaxParallel <= 1)
+# 4. Run deduplicated URL checks (reusing fresh PASS/WARN hits from tmp/link_cache.json when enabled)
 $urlResults = @{}
 $urlList = @($uniqueUrls | Sort-Object)
+$cachePath = Join-Path $repoRoot "tmp\link_cache.json"
+$cacheStore = @{}
+$nowUtc = [DateTime]::UtcNow
+$useCache = (-not $NoCache -and $CacheTtlMinutes -gt 0)
 
-if ($MaxParallel -le 1 -or $urlList.Count -le 1) {
-    foreach ($u in $urlList) {
-        $urlResults[$u] = & $workerScript -Url $u -TimeoutSeconds $TimeoutSeconds -FailOnWaf ([bool]$FailOnWaf)
-    }
-} else {
-    $pool = [RunspaceFactory]::CreateRunspacePool(1, $MaxParallel)
-    $pool.Open()
-    $jobs = New-Object System.Collections.Generic.List[object]
+if ($useCache -and (Test-Path $cachePath)) {
     try {
-        foreach ($u in $urlList) {
-            $ps = [PowerShell]::Create()
-            $ps.RunspacePool = $pool
-            [void]$ps.AddScript($workerScript).AddArgument($u).AddArgument($TimeoutSeconds).AddArgument([bool]$FailOnWaf)
-            $handle = $ps.BeginInvoke()
-            $jobs.Add([PSCustomObject]@{ Url = $u; PS = $ps; Handle = $handle })
-        }
-        foreach ($job in $jobs) {
-            try {
-                $out = $job.PS.EndInvoke($job.Handle)
-                if ($out -and $out.Count -gt 0) {
-                    $urlResults[$job.Url] = $out[0]
-                } else {
-                    $urlResults[$job.Url] = [PSCustomObject]@{ Url = $job.Url; Status = "FAIL"; HttpCode = 0; Reason = "Worker returned no result" }
+        $rawCache = Get-Content -Path $cachePath -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($null -ne $rawCache) {
+            foreach ($prop in $rawCache.PSObject.Properties) {
+                $entry = $prop.Value
+                if ($null -eq $entry -or [string]::IsNullOrWhiteSpace($entry.CheckedUtc)) { continue }
+                $ts = [DateTime]::MinValue
+                if ([DateTime]::TryParse($entry.CheckedUtc, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind, [ref]$ts)) {
+                    $ageMin = ($nowUtc - $ts.ToUniversalTime()).TotalMinutes
+                    if ($ageMin -le ($CacheTtlMinutes * 2)) {
+                        $cacheStore[$prop.Name] = $entry
+                    }
+                    if ($ageMin -le $CacheTtlMinutes -and $uniqueUrls.Contains($prop.Name)) {
+                        $st = [string]$entry.Status
+                        if ($st -eq "PASS" -or ($st -eq "WARN" -and -not $FailOnWaf)) {
+                            $urlResults[$prop.Name] = [PSCustomObject]@{
+                                Url         = $prop.Name
+                                Status      = $st
+                                HttpCode    = [int]$entry.HttpCode
+                                Reason      = ("{0} [cached {1}m]" -f $entry.Reason, [Math]::Round($ageMin, 1))
+                                FinalUrl    = [string]$entry.FinalUrl
+                                ContentType = [string]$entry.ContentType
+                                Title       = [string]$entry.Title
+                            }
+                        }
+                    }
                 }
-            } finally {
-                $job.PS.Dispose()
             }
         }
-    } finally {
-        $pool.Close()
-        $pool.Dispose()
+    } catch {
+        $cacheStore = @{}
+    }
+}
+
+$liveUrlList = @($urlList | Where-Object { -not $urlResults.ContainsKey($_) })
+$cachedCount = $urlList.Count - $liveUrlList.Count
+if ($cachedCount -gt 0) {
+    Write-Output ("Session cache hit: {0} cached URL(s) (TTL={1}m), {2} live request(s) remaining..." -f $cachedCount, $CacheTtlMinutes, $liveUrlList.Count)
+}
+
+if ($liveUrlList.Count -gt 0) {
+    if ($MaxParallel -le 1 -or $liveUrlList.Count -le 1) {
+        foreach ($u in $liveUrlList) {
+            $urlResults[$u] = & $workerScript -Url $u -TimeoutSeconds $TimeoutSeconds -FailOnWaf ([bool]$FailOnWaf)
+        }
+    } else {
+        $pool = [RunspaceFactory]::CreateRunspacePool(1, $MaxParallel)
+        $pool.Open()
+        $jobs = New-Object System.Collections.Generic.List[object]
+        try {
+            foreach ($u in $liveUrlList) {
+                $ps = [PowerShell]::Create()
+                $ps.RunspacePool = $pool
+                [void]$ps.AddScript($workerScript).AddArgument($u).AddArgument($TimeoutSeconds).AddArgument([bool]$FailOnWaf)
+                $handle = $ps.BeginInvoke()
+                $jobs.Add([PSCustomObject]@{ Url = $u; PS = $ps; Handle = $handle })
+            }
+            foreach ($job in $jobs) {
+                try {
+                    $out = $job.PS.EndInvoke($job.Handle)
+                    if ($out -and $out.Count -gt 0) {
+                        $urlResults[$job.Url] = $out[0]
+                    } else {
+                        $urlResults[$job.Url] = [PSCustomObject]@{ Url = $job.Url; Status = "FAIL"; HttpCode = 0; Reason = "Worker returned no result" }
+                    }
+                } finally {
+                    $job.PS.Dispose()
+                }
+            }
+        } finally {
+            $pool.Close()
+            $pool.Dispose()
+        }
+    }
+
+    # Update session cache with fresh PASS/WARN results only (never cache FAIL)
+    if ($useCache) {
+        $stamp = [DateTime]::UtcNow.ToString("o")
+        foreach ($u in $liveUrlList) {
+            $res = $urlResults[$u]
+            if ($null -ne $res -and ($res.Status -eq "PASS" -or $res.Status -eq "WARN")) {
+                $cacheStore[$u] = [PSCustomObject]@{
+                    Status      = $res.Status
+                    HttpCode    = $res.HttpCode
+                    Reason      = $res.Reason
+                    FinalUrl    = $res.FinalUrl
+                    ContentType = $res.ContentType
+                    Title       = $res.Title
+                    CheckedUtc  = $stamp
+                }
+            } elseif ($cacheStore.ContainsKey($u)) {
+                $cacheStore.Remove($u)
+            }
+        }
+        try {
+            $cacheDir = Split-Path -Parent $cachePath
+            if (-not (Test-Path $cacheDir)) { New-Item -ItemType Directory -Path $cacheDir -Force | Out-Null }
+            $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+            [System.IO.File]::WriteAllText($cachePath, ($cacheStore | ConvertTo-Json -Depth 4), $utf8NoBom)
+        } catch {
+            # Non-fatal if cache write fails
+        }
     }
 }
 
@@ -365,7 +443,7 @@ foreach ($rel in $linksByFile.Keys) {
 
 Write-Output ""
 Write-Output "========================================"
-Write-Output ("Summary: Files={0} UniqueURLs={1} Links={2} PASS={3} WARN={4} FAIL={5}" -f $targetFiles.Count, $urlList.Count, $totalOccurrences, $passCount, $warnCount, $failCount)
+Write-Output ("Summary: Files={0} UniqueURLs={1} (Cached={2}, Live={3}) Links={4} PASS={5} WARN={6} FAIL={7}" -f $targetFiles.Count, $urlList.Count, $cachedCount, $liveUrlList.Count, $totalOccurrences, $passCount, $warnCount, $failCount)
 Write-Output "========================================"
 
 if ($warnings.Count -gt 0) {
