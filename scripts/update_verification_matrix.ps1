@@ -121,22 +121,22 @@ foreach ($f in $origFiles) {
   $status = ""
 
   if ($nonHistorical -contains $id) {
-    $phase = "Phase 6"
+    $phase = "6"
     $status = "NON_HISTORICAL_AIRFRAME"
   } elseif ($origInfo.Count -eq 0) {
-    $phase = "Phase 6"
+    $phase = "6"
     $status = "UNARMED_NO_LOADOUT"
   } else {
     if ($pilotIds -contains $id) {
-      $phase = "Phase 1"
+      $phase = "1"
     } elseif ($prefix -in @("usn", "usmc", "usaf")) {
-      $phase = "Phase 2"
+      $phase = "2"
     } elseif ($prefix -in @("rn", "raf", "ara")) {
-      $phase = "Phase 3"
+      $phase = "3"
     } elseif ($prefix -eq "wp") {
-      $phase = "Phase 4"
+      $phase = "4"
     } else {
-      $phase = "Phase 5"
+      $phase = "5"
     }
 
     if ($hasMod -and $dossierStatus -ne "") {
@@ -162,12 +162,12 @@ foreach ($f in $origFiles) {
 }
 
 $phaseMeta = @(
-  @{ Name = "Phase 1"; Scope = "Pilot Batch (5 Flagships)" },
-  @{ Name = "Phase 2"; Scope = "US Naval, Marine & Air Force" },
-  @{ Name = "Phase 3"; Scope = "South Atlantic 1982 & UK Forces" },
-  @{ Name = "Phase 4"; Scope = "Warsaw Pact / Soviet Aviation" },
-  @{ Name = "Phase 5"; Scope = "Allied, Regional & PLA Forces" },
-  @{ Name = "Phase 6"; Scope = "7 Non-Historical (Untouched) + 13 Unarmed Audit" }
+  @{ Name = "1"; Scope = "Pilot Batch (5 Flagships)" },
+  @{ Name = "2"; Scope = "US Naval, Marine & Air Force" },
+  @{ Name = "3"; Scope = "South Atlantic 1982 & UK Forces" },
+  @{ Name = "4"; Scope = "Warsaw Pact / Soviet Aviation" },
+  @{ Name = "5"; Scope = "Allied, Regional & PLA Forces" },
+  @{ Name = "6"; Scope = "7 Non-Historical (Untouched) + 13 Unarmed Audit" }
 )
 
 $sb = New-Object System.Text.StringBuilder
@@ -178,7 +178,7 @@ $sb = New-Object System.Text.StringBuilder
 [void]$sb.AppendLine("## Summary Counts")
 [void]$sb.AppendLine("")
 [void]$sb.AppendLine("| Phase | Scope | Verified / Flagged | Total |")
-[void]$sb.AppendLine("|---|---|---:|---:|")
+[void]$sb.AppendLine("|---:|---|---:|---:|")
 
 $totalCompleted = 0
 foreach ($pm in $phaseMeta) {
@@ -200,7 +200,7 @@ foreach ($pm in $phaseMeta) {
 [void]$sb.AppendLine("## Master Aircraft Table")
 [void]$sb.AppendLine("")
 [void]$sb.AppendLine("| Aircraft ID | Vanilla Name | Prefix | Vanilla Loadouts | Modded Loadouts | Date-Gated | Phase | Status | Dossier |")
-[void]$sb.AppendLine("|---|---|---|---:|---:|---|---|---|---|")
+[void]$sb.AppendLine("|---|---|---|---:|---:|---|---:|---|---|")
 
 foreach ($r in $rows) {
   [void]$sb.AppendLine("| ``$($r.Id)`` | $($r.VanillaName) | ``$($r.Prefix)`` | $($r.VanillaLoadouts) | $($r.ModdedLoadouts) | $($r.DateGated) | $($r.Phase) | ``$($r.Status)`` | $($r.Dossier) |")

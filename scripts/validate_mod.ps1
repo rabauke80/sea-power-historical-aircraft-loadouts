@@ -94,7 +94,7 @@ if (-not (Test-Path $matrixPath)) {
   $errors.Add("Missing docs/VERIFICATION_MATRIX.md (run scripts/update_verification_matrix.ps1)")
 } else {
   foreach ($mLine in (Get-Content $matrixPath -Encoding UTF8)) {
-    if ($mLine -match '^\|\s*`([a-z0-9_\-]+)`\s*\|\s*([^|]+?)\s*\|\s*`([a-z0-9]+)`\s*\|\s*(\d+)\s*\|\s*([0-9\-]+)\s*\|\s*(Yes|No)\s*\|\s*([^|]+?)\s*\|\s*`([A-Z_]+)`\s*\|\s*([^|]+?)\s*\|$') {
+    if ($mLine -match '^\|\s*`([a-z0-9_\-]+)`\s*\|\s*([^|]+?)\s*\|\s*`([a-z0-9]+)`\s*\|\s*(\d+)\s*\|\s*([0-9\-]+)\s*\|\s*(Yes|No)\s*\|\s*(\d+)\s*\|\s*`([A-Z_]+)`\s*\|\s*([^|]+?)\s*\|$') {
       $matrixRows[$Matches[1].ToLower()] = [PSCustomObject]@{
         VanillaLoadouts = [int]$Matches[4]
         ModdedLoadouts  = $Matches[5].Trim()
