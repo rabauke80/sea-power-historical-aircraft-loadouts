@@ -63,7 +63,7 @@ if (Test-Path $previewJpg) {
   $warnings.Add("mod/preview.jpg not present yet (required before Steam Workshop submission; < 1 MB square .jpg)")
 }
 
-# 4. Load vanilla catalogs for v1.0 vanilla-only validation
+# 4. Load vanilla catalogs for vanilla-only validation
 $origAircraftSet = @{}
 $origAmmoSet = @{}
 $origLoadoutKeys = @{}
@@ -327,7 +327,7 @@ if (-not (Test-Path $assetGapsPath)) {
   if ($agRaw -match 'https?://([a-z]+\.)?wikipedia\.org/') {
     $errors.Add("Tier 4 source policy violation: wikipedia.org URL found in docs/ASSET_GAPS.md")
   }
-  $expectedAgHeader = '| Aircraft ID | Affected Loadout / Role (Era) | Missing Vanilla Asset | Primary Source | v1.0 Resolution | Vanilla Substitute | Notes |'
+  $expectedAgHeader = '| Aircraft ID | Affected Loadout / Role (Era) | Missing Vanilla Asset | Primary Source | Resolution | Vanilla Substitute | Notes |'
   if ($agRaw -notmatch ('(?m)^' + [regex]::Escape($expectedAgHeader) + '\r?$')) {
     $errors.Add("docs/ASSET_GAPS.md missing canonical 7-column table header: $expectedAgHeader")
   }
@@ -363,7 +363,7 @@ if (-not (Test-Path $assetGapsPath)) {
       $errors.Add("docs/ASSET_GAPS.md:$agLineNo Primary Source must include at least one Markdown URL link [Title](https://...)")
     }
     if ($agResRaw -notmatch '^`(OMITTED|AUTHENTIC_FLAGGED)`$') {
-      $errors.Add("docs/ASSET_GAPS.md:$agLineNo v1.0 Resolution must be strictly ``OMITTED`` or ``AUTHENTIC_FLAGGED`` (found '$agResRaw')")
+      $errors.Add("docs/ASSET_GAPS.md:$agLineNo Resolution must be strictly ``OMITTED`` or ``AUTHENTIC_FLAGGED`` (found '$agResRaw')")
       continue
     }
     $agRes = $Matches[1]
