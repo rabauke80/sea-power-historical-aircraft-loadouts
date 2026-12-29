@@ -63,10 +63,12 @@ if (Test-Path $previewJpg) {
   $warnings.Add("mod/preview.jpg not present yet (required before Steam Workshop submission; < 1 MB square .jpg)")
 }
 
-# 4. Load vanilla catalogs for vanilla-only validation
+# 4. Load vanilla catalogs, ammunition IOC dates, and vanilla mission contracts
 $origAircraftSet = @{}
 $origAmmoSet = @{}
+$origAmmoIoc = @{}
 $origLoadoutKeys = @{}
+$missionContracts = @{}
 
 if (Test-Path $SeaPowerOriginal) {
   Get-ChildItem (Join-Path $SeaPowerOriginal "aircraft") -Filter "*.ini" |
@@ -75,7 +77,12 @@ if (Test-Path $SeaPowerOriginal) {
       $origAircraftSet[$_.Name.ToLower()] = $true
     }
   Get-ChildItem (Join-Path $SeaPowerOriginal "ammunition") -Filter "*.ini" | ForEach-Object {
-    $origAmmoSet[$_.BaseName.ToLower()] = $true
+    $mKey = $_.BaseName.ToLower()
+    $origAmmoSet[$mKey] = $true
+    $mRaw = Get-Content $_.FullName -Raw -Encoding UTF8
+    if ($mRaw -match '(?m)^IOCDate\s*=\s*(\d{4})') {
+      $origAmmoIoc[$mKey] = [int]$Matches[1]
+    }
   }
   $lnPath = Join-Path $SeaPowerOriginal "language_en\loadout_names.ini"
   if (Test-Path $lnPath) {
@@ -83,6 +90,39 @@ if (Test-Path $SeaPowerOriginal) {
       $clean = ($line -split '//|#')[0].Trim()
       if ($clean -match '^([A-Za-z0-9_\-]+)\s*=') {
         $origLoadoutKeys[$Matches[1].ToLower()] = $true
+      }
+    }
+  }
+  # Scan original/missions/**/*.ini for aircraft -> LoadoutVariant / FlightDeck_ReadyUpTask contracts
+  $missionsDir = Join-Path $SeaPowerOriginal "missions"
+  if (Test-Path $missionsDir) {
+    foreach ($mf in (Get-ChildItem $missionsDir -Recurse -Filter "*.ini" -File)) {
+      $mRel = $mf.FullName.Substring($missionsDir.Length).TrimStart('\')
+      $curType = ""
+      foreach ($ml in (Get-Content $mf.FullName -Encoding UTF8)) {
+        $mc = ($ml -split '//|#')[0].Trim()
+        if ($mc -match '^\[([^\]]+)\]$') { $curType = ""; continue }
+        if ($mc -match '^Type\s*=\s*(.+)$') { $curType = $Matches[1].Trim().ToLower(); continue }
+        if ($curType -ne "" -and $origAircraftSet.ContainsKey($curType + ".ini") -and $mc -match '^LoadoutVariant\s*=\s*(.+)$') {
+          $lv = $Matches[1].Trim()
+          if (-not $missionContracts.ContainsKey($curType)) { $missionContracts[$curType] = @{} }
+          if (-not $missionContracts[$curType].ContainsKey($lv.ToLower())) {
+            $missionContracts[$curType][$lv.ToLower()] = [PSCustomObject]@{ Key = $lv; Mission = $mRel }
+          }
+        }
+        if ($mc -match '^FlightDeck_ReadyUpTask\d+\s*=\s*(.+)$') {
+          $fp = $Matches[1] -split ','
+          if ($fp.Count -ge 3) {
+            $ftAc = $fp[0].Trim().ToLower()
+            $ftLv = $fp[2].Trim()
+            if ($origAircraftSet.ContainsKey($ftAc + ".ini") -and $ftLv -ne "") {
+              if (-not $missionContracts.ContainsKey($ftAc)) { $missionContracts[$ftAc] = @{} }
+              if (-not $missionContracts[$ftAc].ContainsKey($ftLv.ToLower())) {
+                $missionContracts[$ftAc][$ftLv.ToLower()] = [PSCustomObject]@{ Key = $ftLv; Mission = $mRel }
+              }
+            }
+          }
+        }
       }
     }
   }
@@ -106,11 +146,28 @@ if (-not (Test-Path $matrixPath)) {
   }
 }
 
-# 5. Validate every aircraft .ini in mod/aircraft/ and its matching dossier
+# 5. Validate every aircraft .ini in mod/aircraft/ and every research dossier in docs/research/
 $modAcFiles = @()
 if (Test-Path $modAircraftDir) {
   $modAcFiles = Get-ChildItem $modAircraftDir -Filter "*.ini" -File | Sort-Object Name
 }
+
+$researchRoot = Join-Path $RepoRoot "docs\research"
+$dossierFiles = @()
+if (Test-Path $researchRoot) {
+  $dossierFiles = Get-ChildItem $researchRoot -Recurse -Filter "*.md" -File | Sort-Object FullName
+}
+
+$auditIds = New-Object System.Collections.Generic.List[string]
+foreach ($mf in $modAcFiles) {
+  $id = $mf.BaseName.ToLower()
+  if ($auditIds -notcontains $id) { $auditIds.Add($id) }
+}
+foreach ($df in $dossierFiles) {
+  $id = $df.BaseName.ToLower()
+  if ($auditIds -notcontains $id) { $auditIds.Add($id) }
+}
+$auditIds = @($auditIds | Sort-Object)
 
 $requiredHeadings = @(
   '## Weapon IOC / FOC Reconciliation',
@@ -121,35 +178,92 @@ $requiredHeadings = @(
 )
 
 $dossierStatuses = @{}
+$checkedDossiers = 0
 
-foreach ($f in $modAcFiles) {
-  $nameLower = $f.Name.ToLower()
-  $acId = $f.BaseName.ToLower()
+foreach ($acId in $auditIds) {
+  $nameLower = "$acId.ini"
   $prefix = ($acId -split '_')[0]
+  $modIniPath = Join-Path $modAircraftDir $nameLower
+  $hasModIni = Test-Path $modIniPath
+  $origIniPath = Join-Path $SeaPowerOriginal ("aircraft\{0}" -f $nameLower)
+  $activeIniPath = if ($hasModIni) { $modIniPath } else { $origIniPath }
+  $activeIniLabel = if ($hasModIni) { $nameLower } else { "original/$nameLower" }
 
-  if ($nonHistorical -contains $nameLower) {
-    $errors.Add("Policy violation: non-historical airframe $($f.Name) must remain untouched at vanilla defaults")
+  if ($hasModIni -and ($nonHistorical -contains $nameLower)) {
+    $errors.Add("Policy violation: non-historical airframe $nameLower must remain untouched at vanilla defaults")
   }
   if ($origAircraftSet.Count -gt 0 -and -not $origAircraftSet.ContainsKey($nameLower)) {
-    $errors.Add("Filename mismatch: $($f.Name) does not exist in StreamingAssets/original/aircraft/")
+    $errors.Add("Filename mismatch: $nameLower does not exist in StreamingAssets/original/aircraft/")
   }
 
-  # 5a. Validate INI structure, rack tags, loadout keys, and munitions
-  $lines = Get-Content $f.FullName -Encoding UTF8
+  # Helper: parse vanilla INI loadouts & SubModelsToHide for mission-contract and submodel-regression checks
+  $origLoadoutKeysForAc = @{}
+  $origHideBySection = @{}
+  $origAllHiddenUnderStores = New-Object System.Collections.Generic.HashSet[string]
+  if (Test-Path $origIniPath) {
+    $oSec = ""
+    $oSecStations = @{}
+    $oSecHides = @{}
+    foreach ($ol in (Get-Content $origIniPath -Encoding UTF8)) {
+      $oc = ($ol -split '//|#')[0].Trim()
+      if ($oc -eq "") { continue }
+      if ($oc -match '^\[([^\]]+)\]$') { $oSec = $Matches[1].Trim().ToLower(); continue }
+      if ($oc -match '^AvailableLoadouts\s*=\s*(.+)$') {
+        foreach ($ov in ($Matches[1] -split ',')) {
+          $ovt = $ov.Trim().ToLower()
+          if ($ovt -ne "") { $origLoadoutKeysForAc[$ovt] = $true }
+        }
+      }
+      if ($oSec -match '^weaponsystem\d+(empty|ferry|default)$') {
+        $origLoadoutKeysForAc[$Matches[1]] = $true
+      }
+      if ($oSec -match '^weaponsystem\d+[a-z]') {
+        if ($oc -match '^Station\d+\s*=\s*(.+)$' -and $Matches[1].Trim() -notmatch '^-?\d+(\.\d+)?\s*,') {
+          $oSecStations[$oSec] = $true
+        }
+        if ($oc -match '^SubModelsToHide\s*=\s*(.+)$') {
+          $hSet = New-Object System.Collections.Generic.HashSet[string]
+          foreach ($hm in ($Matches[1] -split ',')) {
+            $hmt = $hm.Trim()
+            if ($hmt -ne "") { [void]$hSet.Add($hmt) }
+          }
+          $oSecHides[$oSec] = $hSet
+          $origHideBySection[$oSec] = $hSet
+        }
+      }
+    }
+    foreach ($sk in $oSecHides.Keys) {
+      if ($oSecStations.ContainsKey($sk)) {
+        foreach ($hm in $oSecHides[$sk]) { [void]$origAllHiddenUnderStores.Add($hm) }
+      }
+    }
+  }
+
+  # 5a. Validate INI structure, rack tags, loadout keys, munitions, SalvoFireAmount, mission contracts, and IOC/Submodel sanity
+  $lines = if (Test-Path $activeIniPath) { Get-Content $activeIniPath -Encoding UTF8 } else { @() }
   $dateBasedKeys = @{}
+  $dateBasedMap = @{}
   $loadoutDates = @{}
   $rackTags = @{}
   $sectionNames = @{}
   $modLoadoutList = New-Object System.Collections.Generic.List[string]
   $modDateGated = $false
+  $modSectionStations = @{}
+  $modSectionMuns = @{}
+  $modSectionSalvos = @{}
+  $modSectionHides = @{}
 
+  $curSec = ""
   foreach ($l in $lines) {
     $clean = ($l -split '//|#')[0].Trim()
     if ($clean -match '^\[([^\]]+)\]$') {
-      $sectionNames[$Matches[1].Trim().ToLower()] = $true
+      $curSec = $Matches[1].Trim().ToLower()
+      $sectionNames[$curSec] = $true
     }
-    if ($clean -match '^(DateBased_[A-Za-z0-9_\-]+)\s*=') {
-      $dateBasedKeys[$Matches[1].ToLower()] = $true
+    if ($clean -match '^(DateBased_[A-Za-z0-9_\-]+)\s*=\s*(.+)$') {
+      $dbkLower = $Matches[1].ToLower()
+      $dateBasedKeys[$dbkLower] = $true
+      $dateBasedMap[$dbkLower] = $Matches[2].Trim()
       $modDateGated = $true
     }
     if ($clean -match '^LoadoutDate_([A-Za-z0-9_\-]+)\s*=\s*(\d{4})') {
@@ -162,29 +276,32 @@ foreach ($f in $modAcFiles) {
   }
 
   $lineNo = 0
+  $curSec = ""
   foreach ($l in $lines) {
     $lineNo++
     $clean = ($l -split '//|#')[0].Trim()
     if ($clean -eq "") { continue }
+    if ($clean -match '^\[([^\]]+)\]$') { $curSec = $Matches[1].Trim().ToLower(); continue }
 
     # Validate AvailableLoadouts keys (vanilla loadout keys + matching [WeaponSystemN<Key>] section)
     if ($clean -match '^AvailableLoadouts\s*=\s*(.+)$') {
       $vals = $Matches[1] -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne "" }
       foreach ($v in $vals) {
         $modLoadoutList.Add($v)
-        if ($origLoadoutKeys.Count -gt 0 -and -not $origLoadoutKeys.ContainsKey($v.ToLower())) {
-          $errors.Add("$($f.Name):$lineNo unknown loadout key '$v' (not in vanilla loadout_names.ini)")
-        }
-        $expectedSec = ("weaponsystem1" + $v).ToLower()
-        $hasMatchingSec = $false
-        foreach ($sn in $sectionNames.Keys) {
-          if ($sn -match ('^weaponsystem\d+' + [regex]::Escape($v.ToLower()) + '$')) {
-            $hasMatchingSec = $true
-            break
+        if ($hasModIni) {
+          if ($origLoadoutKeys.Count -gt 0 -and -not $origLoadoutKeys.ContainsKey($v.ToLower())) {
+            $errors.Add("$activeIniLabel`:$lineNo unknown loadout key '$v' (not in vanilla loadout_names.ini)")
           }
-        }
-        if (-not $hasMatchingSec) {
-          $errors.Add("$($f.Name):$lineNo AvailableLoadouts key '$v' has no matching [WeaponSystemN$v] section")
+          $hasMatchingSec = $false
+          foreach ($sn in $sectionNames.Keys) {
+            if ($sn -match ('^weaponsystem\d+' + [regex]::Escape($v.ToLower()) + '$')) {
+              $hasMatchingSec = $true
+              break
+            }
+          }
+          if (-not $hasMatchingSec) {
+            $errors.Add("$activeIniLabel`:$lineNo AvailableLoadouts key '$v' has no matching [WeaponSystemN$v] section")
+          }
         }
       }
     }
@@ -197,23 +314,61 @@ foreach ($f in $modAcFiles) {
         $store = $parts[0].Trim()
         if ($store -ne "" -and $store -notmatch '^(none|empty|null)$') {
           $sLower = $store.ToLower()
-          if (-not $dateBasedKeys.ContainsKey($sLower) -and $origAmmoSet.Count -gt 0 -and -not $origAmmoSet.ContainsKey($sLower)) {
-            $errors.Add("$($f.Name):$lineNo unknown station store '$store' (not in vanilla 471 ammunition/*.ini or DateBased_*)")
+          if ($hasModIni -and -not $dateBasedKeys.ContainsKey($sLower) -and $origAmmoSet.Count -gt 0 -and -not $origAmmoSet.ContainsKey($sLower)) {
+            $errors.Add("$activeIniLabel`:$lineNo unknown station store '$store' (not in vanilla 471 ammunition/*.ini or DateBased_*)")
+          }
+          if ($curSec -match '^weaponsystem\d+[a-z]') {
+            $modSectionStations[$curSec] = $true
+            if (-not $modSectionMuns.ContainsKey($curSec)) { $modSectionMuns[$curSec] = New-Object System.Collections.Generic.HashSet[string] }
+            [void]$modSectionMuns[$curSec].Add($sLower)
+            if ($dateBasedMap.ContainsKey($sLower)) {
+              foreach ($seg in ($dateBasedMap[$sLower] -split '\|')) {
+                $sp = $seg -split ','
+                if ($sp.Count -ge 2) { [void]$modSectionMuns[$curSec].Add($sp[1].Trim().ToLower()) }
+              }
+            }
           }
         }
-        if ($parts.Count -gt 1) {
+        if ($hasModIni -and $parts.Count -gt 1) {
           $tag = $parts[1].Trim()
           if ($tag -ne "" -and -not $rackTags.ContainsKey($tag.ToLower())) {
-            $errors.Add("$($f.Name):$lineNo unknown rack tag '|$tag' (no '${tag}Positions=' defined in $($f.Name))")
+            $errors.Add("$activeIniLabel`:$lineNo unknown rack tag '|$tag' (no '${tag}Positions=' defined in $activeIniLabel)")
           }
         }
       }
     }
 
-    # Validate Ammunition= and DateBased_* references (vanilla munitions only)
-    if ($clean -match '^(Ammunition|Ammo|DateBased_[A-Za-z0-9_\-]+)\s*=\s*(.+)$') {
+    if ($hasModIni -and $curSec -match '^weaponsystem\d+[a-z]') {
+      if ($clean -match '^SalvoFireAmount\s*=\s*(.+)$') {
+        if (-not $modSectionSalvos.ContainsKey($curSec)) { $modSectionSalvos[$curSec] = New-Object System.Collections.Generic.List[object] }
+        $modSectionSalvos[$curSec].Add([PSCustomObject]@{ Line = $lineNo; Value = $Matches[1].Trim() })
+      }
+      if ($clean -match '^SubModelsToHide\s*=\s*(.+)$') {
+        $mhSet = New-Object System.Collections.Generic.HashSet[string]
+        foreach ($hm in ($Matches[1] -split ',')) {
+          $hmt = $hm.Trim()
+          if ($hmt -ne "") { [void]$mhSet.Add($hmt) }
+        }
+        $modSectionHides[$curSec] = $mhSet
+      }
+    }
+
+    # Validate Ammunition= and DateBased_* references (vanilla munitions only + IOC sanity warning)
+    if ($hasModIni -and $clean -match '^(Ammunition|Ammo|DateBased_[A-Za-z0-9_\-]+)\s*=\s*(.+)$') {
       $key = $Matches[1]
       $rhs = $Matches[2]
+      if ($key -match '^DateBased_') {
+        foreach ($seg in ($rhs -split '\|')) {
+          $sp = $seg -split ','
+          if ($sp.Count -ge 2) {
+            $yrStr = $sp[0].Trim()
+            $mStr = $sp[1].Trim().ToLower()
+            if ($yrStr -match '^\d{4}$' -and $origAmmoIoc.ContainsKey($mStr) -and [int]$yrStr -lt $origAmmoIoc[$mStr]) {
+              $warnings.Add("$activeIniLabel`:$lineNo $key year $yrStr is earlier than vanilla IOCDate $($origAmmoIoc[$mStr]) for '$mStr'")
+            }
+          }
+        }
+      }
       $tokens = $rhs -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne "" }
       foreach ($tok in $tokens) {
         $parts = $tok -split '[:|]'
@@ -223,8 +378,50 @@ foreach ($f in $modAcFiles) {
           $pLower = $p.ToLower()
           if ($dateBasedKeys.ContainsKey($pLower)) { continue }
           if ($origAmmoSet.Count -gt 0 -and -not $origAmmoSet.ContainsKey($pLower)) {
-            $errors.Add("$($f.Name):$lineNo unknown ammunition '$p' in $key (not in vanilla 471 ammunition/*.ini)")
+            $errors.Add("$activeIniLabel`:$lineNo unknown ammunition '$p' in $key (not in vanilla 471 ammunition/*.ini)")
           }
+        }
+      }
+    }
+  }
+
+  if ($hasModIni) {
+    # Orphan SalvoFireAmount check
+    foreach ($sk in $modSectionSalvos.Keys) {
+      foreach ($svObj in $modSectionSalvos[$sk]) {
+        $svMun = ($svObj.Value -split ',')[0].Trim().ToLower()
+        $hasMun = ($modSectionMuns.ContainsKey($sk) -and $modSectionMuns[$sk].Contains($svMun))
+        if ($svMun -ne "" -and -not $hasMun) {
+          $errors.Add("$activeIniLabel`:$($svObj.Line) orphan SalvoFireAmount='$($svObj.Value)' in [$sk] (munition '$svMun' is not mounted in that loadout)")
+        }
+      }
+    }
+
+    # Vanilla mission-contract check: never remove a loadout key referenced by original/missions/ that existed in vanilla
+    if ($missionContracts.ContainsKey($acId)) {
+      $modAvailSet = @{}
+      foreach ($mk in $modLoadoutList) { $modAvailSet[$mk.ToLower()] = $true }
+      foreach ($bi in @("empty", "ferry", "default")) {
+        foreach ($sn in $sectionNames.Keys) {
+          if ($sn -match ('^weaponsystem\d+' + $bi + '$')) { $modAvailSet[$bi] = $true; break }
+        }
+      }
+      foreach ($reqKeyLower in $missionContracts[$acId].Keys) {
+        if ($origLoadoutKeysForAc.ContainsKey($reqKeyLower) -and -not $modAvailSet.ContainsKey($reqKeyLower)) {
+          $mcObj = $missionContracts[$acId][$reqKeyLower]
+          $errors.Add("$activeIniLabel breaks vanilla mission contract: loadout '$($mcObj.Key)' required by original/missions/$($mcObj.Mission) was removed")
+        }
+      }
+    }
+
+    # SubModelsToHide regression check vs vanilla (flags newly hidden submodels on loaded aircraft)
+    foreach ($sk in $modSectionHides.Keys) {
+      if (-not $modSectionStations.ContainsKey($sk)) { continue }
+      $origSet = if ($origHideBySection.ContainsKey($sk)) { $origHideBySection[$sk] } else { $null }
+      foreach ($hm in $modSectionHides[$sk]) {
+        $inSameOrig = ($null -ne $origSet -and $origSet.Contains($hm))
+        if (-not $inSameOrig -and -not $origAllHiddenUnderStores.Contains($hm)) {
+          $warnings.Add("$activeIniLabel [$sk] hides submodel '$hm' while carrying stores, which vanilla never hid under stores (verify 3D underside/quarter fit in-game)")
         }
       }
     }
@@ -234,8 +431,9 @@ foreach ($f in $modAcFiles) {
   $dossierPath = Join-Path $RepoRoot ("docs\research\{0}\{1}.md" -f $prefix, $acId)
   $dossierStatus = ""
   if (-not (Test-Path $dossierPath)) {
-    $errors.Add("Missing research dossier for $($f.Name): expected docs/research/$prefix/$acId.md")
+    $errors.Add("Missing research dossier for $nameLower`: expected docs/research/$prefix/$acId.md")
   } else {
+    $checkedDossiers++
     $dossierRaw = Get-Content $dossierPath -Raw -Encoding UTF8
 
     # Authoritative Shields.io Verification Status badge on line 3 (no redundant text bullet)
@@ -271,8 +469,14 @@ foreach ($f in $modAcFiles) {
     if ($dossierRaw -notmatch '(?m)^-\s+\*\*Modeled Variant:\*\*\s+.+') {
       $errors.Add("Dossier docs/research/$prefix/$acId.md missing required metadata '- **Modeled Variant:**'")
     }
-    if ($dossierRaw -notmatch ('(?m)^-\s+\*\*Mod Override File:\*\*\s+`mod/aircraft/' + [regex]::Escape($acId) + '\.ini`')) {
-      $errors.Add("Dossier docs/research/$prefix/$acId.md missing required metadata '- **Mod Override File:** ``mod/aircraft/$acId.ini``'")
+    if ($hasModIni) {
+      if ($dossierRaw -notmatch ('(?m)^-\s+\*\*Mod Override File:\*\*\s+`mod/aircraft/' + [regex]::Escape($acId) + '\.ini`')) {
+        $errors.Add("Dossier docs/research/$prefix/$acId.md missing required metadata '- **Mod Override File:** ``mod/aircraft/$acId.ini``'")
+      }
+    } else {
+      if ($dossierRaw -notmatch '(?m)^-\s+\*\*Mod Override File:\*\*\s+None\s*\(vanilla loadouts verified accurate\)') {
+        $errors.Add("Dossier docs/research/$prefix/$acId.md has no mod/aircraft/$acId.ini and must declare '- **Mod Override File:** None (vanilla loadouts verified accurate)'")
+      }
     }
     $allowedMetaKeys = @("Sea Power Aircraft ID", "Squadron Service Window", "Modeled Variant", "Status Notes", "Mod Override File")
     $headerPart = ($dossierRaw -split '(?m)^## ')[0]
@@ -336,7 +540,8 @@ foreach ($f in $modAcFiles) {
     }
 
     # Table 2: Exact 4-column Hardpoint Mapping table
-    $expectedT2Header = '| Sea Power Station | Real Station | Position | Supported Racks / Stores in `mod/aircraft/' + $acId + '.ini` |'
+    $t2IniPathRef = if ($hasModIni) { "mod/aircraft/$acId.ini" } else { "original/aircraft/$acId.ini" }
+    $expectedT2Header = '| Sea Power Station | Real Station | Position | Supported Racks / Stores in `' + $t2IniPathRef + '` |'
     $t2Body = & $getSectionBody $dossierRaw '## Hardpoint Mapping'
     if ($t2Body -ne "") {
       if ($t2Body -notmatch ('(?m)^' + [regex]::Escape($expectedT2Header) + '\r?$')) {
@@ -471,7 +676,7 @@ foreach ($f in $modAcFiles) {
       $errors.Add("Matrix sync error: '$acId' missing from docs/VERIFICATION_MATRIX.md (run scripts/update_verification_matrix.ps1)")
     } else {
       $mr = $matrixRows[$acId]
-      $expectedModCount = [string]$modLoadoutList.Count
+      $expectedModCount = if ($hasModIni) { [string]$modLoadoutList.Count } else { "-" }
       $expectedDg = if ($modDateGated) { "Yes" } else { "No" }
       $expectedLink = "[$acId.md](research/$prefix/$acId.md)"
       if ($mr.ModdedLoadouts -ne $expectedModCount) {
@@ -555,6 +760,53 @@ if (-not (Test-Path $assetGapsPath)) {
   }
 }
 
+# 6b. Validate shared Weapon IOC & Primary Source Registry (docs/WEAPON_SOURCES.md)
+$weaponSourcesPath = Join-Path $RepoRoot "docs\WEAPON_SOURCES.md"
+$weaponSourceRows = 0
+if (-not (Test-Path $weaponSourcesPath)) {
+  $errors.Add("Missing required file: docs/WEAPON_SOURCES.md")
+} else {
+  $wsRaw = Get-Content $weaponSourcesPath -Raw -Encoding UTF8
+  if ($wsRaw -match 'https?://([a-z]+\.)?wikipedia\.org/') {
+    $errors.Add("Tier 4 source policy violation: wikipedia.org URL found in docs/WEAPON_SOURCES.md")
+  }
+  if ($wsRaw -match '(?<!\()https?://') {
+    $errors.Add("docs/WEAPON_SOURCES.md has bare URL(s) (wrap all URLs in Markdown links [Title](https://...))")
+  }
+  $expectedWsHeader = '| Vanilla Munition ID | Real Designation | Vanilla IOC / FOC | Verified Historical IOC / FOC | Canonical Live Primary Sources |'
+  if ($wsRaw -notmatch ('(?m)^' + [regex]::Escape($expectedWsHeader) + '\r?$')) {
+    $errors.Add("docs/WEAPON_SOURCES.md missing canonical 5-column table header: $expectedWsHeader")
+  }
+  $wsSeen = @{}
+  $wsLineNo = 0
+  foreach ($wl in (Get-Content $weaponSourcesPath -Encoding UTF8)) {
+    $wsLineNo++
+    if ($wl -notmatch '^\|') { continue }
+    if ($wl -match '^\|\s*Vanilla Munition ID\s*\|' -or $wl -match '^\|\s*---') { continue }
+    $wt = $wl.Trim()
+    if ($wt.StartsWith('|')) { $wt = $wt.Substring(1) }
+    if ($wt.EndsWith('|')) { $wt = $wt.Substring(0, $wt.Length - 1) }
+    $wCols = [regex]::Split($wt, '(?<!\\)\|') | ForEach-Object { $_.Trim() }
+    if ($wCols.Count -ne 5) {
+      $errors.Add("docs/WEAPON_SOURCES.md:$wsLineNo expected 5 table columns, found $($wCols.Count)")
+      continue
+    }
+    $weaponSourceRows++
+    $wsMun = $wCols[0].Trim('`').Trim().ToLower()
+    if ($wsSeen.ContainsKey($wsMun)) {
+      $errors.Add("docs/WEAPON_SOURCES.md:$wsLineNo duplicate Vanilla Munition ID '$wsMun'")
+    } else {
+      $wsSeen[$wsMun] = $true
+    }
+    if ($origAmmoSet.Count -gt 0 -and -not $origAmmoSet.ContainsKey($wsMun)) {
+      $errors.Add("docs/WEAPON_SOURCES.md:$wsLineNo unknown Vanilla Munition ID '$wsMun' (not in vanilla 471 ammunition/*.ini)")
+    }
+    if ($wCols[4] -notmatch '\[[^\]]+\]\(https?://[^\)]+\)') {
+      $errors.Add("docs/WEAPON_SOURCES.md:$wsLineNo Canonical Live Primary Sources must include at least one Markdown URL [Title](https://...)")
+    }
+  }
+}
+
 $mdFiles = Get-ChildItem $RepoRoot -Filter "*.md" -Recurse -File | Where-Object { $_.FullName -notmatch '\\\.git\\' }
 foreach ($mf in $mdFiles) {
   $rel = $mf.FullName.Substring($RepoRoot.Length).TrimStart('\')
@@ -575,11 +827,14 @@ foreach ($f in $modAcFiles) {
 }
 
 Write-Host ("Checked aircraft overrides : {0}" -f $modAcFiles.Count)
+Write-Host ("Checked research dossiers  : {0}" -f $checkedDossiers)
 Write-Host ("Vanilla aircraft catalog   : {0}" -f $origAircraftSet.Count)
 Write-Host ("Vanilla ammunition catalog : {0}" -f $origAmmoSet.Count)
 Write-Host ("Vanilla loadout keys       : {0}" -f $origLoadoutKeys.Count)
+Write-Host ("Vanilla mission contracts  : {0} aircraft" -f $missionContracts.Count)
 Write-Host ("Verification matrix rows   : {0}" -f $matrixRows.Count)
 Write-Host ("Asset gap catalog rows     : {0}" -f $assetGapRows)
+Write-Host ("Weapon source registry     : {0}" -f $weaponSourceRows)
 
 foreach ($w in $warnings) {
   Write-Host ("WARN : " + $w) -ForegroundColor Yellow

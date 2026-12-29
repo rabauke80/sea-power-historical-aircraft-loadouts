@@ -50,6 +50,7 @@ Coming soon — the Workshop link will be added here upon initial public release
 - [Verification Matrix](docs/VERIFICATION_MATRIX.md) — Master status tracker for all 143 vanilla aircraft
 - [Research Dossiers](docs/research/) — Per-aircraft vanilla audits, station-by-station breakdowns, and full source citations
 - [Asset Gaps](docs/ASSET_GAPS.md) — Documented historical weapons, tanks, and pods absent from Sea Power v0.9.3
+- [Weapon IOC & Primary Source Registry](docs/WEAPON_SOURCES.md) — Canonical shared weapon IOC/FOC timelines and live-verified primary source links across vanilla munitions
 - [Sources & Evidence Hierarchy](docs/SOURCES.md) — Citation tiers and master bibliography
 - [Phase 0 Technical Spike](docs/PHASE0_SPIKE.md) — Empirical v0.9.3 INI override architecture verification
 

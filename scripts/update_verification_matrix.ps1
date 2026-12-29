@@ -146,6 +146,13 @@ foreach ($f in $origFiles) {
 
     if ($hasMod -and $dossierStatus -ne "") {
       $status = $dossierStatus
+    } elseif (-not $hasMod -and $dossierStatus -ne "") {
+      $dRaw = Get-Content $dossierFull -Raw -Encoding UTF8
+      if ($dRaw -match '(?m)^-\s+\*\*Mod Override File:\*\*\s+None\s*\(vanilla loadouts verified accurate\)') {
+        $status = $dossierStatus
+      } else {
+        $status = "IN_PROGRESS"
+      }
     } elseif ($hasMod) {
       $status = "IN_PROGRESS"
     } else {

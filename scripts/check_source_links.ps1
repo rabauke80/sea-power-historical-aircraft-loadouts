@@ -1,57 +1,73 @@
 <#
 .SYNOPSIS
-    Live HTTP verification of every source URL in docs/research/*/*.md.
+    Fast, parallel live HTTP verification of source URLs across mod research and bibliography docs.
 .DESCRIPTION
-    Extracts every Markdown link under "## Primary & Accredited Sources" across
-    all research dossiers, checks for broken Markdown URL syntax (unescaped
-    parentheses), performs a live HTTP fetch via curl.exe, and detects hard
-    errors (404, 401, 410, 5xx, DNS, TLS) as well as soft errors ("Page Not
-    Found", "Item not available", DTIC maintenance redirects).
+    Scans Markdown links across docs/research/*/*.md, docs/SOURCES.md, docs/ASSET_GAPS.md,
+    and docs/WEAPON_SOURCES.md (or custom -Path / -ChangedOnly targets), checks for broken
+    Markdown URL syntax (unescaped parentheses), deduplicates unique URLs, and performs
+    parallel live HTTP verification via curl.exe using a PowerShell 5.1 RunspacePool.
 #>
 
 [CmdletBinding()]
 param(
-    [string]$ResearchDir = (Join-Path (Split-Path -Parent $PSScriptRoot) "docs\research"),
+    [string[]]$Path = @(),
+    [switch]$ChangedOnly,
     [int]$TimeoutSeconds = 20,
+    [int]$MaxParallel = 8,
     [switch]$FailOnWaf
 )
 
 $ErrorActionPreference = "Stop"
+$repoRoot = Split-Path -Parent $PSScriptRoot
 
-$userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+# 1. Resolve target Markdown files
+$targetFiles = New-Object System.Collections.Generic.List[System.IO.FileInfo]
+$seenPaths = New-Object System.Collections.Generic.HashSet[string]([System.StringComparer]::OrdinalIgnoreCase)
 
-$softErrorPatterns = @(
-    '(?i)<title[^>]*>[^<]*(404|page not found|not found|internet archive:\s*error|under maintenance|error\s*-\s*page)[^<]*</title>',
-    '(?i)item not available',
-    '(?i)this item is no longer available',
-    '(?i)requested page could not be found',
-    '(?i)the requested url was rejected'
-)
+function Add-TargetPath {
+    param([string]$InputPath)
+    $resolved = if ([System.IO.Path]::IsPathRooted($InputPath)) { $InputPath } else { Join-Path $repoRoot $InputPath }
+    if (-not (Test-Path $resolved)) { return }
+    $item = Get-Item $resolved
+    if ($item.PSIsContainer) {
+        foreach ($f in (Get-ChildItem -Path $item.FullName -Recurse -Filter "*.md" -File | Sort-Object FullName)) {
+            if ($seenPaths.Add($f.FullName)) { $targetFiles.Add($f) }
+        }
+    } elseif ($item.Extension -ieq ".md") {
+        if ($seenPaths.Add($item.FullName)) { $targetFiles.Add($item) }
+    }
+}
 
-$wafPatterns = @(
-    '(?i)just a moment\.\.\.',
-    '(?i)cf-browser-verification',
-    '(?i)challenge-platform',
-    '(?i)you don''t have permission to access',
-    '(?i)access denied',
-    '(?i)attention required! \| cloudflare',
-    '(?i)<title>\s*cbo\.gov\s*</title>'
-)
+if ($ChangedOnly) {
+    $gitOut = & git -C $repoRoot status --porcelain 2>&1
+    foreach ($gl in $gitOut) {
+        $s = [string]$gl
+        if ($s.Length -lt 4) { continue }
+        $relPath = $s.Substring(3).Trim().Trim('"')
+        if ($relPath -match ' -> (.+)$') { $relPath = $Matches[1].Trim().Trim('"') }
+        if ($relPath -match '(?i)\.md$') {
+            Add-TargetPath -InputPath $relPath
+        }
+    }
+    if ($targetFiles.Count -eq 0) {
+        Write-Output "No modified or untracked Markdown files found via -ChangedOnly."
+        exit 0
+    }
+} elseif ($Path.Count -gt 0) {
+    foreach ($p in $Path) { Add-TargetPath -InputPath $p }
+} else {
+    Add-TargetPath -InputPath "docs\research"
+    Add-TargetPath -InputPath "docs\SOURCES.md"
+    Add-TargetPath -InputPath "docs\ASSET_GAPS.md"
+    Add-TargetPath -InputPath "docs\WEAPON_SOURCES.md"
+}
 
-$files = Get-ChildItem -Path $ResearchDir -Recurse -Filter "*.md" | Sort-Object FullName
-if (-not $files) {
-    Write-Output "FAIL: No research dossier markdown files found under $ResearchDir"
+if ($targetFiles.Count -eq 0) {
+    Write-Output "FAIL: No target Markdown files found to check."
     exit 1
 }
 
-$tmpBody = Join-Path $env:TEMP ("check_links_body_" + [guid]::NewGuid().ToString("N") + ".tmp")
-$passCount = 0
-$warnCount = 0
-$failCount = 0
-$failures = New-Object System.Collections.Generic.List[string]
-$warnings = New-Object System.Collections.Generic.List[string]
-$urlCache = @{}
-
+# 2. Extract all Markdown HTTP(S) links across target files
 function Extract-SourceLinks {
     param([string]$FilePath)
     $results = New-Object System.Collections.Generic.List[object]
@@ -59,10 +75,7 @@ function Extract-SourceLinks {
     $lineNum = 0
     foreach ($line in $lines) {
         $lineNum++
-        # Skip Shields.io status badges at top of dossier
         if ($line -match '^!\[Verification Status:') { continue }
-
-        # Parse markdown links [label](url) with balanced-parenthesis awareness
         $idx = 0
         while ($idx -lt $line.Length) {
             $openBracket = $line.IndexOf('[', $idx)
@@ -88,9 +101,9 @@ function Extract-SourceLinks {
                 $url = $line.Substring($urlStart, $pos - $urlStart - 1).Trim()
                 if ($url -match '^https?://') {
                     $results.Add([PSCustomObject]@{
-                        File = $FilePath
-                        Line = $lineNum
-                        Url = $url
+                        File              = $FilePath
+                        Line              = $lineNum
+                        Url               = $url
                         HasUnescapedParen = $hasUnescapedParen
                     })
                 }
@@ -103,27 +116,58 @@ function Extract-SourceLinks {
     return $results
 }
 
-function Test-LiveUrl {
-    param([string]$Url)
-    if ($urlCache.ContainsKey($Url)) {
-        return $urlCache[$Url]
+$linksByFile = New-Object System.Collections.Specialized.OrderedDictionary
+$uniqueUrls = New-Object System.Collections.Generic.HashSet[string]
+$totalOccurrences = 0
+
+foreach ($file in ($targetFiles | Sort-Object FullName)) {
+    $rel = $file.FullName.Substring($repoRoot.Length + 1)
+    $links = Extract-SourceLinks -FilePath $file.FullName
+    $linksByFile[$rel] = $links
+    foreach ($lnk in $links) {
+        $totalOccurrences++
+        if (-not $lnk.HasUnescapedParen) {
+            [void]$uniqueUrls.Add($lnk.Url)
+        }
     }
+}
 
-    if (Test-Path $tmpBody) { Remove-Item -Force $tmpBody -ErrorAction SilentlyContinue }
+Write-Output ("Scanning {0} Markdown file(s): {1} link occurrence(s), {2} unique URL(s) (MaxParallel={3})..." -f $targetFiles.Count, $totalOccurrences, $uniqueUrls.Count, $MaxParallel)
 
-    # Fetch up to first 64KB using Range header first? No - some servers reject Range with 416/400.
-    # Instead, use --max-time and abort cleanly after receiving 256KB? curl.exe does not have byte-cap stop without error,
-    # so use HEAD first for PDFs/DOCs, and GET for HTML (or fallback to GET with -r 0-65535 if HEAD fails).
+# 3. Worker scriptblock for checking one URL via curl.exe
+$workerScript = {
+    param(
+        [string]$Url,
+        [int]$TimeoutSeconds,
+        [bool]$FailOnWaf
+    )
+    $ErrorActionPreference = "Continue"
+    $userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    $softErrorPatterns = @(
+        '(?i)<title[^>]*>[^<]*(404|page not found|not found|internet archive:\s*error|under maintenance|error\s*-\s*page)[^<]*</title>',
+        '(?i)item not available',
+        '(?i)this item is no longer available',
+        '(?i)requested page could not be found',
+        '(?i)the requested url was rejected'
+    )
+    $wafPatterns = @(
+        '(?i)just a moment\.\.\.',
+        '(?i)cf-browser-verification',
+        '(?i)challenge-platform',
+        '(?i)you don''t have permission to access',
+        '(?i)access denied',
+        '(?i)attention required! \| cloudflare',
+        '(?i)<title>\s*cbo\.gov\s*</title>'
+    )
+
+    $tmpBody = Join-Path $env:TEMP ("check_links_" + [guid]::NewGuid().ToString("N") + ".tmp")
     $isBinaryExt = ($Url -match '(?i)\.(pdf|doc|docx|zip)(\?|$)')
-
     $httpCode = 0
     $finalUrl = $Url
     $contentType = ""
     $curlErr = ""
     $bodySnippet = ""
 
-    $prevEap = $ErrorActionPreference
-    $ErrorActionPreference = "Continue"
     try {
         if ($isBinaryExt) {
             $meta = & curl.exe -sSLI -A $userAgent -m $TimeoutSeconds -w "`n__META__|%{http_code}|%{url_effective}|%{content_type}" "$Url" 2>&1
@@ -132,13 +176,10 @@ function Test-LiveUrl {
                 $httpCode = [int]$matches[1]
                 $finalUrl = $matches[2].Trim()
                 $contentType = $matches[3].Trim()
-                if ($metaStr -match 'curl:\s*\(\d+\)[^\r\n]+') {
-                    $curlErr = $matches[0].Trim()
-                }
+                if ($metaStr -match 'curl:\s*\(\d+\)[^\r\n]+') { $curlErr = $matches[0].Trim() }
             } else {
                 $curlErr = ($metaStr -replace '\s+', ' ').Trim()
             }
-            # Some servers reject HEAD with 405/403/400/501 - retry with ranged GET
             if ($httpCode -in @(0, 400, 403, 405, 501)) {
                 $curlErr = ""
                 $meta = & curl.exe -sSL -r 0-65535 -A $userAgent -m $TimeoutSeconds -o $tmpBody -w "`n__META__|%{http_code}|%{url_effective}|%{content_type}" "$Url" 2>&1
@@ -147,9 +188,7 @@ function Test-LiveUrl {
                     $httpCode = [int]$matches[1]
                     $finalUrl = $matches[2].Trim()
                     $contentType = $matches[3].Trim()
-                    if ($metaStr -match 'curl:\s*\(\d+\)[^\r\n]+') {
-                        $curlErr = $matches[0].Trim()
-                    }
+                    if ($metaStr -match 'curl:\s*\(\d+\)[^\r\n]+') { $curlErr = $matches[0].Trim() }
                 } else {
                     $curlErr = ($metaStr -replace '\s+', ' ').Trim()
                 }
@@ -161,30 +200,26 @@ function Test-LiveUrl {
                 $httpCode = [int]$matches[1]
                 $finalUrl = $matches[2].Trim()
                 $contentType = $matches[3].Trim()
-                if ($metaStr -match 'curl:\s*\(\d+\)[^\r\n]+') {
-                    $curlErr = $matches[0].Trim()
-                }
+                if ($metaStr -match 'curl:\s*\(\d+\)[^\r\n]+') { $curlErr = $matches[0].Trim() }
             } else {
                 $curlErr = ($metaStr -replace '\s+', ' ').Trim()
             }
         }
-    } finally {
-        $ErrorActionPreference = $prevEap
-    }
 
-    if (Test-Path $tmpBody) {
-        try {
-            $fs = [System.IO.File]::OpenRead($tmpBody)
-            $bufSize = [Math]::Min(65536, [int]$fs.Length)
-            $buf = New-Object byte[] $bufSize
-            $read = $fs.Read($buf, 0, $bufSize)
-            $fs.Close()
-            if ($read -gt 0) {
-                $bodySnippet = [System.Text.Encoding]::UTF8.GetString($buf, 0, $read)
+        if (Test-Path $tmpBody) {
+            try {
+                $fs = [System.IO.File]::OpenRead($tmpBody)
+                $bufSize = [Math]::Min(65536, [int]$fs.Length)
+                $buf = New-Object byte[] $bufSize
+                $read = $fs.Read($buf, 0, $bufSize)
+                $fs.Close()
+                if ($read -gt 0) { $bodySnippet = [System.Text.Encoding]::UTF8.GetString($buf, 0, $read) }
+            } catch {
+                $bodySnippet = ""
             }
-        } catch {
-            $bodySnippet = ""
         }
+    } finally {
+        if (Test-Path $tmpBody) { Remove-Item -Force $tmpBody -ErrorAction SilentlyContinue }
     }
 
     $title = ""
@@ -203,7 +238,6 @@ function Test-LiveUrl {
         $status = "FAIL"
         $reason = "Network/TLS error: $curlErr"
     } elseif ($httpCode -in @(200, 206)) {
-        # Check soft-404 / unavailable patterns on HTML responses
         if ($contentType -match '(?i)text/html' -or $bodySnippet -match '(?i)<html') {
             foreach ($pat in $softErrorPatterns) {
                 if ($bodySnippet -match $pat) {
@@ -219,19 +253,9 @@ function Test-LiveUrl {
         }
     } elseif ($httpCode -eq 403) {
         $isWaf = $false
-        foreach ($pat in $wafPatterns) {
-            if ($bodySnippet -match $pat) {
-                $isWaf = $true
-                break
-            }
-        }
+        foreach ($pat in $wafPatterns) { if ($bodySnippet -match $pat) { $isWaf = $true; break } }
         $isSoft404 = $false
-        foreach ($pat in $softErrorPatterns) {
-            if ($bodySnippet -match $pat) {
-                $isSoft404 = $true
-                break
-            }
-        }
+        foreach ($pat in $softErrorPatterns) { if ($bodySnippet -match $pat) { $isSoft404 = $true; break } }
         if ($isSoft404 -or ($Url -match 'archive\.org')) {
             $status = "FAIL"
             $reason = "HTTP 403 Takedown/Unavailable (Title: $title)"
@@ -247,55 +271,90 @@ function Test-LiveUrl {
         $reason = "HTTP $httpCode (Title: $title)"
     }
 
-    $res = [PSCustomObject]@{
-        Status = $status
-        HttpCode = $httpCode
-        Reason = $reason
-        FinalUrl = $finalUrl
+    return [PSCustomObject]@{
+        Url         = $Url
+        Status      = $status
+        HttpCode    = $httpCode
+        Reason      = $reason
+        FinalUrl    = $finalUrl
         ContentType = $contentType
-        Title = $title
+        Title       = $title
     }
-    $urlCache[$Url] = $res
-    return $res
 }
 
-try {
-    foreach ($file in $files) {
-        $rel = $file.FullName.Substring((Split-Path -Parent $PSScriptRoot).Length + 1)
-        $links = Extract-SourceLinks -FilePath $file.FullName
-        Write-Output "=== $rel ($($links.Count) links) ==="
-        foreach ($lnk in $links) {
-            if ($lnk.HasUnescapedParen) {
-                $failCount++
-                $msg = "FAIL [SYNTAX] $($rel):$($lnk.Line) -> Unescaped parentheses in Markdown URL: $($lnk.Url)"
-                Write-Output "  $msg"
-                $failures.Add($msg)
-                continue
-            }
-            $r = Test-LiveUrl -Url $lnk.Url
-            if ($r.Status -eq "PASS") {
-                $passCount++
-                Write-Output "  PASS [HTTP $($r.HttpCode)] $($lnk.Url)"
-            } elseif ($r.Status -eq "WARN") {
-                $warnCount++
-                $msg = "WARN [$($r.Reason)] $($rel):$($lnk.Line) -> $($lnk.Url)"
-                Write-Output "  $msg"
-                $warnings.Add($msg)
-            } else {
-                $failCount++
-                $msg = "FAIL [$($r.Reason)] $($rel):$($lnk.Line) -> $($lnk.Url)"
-                Write-Output "  $msg"
-                $failures.Add($msg)
+# 4. Run deduplicated URL checks (parallel RunspacePool or sequential when MaxParallel <= 1)
+$urlResults = @{}
+$urlList = @($uniqueUrls | Sort-Object)
+
+if ($MaxParallel -le 1 -or $urlList.Count -le 1) {
+    foreach ($u in $urlList) {
+        $urlResults[$u] = & $workerScript -Url $u -TimeoutSeconds $TimeoutSeconds -FailOnWaf ([bool]$FailOnWaf)
+    }
+} else {
+    $pool = [RunspaceFactory]::CreateRunspacePool(1, $MaxParallel)
+    $pool.Open()
+    $jobs = New-Object System.Collections.Generic.List[object]
+    try {
+        foreach ($u in $urlList) {
+            $ps = [PowerShell]::Create()
+            $ps.RunspacePool = $pool
+            [void]$ps.AddScript($workerScript).AddArgument($u).AddArgument($TimeoutSeconds).AddArgument([bool]$FailOnWaf)
+            $handle = $ps.BeginInvoke()
+            $jobs.Add([PSCustomObject]@{ Url = $u; PS = $ps; Handle = $handle })
+        }
+        foreach ($job in $jobs) {
+            try {
+                $out = $job.PS.EndInvoke($job.Handle)
+                if ($out -and $out.Count -gt 0) {
+                    $urlResults[$job.Url] = $out[0]
+                } else {
+                    $urlResults[$job.Url] = [PSCustomObject]@{ Url = $job.Url; Status = "FAIL"; HttpCode = 0; Reason = "Worker returned no result" }
+                }
+            } finally {
+                $job.PS.Dispose()
             }
         }
+    } finally {
+        $pool.Close()
+        $pool.Dispose()
     }
-} finally {
-    if (Test-Path $tmpBody) { Remove-Item -Force $tmpBody -ErrorAction SilentlyContinue }
+}
+
+# 5. Report results per file
+$passCount = 0
+$warnCount = 0
+$failCount = 0
+$failures = New-Object System.Collections.Generic.List[string]
+$warnings = New-Object System.Collections.Generic.List[string]
+
+foreach ($rel in $linksByFile.Keys) {
+    $links = $linksByFile[$rel]
+    $filePass = 0
+    $fileWarn = 0
+    $fileFail = 0
+    foreach ($lnk in $links) {
+        if ($lnk.HasUnescapedParen) {
+            $failCount++; $fileFail++
+            $failures.Add("FAIL [SYNTAX] $($rel):$($lnk.Line) -> Unescaped parentheses in Markdown URL: $($lnk.Url)")
+            continue
+        }
+        $r = $urlResults[$lnk.Url]
+        if ($r.Status -eq "PASS") {
+            $passCount++; $filePass++
+        } elseif ($r.Status -eq "WARN") {
+            $warnCount++; $fileWarn++
+            $warnings.Add("WARN [$($r.Reason)] $($rel):$($lnk.Line) -> $($lnk.Url)")
+        } else {
+            $failCount++; $fileFail++
+            $failures.Add("FAIL [$($r.Reason)] $($rel):$($lnk.Line) -> $($lnk.Url)")
+        }
+    }
+    Write-Output ("  {0,-42} links={1,-3} PASS={2,-3} WARN={3,-2} FAIL={4}" -f $rel, $links.Count, $filePass, $fileWarn, $fileFail)
 }
 
 Write-Output ""
 Write-Output "========================================"
-Write-Output "Summary: PASS=$passCount WARN=$warnCount FAIL=$failCount"
+Write-Output ("Summary: Files={0} UniqueURLs={1} Links={2} PASS={3} WARN={4} FAIL={5}" -f $targetFiles.Count, $urlList.Count, $totalOccurrences, $passCount, $warnCount, $failCount)
 Write-Output "========================================"
 
 if ($warnings.Count -gt 0) {
