@@ -7,12 +7,12 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 | Phase | Scope | Verified / Flagged | Total |
 |---:|---|---:|---:|
 | 1 | Pilot Batch (5 Flagships) | 5 | 5 |
-| 2 | US Naval, Marine & Air Force | 6 | 32 |
+| 2 | US Naval, Marine & Air Force | 7 | 32 |
 | 3 | South Atlantic 1982 & UK Forces | 0 | 22 |
 | 4 | Warsaw Pact / Soviet Aviation | 0 | 26 |
 | 5 | Allied, Regional & PLA Forces | 0 | 38 |
 | 6 | 7 Non-Historical (Untouched) + 13 Unarmed Audit | 0 | 20 |
-| **Total** | **All Vanilla Aircraft** | **11** | **143** |
+| **Total** | **All Vanilla Aircraft** | **12** | **143** |
 
 ## Status Taxonomy
 
@@ -133,7 +133,7 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 | `usn_ra-5c` | RA-5C | `usn` | 1 | - | No | 2 | `PENDING` | - |
 | `usn_s-2e` | S-2E | `usn` | 6 | - | Yes | 2 | `PENDING` | - |
 | `usn_s-3a` | S-3A | `usn` | 7 | 7 | Yes | 2 | `HISTORICAL_VERIFIED` | [usn_s-3a.md](research/usn/usn_s-3a.md) |
-| `usn_sh-2f` | SH-2F | `usn` | 7 | - | Yes | 2 | `PENDING` | - |
+| `usn_sh-2f` | SH-2F | `usn` | 7 | 6 | Yes | 2 | `HISTORICAL_VERIFIED` | [usn_sh-2f.md](research/usn/usn_sh-2f.md) |
 | `usn_sh-3h` | SH-3H | `usn` | 5 | 5 | Yes | 1 | `HISTORICAL_VERIFIED` | [usn_sh-3h.md](research/usn/usn_sh-3h.md) |
 | `usn_v-19a` | V-19A | `usn` | 8 | - | No | 6 | `NON_HISTORICAL_AIRFRAME` | - |
 | `wp_il-38` | Il-38 | `wp` | 2 | - | No | 4 | `PENDING` | - |
