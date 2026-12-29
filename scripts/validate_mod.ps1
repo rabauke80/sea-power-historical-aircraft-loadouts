@@ -261,7 +261,7 @@ foreach ($f in $modAcFiles) {
       $errors.Add("Dossier docs/research/$prefix/$acId.md has redundant '- **Verification Status:**' text bullet (use the line 3 badge and optional '- **Status Notes:**' instead)")
     }
 
-    # Required metadata bullets
+    # Required metadata bullets (strictly canonical header keys only before first H2)
     if ($dossierRaw -notmatch ('(?m)^-\s+\*\*Sea Power Aircraft ID:\*\*\s+`' + [regex]::Escape($acId) + '`')) {
       $errors.Add("Dossier docs/research/$prefix/$acId.md missing required metadata '- **Sea Power Aircraft ID:** ``$acId``'")
     }
@@ -274,18 +274,24 @@ foreach ($f in $modAcFiles) {
     if ($dossierRaw -notmatch ('(?m)^-\s+\*\*Mod Override File:\*\*\s+`mod/aircraft/' + [regex]::Escape($acId) + '\.ini`')) {
       $errors.Add("Dossier docs/research/$prefix/$acId.md missing required metadata '- **Mod Override File:** ``mod/aircraft/$acId.ini``'")
     }
+    $allowedMetaKeys = @("Sea Power Aircraft ID", "Squadron Service Window", "Modeled Variant", "Status Notes", "Mod Override File")
+    $headerPart = ($dossierRaw -split '(?m)^## ')[0]
+    foreach ($hm in [regex]::Matches($headerPart, '(?m)^-\s+\*\*([^:*]+):\*\*')) {
+      $mk = $hm.Groups[1].Value.Trim()
+      if ($allowedMetaKeys -notcontains $mk) {
+        $errors.Add("Dossier docs/research/$prefix/$acId.md has non-canonical metadata bullet '- **${mk}:**'")
+      }
+    }
 
-    # Required exact canonical H2 section headings in order (no parenthetical drift)
-    $lastPos = -1
-    foreach ($hdr in $requiredHeadings) {
-      $m = [regex]::Match($dossierRaw, '(?m)^' + [regex]::Escape($hdr) + '\r?$')
-      if (-not $m.Success) {
-        $errors.Add("Dossier docs/research/$prefix/$acId.md missing exact required heading '$hdr'")
-      } else {
-        if ($m.Index -lt $lastPos) {
-          $errors.Add("Dossier docs/research/$prefix/$acId.md heading '$hdr' is out of canonical section order")
+    # Strictly the 5 canonical H2 section headings in exact order (zero ad-hoc extra H2 headings)
+    $actualH2 = @([regex]::Matches($dossierRaw, '(?m)^## .+$') | ForEach-Object { $_.Value.Trim() })
+    if ($actualH2.Count -ne $requiredHeadings.Count) {
+      $errors.Add("Dossier docs/research/$prefix/$acId.md must have exactly $($requiredHeadings.Count) canonical H2 headings (found $($actualH2.Count): $($actualH2 -join '; '))")
+    } else {
+      for ($hi = 0; $hi -lt $requiredHeadings.Count; $hi++) {
+        if ($actualH2[$hi] -ne $requiredHeadings[$hi]) {
+          $errors.Add("Dossier docs/research/$prefix/$acId.md H2 #$($hi + 1) is '$($actualH2[$hi])', expected '$($requiredHeadings[$hi])'")
         }
-        $lastPos = $m.Index
       }
     }
 
@@ -423,7 +429,7 @@ foreach ($f in $modAcFiles) {
       }
     }
 
-    # Numbered Markdown-link citations under Primary & Accredited Sources (zero bare URLs)
+    # Numbered Markdown-link citations under Primary & Accredited Sources (zero bare URLs, zero ad-hoc Tier prefixes)
     $srcBody = & $getSectionBody $dossierRaw '## Primary & Accredited Sources'
     if ($srcBody -ne "") {
       if ($srcBody -notmatch '(?m)^\d+\.\s+.*\[[^\]]+\]\(https?://[^\)]+\)') {
@@ -432,6 +438,25 @@ foreach ($f in $modAcFiles) {
       if ($srcBody -match '(?<!\()https?://') {
         $errors.Add("Dossier docs/research/$prefix/$acId.md has bare URL(s) under '## Primary & Accredited Sources' (wrap all URLs in Markdown links [Title](https://...))")
       }
+      if ($srcBody -match '\*\*Tier\s+[1-4]:\*\*') {
+        $errors.Add("Dossier docs/research/$prefix/$acId.md has ad-hoc '**Tier N:**' prefix under '## Primary & Accredited Sources' (use plain numbered Markdown links)")
+      }
+    }
+
+    # Standardized In-Game Verification bullets
+    $verBody = & $getSectionBody $dossierRaw '## In-Game Verification'
+    if ($verBody -ne "") {
+      if ($verBody -notmatch '(?m)^-\s+\*\*Automated Validation:\*\*\s+.+') {
+        $errors.Add("Dossier docs/research/$prefix/$acId.md '## In-Game Verification' missing '- **Automated Validation:**' bullet")
+      }
+      if ($verBody -notmatch '(?m)^-\s+\*\*Visual & Session Log Check:\*\*\s+.+') {
+        $errors.Add("Dossier docs/research/$prefix/$acId.md '## In-Game Verification' missing '- **Visual & Session Log Check:**' bullet")
+      }
+    }
+
+    # Avoid unnecessary author/slug log-filter shorthand in per-aircraft dossiers
+    if ($dossierRaw -match '(?i)rubbeldiekatz') {
+      $errors.Add("Dossier docs/research/$prefix/$acId.md should not mention 'rubbeldiekatz' (use 'mod or aircraft errors/warnings' instead)")
     }
 
     # Zero Tier 4 Wikipedia links in dossiers

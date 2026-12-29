@@ -106,7 +106,7 @@ Every single loadout on every aircraft receives exactly one classification tag i
 
 2. **`AUTHENTIC_FLAGGED`**
    - Used strictly when (a) historical documentation confirms weapon capability and operational doctrine for that variant/operator, but exact station-by-station symmetry, rack count, or drop-tank pairing for a specific mission slot is ambiguous across sources, OR (b) Sea Power's vanilla asset library or 3D hardpoint model lacks the exact historical weapon/rack/pod and requires a documented closest-vanilla equivalent.
-   - **Mandatory disclosure:** Must include an explicit `[FLAG_REASON]`, `[SOURCE_BOUNDARY]` (what is proven vs. what is ambiguous), and `[ENGINE_CONSTRAINT]` (if applicable).
+   - **Mandatory disclosure:** Must carry the yellow `AUTHENTIC_FLAGGED` Shields.io badge on line 3, an explicit `- **Status Notes:**` metadata bullet explaining the source boundary or engine constraint, and matching `AUTHENTIC_FLAGGED` entries in `docs/ASSET_GAPS.md` when vanilla munitions or meshes are absent.
 
 3. **`NON_HISTORICAL_AIRFRAME`**
    - Applies to the 7 cancelled, fictional, or what-if vanilla airframes (`usn_v-19a`, `wp_mig-28`, `wp_p-42`, `wp_p-42_rldn`, `wp_taifun`, `wp_taifun_ew`, `wp_mig-23a`). Never presented as historical fact.
@@ -152,7 +152,8 @@ Before any aircraft `.ini` file is edited, a structured **Finding / Verdict / Pr
 1. <Author/Agency>, [<Document Title & Publication/Order Number>](https://...)
 
 ## In-Game Verification
-- <Automated validation result, Unit Reference visual checks from underside + front/side-quarter angles, DateBased/LoadoutDate UI checks, and clean session log ID>
+- **Automated Validation:** Passed `scripts/validate_mod.ps1` (0 errors) and synced via `scripts/sync_to_game.ps1`.
+- **Visual & Session Log Check:** Verified in Sea Power v0.9.3 Unit Reference (underside + front/side-quarter angles, `DateBased_*` / `LoadoutDate_*` UI checks) with 0 mod or aircraft errors/warnings in session log `<session_log.html>`.
 ```
 
 ---
@@ -193,7 +194,7 @@ Direct in-game verification across the five Phase 1 pilot airframes established 
 ### Compatibility Contract
 1. **Standardized loadout keys first:** Map historical loadouts to the existing canonical keys in `original\language_en\loadout_names.ini` (`Default`, `Empty`, `Ferry`, `AirToAir`, `AirToAirLongRange`, `AirToAirIntercept`, `Strike`, `StrikeLongRange`, `StrikePrecision`, `StrikeHeavy`, `StrikeDemo`, `StrikeLowAlt`, `CAS`, `CASLight`, `AntiArmor`, `LandAttack`, `AntiShip`, `AntiShipLongRange`, `AntiShipPrecision`, `AntiShipHeavy`, `ASW`, `ASWHunter`, `ASWHunterLight`, `ASWKiller`, `ASWBomb`, `ASWLongRange`, `SEAD`, `SEADLongRange`, `SEADAdvanced`, `AEW`, `Recon`, `EW`, `Transport`, `Tanker`, `Gun`).
 2. **Never silently delete scenario-referenced keys:** Before removing any vanilla key from an aircraft's `AvailableLoadouts`, scan `original\missions` and `original\campaigns` for references (`FlightDeck_ReadyUpTask*`, `AllowedLoadouts`). If a vanilla mission depends on a key, retain that key with the closest verified historical loadout (or flag explicitly).
-3. **Vanilla-only loadout key scope:** v1.0 strictly refines and date-gates existing vanilla loadout keys in `original\language_en\loadout_names.ini` (no custom loadout keys added), avoiding `MISSING TEXT` localization issues and maximizing compatibility with vanilla scenarios, Task Force Mode, and Dynamic Campaign Mod.
+3. **Vanilla-only loadout key scope:** Strictly refines and date-gates existing canonical vanilla loadout keys in `original\language_en\loadout_names.ini` (no custom loadout keys added), avoiding `MISSING TEXT` localization issues and maximizing compatibility with vanilla scenarios, Task Force Mode, and Dynamic Campaign Mod.
 4. **Mod Manager load order:** Instruct users to place this mod **above** `Base Game` (`original`) and **below** any mission/unit pack that intentionally requires custom fictional loadouts for a specific scenario, per the hierarchical load order documented in the [Sea Power EA Manual](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1286220/manuals/9d1acaf69b93dc4b95044ce5894476713ea1bb0e/SeaPower_Manual_en003.pdf?t=1773348754).
 
 ---
@@ -247,7 +248,7 @@ Remote repository: [https://github.com/rabauke80/sea-power-historical-aircraft-l
 │   ├── _info.ini                        # Official metadata + [Compatibility] ApproximateVersion=0.9.3
 │   ├── preview.jpg                      # (planned for v1.0 release) < 1 MB square Workshop thumbnail
 │   └── aircraft/                        # Full-file INI overrides mirroring original/aircraft/ (loadout sections only edited)
-├── workshop/                            # (planned for v1.0 release)
+├── workshop/
 │   ├── description.bbcode               # Steam Workshop BBCode description (linking GitHub & citations)
 │   └── changenote.txt                   # Concise plain-ASCII note for in-game Create Mod uploader
 └── scripts/
@@ -277,7 +278,7 @@ ApproximateVersion=0.9.3
 - **Automated pre-release validation (`scripts/validate_mod.ps1` & `scripts/update_verification_matrix.ps1`):**
   1. Verify every referenced ammunition ID exists in `original/ammunition/*.ini` and every `|<RackTag>` offset exists as `<RackTag>Positions` in the target aircraft INI.
   2. Verify every key in `AvailableLoadouts` exists in vanilla `loadout_names.ini` and has a matching `[WeaponSystemN<Key>]` section.
-  3. Verify every modified aircraft has a dossier in `docs/research/<prefix>/<id>.md` with the authoritative Shields.io status badge on line 3 (`2da44e` green for `HISTORICAL_VERIFIED`, `d29922` yellow for `AUTHENTIC_FLAGGED`, with zero redundant `- **Verification Status:**` bullet and mandatory `- **Status Notes:**` on `AUTHENTIC_FLAGGED`), all four required metadata fields, all five exact canonical H2 headings in order (`## Weapon IOC / FOC Reconciliation`, `## Hardpoint Mapping`, `## Loadout Audit`, `## Primary & Accredited Sources`, `## In-Game Verification`), exact column headers and row counts across all three tables, strict per-row `Loadout Audit` keys, date gates (`YYYY` or `-`), and verdicts (`HISTORICAL_VERIFIED`, `AUTHENTIC_FLAGGED`, or `REMOVED`) synced with `AvailableLoadouts`, and numbered Markdown-link citations with zero bare URLs.
+  3. Verify every modified aircraft has a dossier in `docs/research/<prefix>/<id>.md` with the authoritative Shields.io status badge on line 3 (`2da44e` green for `HISTORICAL_VERIFIED`, `d29922` yellow for `AUTHENTIC_FLAGGED`, with zero redundant `- **Verification Status:**` bullet and mandatory `- **Status Notes:**` on `AUTHENTIC_FLAGGED`), strictly standardized metadata bullets (`Sea Power Aircraft ID`, `Squadron Service Window`, `Modeled Variant`, optional `Status Notes`, `Mod Override File`), exactly the five canonical H2 headings in order (`## Weapon IOC / FOC Reconciliation`, `## Hardpoint Mapping`, `## Loadout Audit`, `## Primary & Accredited Sources`, `## In-Game Verification`), exact column headers and row counts across all three tables, strict per-row `Loadout Audit` keys, `LoadoutDate_*`-synced date gates (`YYYY` or `-`), and verdicts (`HISTORICAL_VERIFIED`, `AUTHENTIC_FLAGGED`, or `REMOVED`) synced with `AvailableLoadouts`, plain numbered Markdown-link citations with zero bare URLs, and standardized `In-Game Verification` bullets (`Automated Validation` and `Visual & Session Log Check`).
   4. Enforce documentation hygiene: zero Tier 4 Wikipedia URLs in dossiers or `docs/ASSET_GAPS.md`, zero internal option-letter/number shorthand in tracked docs or INI files, and zero hard-coded local Steam paths in public docs.
   5. Verify `docs/VERIFICATION_MATRIX.md` is synchronized with `mod/aircraft/*.ini` and `docs/research/*/*.md` (regenerated deterministically via `scripts/update_verification_matrix.ps1`).
   6. Verify `mod/preview.jpg` is `< 1,000,000` bytes (when present) and `mod/` contains no `.git`, build, or temporary artifacts.
@@ -311,8 +312,8 @@ ApproximateVersion=0.9.3
 | **Steam Workshop Author** | `Rubbeldiekatz` | Verified from Steam Workshop profile |
 | **`StreamingAssets` Folder Slug** | `rubbeldiekatz_historical_aircraft_loadouts` | Dedicated top-level folder under `Sea Power_Data\StreamingAssets\` to avoid collisions |
 | **7 Non-Historical / What-If Airframes** | **Untouched vanilla defaults** | Classified `NON_HISTORICAL_AIRFRAME` (`usn_v-19a`, `wp_mig-28`, `wp_p-42`, `wp_p-42_rldn`, `wp_taifun`, `wp_taifun_ew`, `wp_mig-23a`) and documented in `docs/VERIFICATION_MATRIX.md` |
-| **Loadout Key Scope** | **Existing vanilla loadout keys only** | Refine and date-gate canonical `loadout_names.ini` keys without adding custom keys in v1.0 |
-| **Missing Historical Weapons (`ENGINE_ASSET_GAP`)** | **Vanilla munitions only** (`ammunition\*.ini`, 471 assets) | Do not author custom munitions in v1.0; if a verified historical weapon is absent from vanilla, either omit the loadout or use the closest verified vanilla equivalent explicitly tagged `AUTHENTIC_FLAGGED` and logged in `docs/ASSET_GAPS.md` |
+| **Loadout Key Scope** | **Existing vanilla loadout keys only** | Refine and date-gate canonical `loadout_names.ini` keys without adding custom keys |
+| **Missing Historical Weapons (`ENGINE_ASSET_GAP`)** | **Vanilla munitions only** (`ammunition\*.ini`, 471 assets) | Do not author custom munitions; if a verified historical weapon is absent from vanilla, either omit the loadout or use the closest verified vanilla equivalent explicitly tagged `AUTHENTIC_FLAGGED` and logged in `docs/ASSET_GAPS.md` |
 
 ---
 

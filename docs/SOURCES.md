@@ -27,12 +27,4 @@ All aircraft loadout entries in this mod adhere to the project's strict non-infe
 
 ## Per-Aircraft Bibliographies
 
-To keep every citation tied directly to its exact loadout and station evidence without duplication, full per-aircraft bibliographies live inside each dossier under `docs/research/`:
-
-- **Phase 1 (Complete):**
-  - [`usn_f-14a`](research/usn/usn_f-14a.md) — Grumman F-14A Tomcat (USN)
-  - [`usn_a-6e`](research/usn/usn_a-6e.md) — Grumman A-6E TRAM Intruder (USN)
-  - [`rn_frs1`](research/rn/rn_frs1.md) — BAe Sea Harrier FRS.1 (Royal Navy)
-  - [`usn_sh-3h`](research/usn/usn_sh-3h.md) — Sikorsky SH-3H Sea King (USN)
-  - [`wp_su-24m`](research/wp/wp_su-24m.md) — Sukhoi Su-24M Fencer-D (VVS / AV-MF)
-- **Phases 2–5:** Indexed automatically via [`docs/VERIFICATION_MATRIX.md`](VERIFICATION_MATRIX.md) as each aircraft is completed.
+To keep every citation tied directly to its exact loadout and station evidence without duplication, full per-aircraft bibliographies live inside each dossier under `docs/research/` and are indexed automatically in [`docs/VERIFICATION_MATRIX.md`](VERIFICATION_MATRIX.md).

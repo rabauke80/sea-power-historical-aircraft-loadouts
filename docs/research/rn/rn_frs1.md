@@ -7,7 +7,6 @@
 - **Modeled Variant:** Royal Navy British Aerospace Sea Harrier FRS.1 (`Blue_Fox` radar, `AircraftRWR`, 2x 30mm ADEN Mk.4 ventral gun pods with 130 rounds each = 260 rounds total, 5 external hardpoints).
 - **Status Notes:** 100% historically flown Royal Navy FRS.1 weapons/loadouts; five missing vanilla assets logged in `docs/ASSET_GAPS.md` under the vanilla-munitions-only policy (notably post-1982 190 Imp gal drop tanks and twin Sidewinder rail adapters).
 - **Mod Override File:** `mod/aircraft/rn_frs1.ini`
-- **Vanilla Mission References:** `0` matches across `original/missions/`.
 
 ## Weapon IOC / FOC Reconciliation
 
@@ -44,17 +43,8 @@ The Sea Harrier FRS.1 has 5 external store pylons (4 underwing, 1 fuselage cente
 | `SEAD` | - | **2x `raf_bl755` (Stn 1, 5)** + 2x `rn_tank_230_frs` (Stn 2, 4; missing `SubModelsToHide=IRM_Rails`) | **Removed (replaced by `CAS`)** | `REMOVED` | FRS.1 never had an operational SEAD/ARM role (Hansard 6 Apr 1978; RAF Air Historical Branch); BL755 cluster bombs belong under `CAS`. |
 | `CAS` | - | *(Not in vanilla)* | **3x `raf_bl755` (Stn 1, 3, 5) + 2x `rn_tank_230_frs` (Stn 2, 4) + `SubModelsToHide=IRM_Rails`** | `HISTORICAL_VERIFIED` | Matches 1 May 1982 800 NAS Port Stanley and Goose Green 3x BL755 + 2x 100-gal tank ground/airfield-attack sorties (Hansard 17 May 1982; Osprey Duel 81). |
 
-## Confirmed Historical Weapons Omitted (Vanilla-Only Asset Scope — `docs/ASSET_GAPS.md`)
-
-1. **BAe Sea Eagle anti-ship missile (1985/1986–1995):** Approved for RN Sea Harrier (Hansard 3 Jul 1981; USNI Proceedings Mar 1985; SIPRI Yearbook 1986; 2x on inner pylons + 2x AIM-9L). Absent from vanilla `original/ammunition/`; `AntiShip` omitted.
-2. **British 1,000-lb HE MC Mk.13/18 No. 117 Parachute-Retarded Bomb (1979–1995):** Used in low-level laydown attacks during the 1982 Falklands War (Osprey Duel 81). Absent from vanilla `original/ammunition/`; `StrikeLowAlt` omitted.
-3. **190 Imperial Gallon (864 L / ~700 kg) Combat Drop Tank (Aug 1982–1995):** Post-Falklands Phase 1 upgrade replacing 100 Imp gal combat tanks (800 NAS history). Absent from vanilla; `rn_tank_230_frs` (368 kg = 100 Imp gal) retained (`AUTHENTIC_FLAGGED`).
-4. **Twin Sidewinder Launch Rail Adapter (4x AIM-9L/M, late 1982/1983–1995):** Post-Falklands Phase 1 upgrade deployed aboard HMS Illustrious / Invincible / Ark Royal (Osprey Duel 81; 800 NAS history). Absent 3D submodel mesh (`rn_frs1_irm_rail` is single-rail only); 2x AIM-9 retained (`AUTHENTIC_FLAGGED`).
-5. **Royal Navy 2-inch (50.8 mm) 36-round RP Rocket Pod (1979–1995):** Carrier RADHAZ-safe rocket pod replacing Matra 155 68mm SNEB on Royal Navy carriers (Osprey Duel 81; SNEB RADHAZ history). Absent from vanilla; `fr_type155_sneb` intentionally not substituted.
-
-Note on anti-radiation missiles & Paveway II:
-- **No operational ARM/SEAD capability:** UK Parliamentary records explicitly distinguished Buccaneers carrying Martel from Sea Harriers armed with bombs, rockets, or P3T/Sea Eagle (Hansard 6 Apr 1978), while BAe ALARM was procured for the RAF Tornado GR.1/GR.4 (RAF Air Historical Branch) and never fielded operationally on the Sea Harrier FRS.1.
-- **Paveway II (`rn_cp123`):** Parliament's Defence Committee confirmed that Sea Harriers could not self-designate laser-guided bombs and required another aircraft or ground FAC to lase targets (House of Commons Defence Committee 14th Report, 1999–2000). Buddy-lased `StrikePrecision` is omitted.
+- **Vanilla mission compatibility:** `0` references to `rn_frs1` across `original/missions/`.
+- **Omitted historical weapons & asset gaps:** All five missing vanilla assets (BAe Sea Eagle, British 1,000-lb No. 117 retarded bomb, 190 Imp gal combat drop tank, twin AIM-9 launch rail adapter, and RN 2-inch 36-round RP rocket pod) are logged in `docs/ASSET_GAPS.md`. UK Parliamentary records confirm the FRS.1 had no operational ARM/SEAD capability (Hansard 6 Apr 1978; RAF Air Historical Branch) and could not self-designate Paveway II (`rn_cp123`) laser-guided bombs (House of Commons Defence Committee 14th Report, 1999–2000), so buddy-lased `StrikePrecision` is omitted.
 
 ## Primary & Accredited Sources
 
@@ -75,6 +65,5 @@ Note on anti-radiation missiles & Paveway II:
 
 ## In-Game Verification
 
-- **2026-12-28 (2026-12-28_session_8.html):** Visually verified in Sea Power Encyclopedia Unit Reference (Source: Historical Aircraft Loadouts, scene date 1985-05-09 07:30:42Z, 0 mod errors in log):
-  - Default, Air to Air, Strike, Close Air Support (CAS), Empty, and Ferry all render cleanly with zero store clipping (3x `raf_bl755` mounted flush on Stn 1, 3, 5 with centerline BL755 nestled cleanly between ventral ADEN pods, `IRM_Rails` hidden on `CAS`, `usn_mk-82_snakeye` absent).
-  - `DateBased_Sidewinder` verified via `AIM-9L*` hover tooltip displaying all three tiers: `AIM-9G`, `1982: AIM-9L`, `1993: AIM-9M`.
+- **Automated Validation:** Passed `scripts/validate_mod.ps1` (0 errors) and synced via `scripts/sync_to_game.ps1` on 2026-12-28.
+- **Visual & Session Log Check:** Verified in Sea Power v0.9.3 Unit Reference on 2026-12-28 (`2026-12-28_session_8.html`, 0 mod or aircraft errors/warnings) across all 6 views (`Default`, `AirToAir`, `Strike`, `CAS`, `Empty`, `Ferry`) at mission date `1985-05-09`: `Source: Historical Aircraft Loadouts` active, 3x `raf_bl755` mounted flush on Stn 1, 3, 5 with centerline BL755 nestled cleanly between ventral ADEN pods, `IRM_Rails` hidden on `CAS`, `usn_mk-82_snakeye` absent, and `DateBased_Sidewinder` tooltip displaying all three tiers (`AIM-9G`, `1982: AIM-9L`, `1993: AIM-9M`).

@@ -5,28 +5,18 @@ Source-verified, historically accurate aircraft loadouts for vanilla **Sea Power
 - **Type:** Data-only INI mod (zero DLLs / no executable code)
 - **Steam Workshop Author:** `Rubbeldiekatz`
 - **Target Baseline:** Sea Power v0.9.3 (Build 261116)
-- **Status:** Work in Progress — Phase 1 Complete (5 pilot aircraft verified in-game; 143 vanilla aircraft tracked)
+- **Status:** Work in Progress — see the auto-generated [Verification Matrix](docs/VERIFICATION_MATRIX.md) for live phase progress and per-aircraft statuses across all 143 vanilla aircraft
 
-## Verified Aircraft (Phase 1 Pilot Batch)
+## Verification Progress
 
-All Phase 1 aircraft have been researched against primary sources, validated against vanilla mission contracts, and visually inspected in-game across underside and front-quarter angles:
-
-| Aircraft | Designation | Status | Research Dossier |
-|---|---|---|---|
-| `usn_f-14a` | Grumman F-14A Tomcat (USN) | `AUTHENTIC_FLAGGED` | [usn_f-14a.md](docs/research/usn/usn_f-14a.md) |
-| `usn_a-6e` | Grumman A-6E Intruder (USN) | `HISTORICAL_VERIFIED` | [usn_a-6e.md](docs/research/usn/usn_a-6e.md) |
-| `rn_frs1` | BAe Sea Harrier FRS.1 (Royal Navy) | `AUTHENTIC_FLAGGED` | [rn_frs1.md](docs/research/rn/rn_frs1.md) |
-| `usn_sh-3h` | Sikorsky SH-3H Sea King (USN) | `HISTORICAL_VERIFIED` | [usn_sh-3h.md](docs/research/usn/usn_sh-3h.md) |
-| `wp_su-24m` | Sukhoi Su-24M Fencer-D (VVS / AV-MF) | `HISTORICAL_VERIFIED` | [wp_su-24m.md](docs/research/wp/wp_su-24m.md) |
-
-See the [Verification Matrix](docs/VERIFICATION_MATRIX.md) for the complete 143-aircraft roadmap and phase status.
+All completed aircraft are researched against primary sources, validated against vanilla mission contracts, visually inspected in-game across underside and front-quarter angles, and indexed automatically in the [Verification Matrix](docs/VERIFICATION_MATRIX.md) with links to each aircraft's dossier under [`docs/research/`](docs/research/).
 
 ## Core Principles
 
 1. **No inference — source-based facts only:** Every loadout, pylon assignment, rack, drop tank, and operational date traces to verifiable primary or accredited sources (USN NATOPS, USAF `-1`/`-34-1-1` manuals, Royal Navy/RAF Air Publications, Soviet armament manuals, and archival documentation).
 2. **Explicit authenticity flags:** Every modified aircraft is tagged either `HISTORICAL_VERIFIED` or `AUTHENTIC_FLAGGED` (where primary documentation is ambiguous or Sea Power's vanilla weapon catalog lacks a specific historical store).
 3. **Vanilla-first compatibility:**
-   - Uses only Sea Power's 471 vanilla `ammunition/*.ini` assets (no custom munitions in v1.0; missing historical stores are tracked in [Asset Gaps](docs/ASSET_GAPS.md)).
+   - Uses only Sea Power's 471 vanilla `ammunition/*.ini` assets (no custom munitions; missing historical stores are tracked in [Asset Gaps](docs/ASSET_GAPS.md)).
    - Uses only canonical vanilla `loadout_names.ini` keys and preserves vanilla mission references, keeping full compatibility with official scenarios, Task Force Mode, and Dynamic Campaign Mod.
    - Uses Sea Power's native `DateBased_*` and `LoadoutDate_*` timeline gates reconciled against vanilla `IOCDate` / `FOCDate` values.
    - Leaves the 7 non-historical / what-if vanilla airframes untouched at vanilla defaults.

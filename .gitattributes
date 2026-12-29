@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.ini text eol=crlf
+*.jpg binary
+*.png binary

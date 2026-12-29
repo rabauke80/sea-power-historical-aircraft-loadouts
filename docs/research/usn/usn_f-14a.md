@@ -54,18 +54,18 @@ Note on `usn_tank_267_f-14`: retained on Stn 9, 10 because it carries the native
 
 ## Primary & Accredited Sources
 
-1. **Tier 1:** U.S. Navy, [NAVAIR 00-110AF14-1: Standard Aircraft Characteristics — Navy Model F-14A Aircraft (July 1974 & April 1977)](https://www.ibiblio.org/hyperwar/USN/SAC/F-14A_TomcatSAC-7704.pdf)
-2. **Tier 1:** U.S. Navy, [NAVAIR 01-F14AAD-1: F-14A NATOPS Flight Manual](https://info.publicintelligence.net/F14AAD-1.pdf) (store station numbers 1A–8B and authorized simultaneous loading of AIM-7 on Station 4 with AIM-54 on Stations 3 and 6)
-3. **Tier 1:** U.S. Navy, [NAVEDTRA 14024: Aviation Ordnanceman — F-14 Missile Control System (Fig. 15-4)](https://navyaviation.tpub.com/14024/css/Missile-Control-System-416.htm) and [NAVEDTRA 14313: Aviation Ordnanceman](https://legacy.maritime.org/doc/pdf/aviationordnanceman.pdf)
-4. **Tier 1:** Naval Air Systems Command (NAVAIR), [Backgrounder — AIM-54 Phoenix Missile](https://www.navair.navy.mil/node/12701) (1974 AIM-54A operational; 1984–1985/1986 AIM-54C FRP/fleet/IOC)
-5. **Tier 1:** U.S. Navy Fact File, [AIM-9 Sidewinder Missile](https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2168989/aim-9x-sidewinder-missile/) (AIM-9M deliveries 1983)
-6. **Tier 1:** U.S. Marine Corps / U.S. Navy Fact Sheet, [AIM-9 Sidewinder](https://www.miramar.marines.mil/News/Press-Release-View/Article/164061/aim-9-sidewinder/) (AIM-9L production 1976 / deliveries 1977; AIM-9M deliveries 1983)
-7. **Tier 1:** Congressional Budget Office (CBO), [Past Trends in Procurement of Air Intercept Missiles](https://www.cbo.gov/sites/default/files/cbofiles/ftpdocs/51xx/doc5103/doc20-entire.pdf) (AIM-7F, AIM-7M, AIM-9L, AIM-9M procurement windows)
-8. **Tier 2:** National Naval Aviation Museum (NHHC), [F-14A Tomcat Specifications & History](https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/f/f-14a-tomcat.html)
-9. **Tier 2:** Air Force Magazine (May 2007), [USAF/USN Air-to-Air Weapons Almanac](https://www.airandspaceforces.com/PDF/MagazineArchive/Magazine%20Documents/2007/May%202007/0507weapons2.pdf) (AIM-7F IOC April 1976; AIM-7M operational FY83; AIM-9M IOC circa 1983)
-10. **Tier 2:** MAPS Air Museum, [Grumman F-14 Tomcat Fact Sheet](https://mapsairmuseum.org/wp-content/uploads/2024/02/F-14-Tomcat.pdf) (Cold War 2-3-2, 4-2-2, 0-4-4 configurations)
+1. U.S. Navy, [NAVAIR 00-110AF14-1: Standard Aircraft Characteristics — Navy Model F-14A Aircraft (July 1974 & April 1977)](https://www.ibiblio.org/hyperwar/USN/SAC/F-14A_TomcatSAC-7704.pdf)
+2. U.S. Navy, [NAVAIR 01-F14AAD-1: F-14A NATOPS Flight Manual](https://info.publicintelligence.net/F14AAD-1.pdf) (store station numbers 1A–8B and authorized simultaneous loading of AIM-7 on Station 4 with AIM-54 on Stations 3 and 6)
+3. U.S. Navy, [NAVEDTRA 14024: Aviation Ordnanceman — F-14 Missile Control System (Fig. 15-4)](https://navyaviation.tpub.com/14024/css/Missile-Control-System-416.htm) and [NAVEDTRA 14313: Aviation Ordnanceman](https://legacy.maritime.org/doc/pdf/aviationordnanceman.pdf)
+4. Naval Air Systems Command (NAVAIR), [Backgrounder — AIM-54 Phoenix Missile](https://www.navair.navy.mil/node/12701) (1974 AIM-54A operational; 1984–1985/1986 AIM-54C FRP/fleet/IOC)
+5. U.S. Navy Fact File, [AIM-9 Sidewinder Missile](https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2168989/aim-9x-sidewinder-missile/) (AIM-9M deliveries 1983)
+6. U.S. Marine Corps / U.S. Navy Fact Sheet, [AIM-9 Sidewinder](https://www.miramar.marines.mil/News/Press-Release-View/Article/164061/aim-9-sidewinder/) (AIM-9L production 1976 / deliveries 1977; AIM-9M deliveries 1983)
+7. Congressional Budget Office (CBO), [Past Trends in Procurement of Air Intercept Missiles](https://www.cbo.gov/sites/default/files/cbofiles/ftpdocs/51xx/doc5103/doc20-entire.pdf) (AIM-7F, AIM-7M, AIM-9L, AIM-9M procurement windows)
+8. National Naval Aviation Museum (NHHC), [F-14A Tomcat Specifications & History](https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/f/f-14a-tomcat.html)
+9. Air Force Magazine (May 2007), [USAF/USN Air-to-Air Weapons Almanac](https://www.airandspaceforces.com/PDF/MagazineArchive/Magazine%20Documents/2007/May%202007/0507weapons2.pdf) (AIM-7F IOC April 1976; AIM-7M operational FY83; AIM-9M IOC circa 1983)
+10. MAPS Air Museum, [Grumman F-14 Tomcat Fact Sheet](https://mapsairmuseum.org/wp-content/uploads/2024/02/F-14-Tomcat.pdf) (Cold War 2-3-2, 4-2-2, 0-4-4 configurations)
 
 ## In-Game Verification
 
-- **Verified (2026-12-28, Sea Power v0.9.3, session log `2026-12-28_session_5.html`):** Mod loads with `Source: Historical Aircraft Loadouts` in Unit Reference, zero `usn_f-14a` errors in session log, `Ferry` hides `Phoenix_Pallets`, `AirToAir` (0-4-4) and `AirToAirIntercept` (4-2-2) render cleanly with `AIM-9M` / `AIM-7M` / `AIM-54A` at 1985-05-09.
-- **Verified (2026-12-28, Sea Power v0.9.3, session log `2026-12-28_session_6.html`):** All five selectable loadouts (`AirToAirLongRange` 2-3-2, `AirToAir` 0-4-4, `AirToAirIntercept` 4-2-2, `Empty`, `Ferry`) visually verified in Unit Reference at 1985-05-09; `Station8` aft centerline AIM-7M on `AirToAirLongRange` renders cleanly centered between the rear Phoenix pallets with zero clipping and zero `usn_f-14a` log errors.
+- **Automated Validation:** Passed `scripts/validate_mod.ps1` (0 errors) and synced via `scripts/sync_to_game.ps1` on 2026-12-28.
+- **Visual & Session Log Check:** Verified in Sea Power v0.9.3 Unit Reference on 2026-12-28 (`2026-12-28_session_5.html` and `2026-12-28_session_6.html`, 0 mod or aircraft errors/warnings) across all 5 selectable loadouts (`AirToAirLongRange` 2-3-2, `AirToAir` 0-4-4, `AirToAirIntercept` 4-2-2, `Empty`, `Ferry`) at mission date `1985-05-09`: `Source: Historical Aircraft Loadouts` active, `Ferry` hides `Phoenix_Pallets`, `AIM-9M` / `AIM-7M` / `AIM-54A` resolve properly, and `Station8` aft centerline AIM-7M on `AirToAirLongRange` renders cleanly centered between the rear Phoenix pallets with zero clipping.

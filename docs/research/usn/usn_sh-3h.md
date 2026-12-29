@@ -45,14 +45,7 @@ Note on first-order payload & sonobuoy check: Vanilla `usn_sh-3h.ini` stacked a 
 | `ASWHunterLight` | - | `12` passive buoys (`8 B1` + `4 B1`, **0 active**) | **`8` buoys** (`6 B1` + `2 B2`), 0 weapons | `HISTORICAL_VERIFIED` | Restores active sonobuoys and makes light hunter strictly lighter than 12-tube `ASWHunter`. |
 | `ASWBomb` | - | **`4x Mk 54 DC` (Stn 1, 2, 4, 5)** + `16` buoys | **`2x usn_mk54_dc` (Stn 1, 2)** + **`12` buoys** (`6 B1` + `4 B2` + `2 B3`) | `HISTORICAL_VERIFIED` | Matches `NAVAIR 00-110AH3-3` Alternate Armament (`2 MK-54 (Mod 1) Depth Bombs`) and 12 integral Size A tubes. |
 
-## Vanilla Asset Gaps Logged
-
-See `docs/ASSET_GAPS.md` for full entries:
-- `B57` / `Mk 101` nuclear depth bombs (`1x`, certified through September 1991 PNI withdrawal) — `OMITTED` (no nuclear depth bombs in vanilla `ammunition/`).
-- `2x 110 US gal` SH-3H droppable auxiliary external fuel tanks (forward stations, NAVAIR 00-110AH3-3 pp. 2–3) — `OMITTED` (no SH-3H external tank in vanilla `ammunition/`; prevents `Ferry` / `ASWLongRange`).
-- `Mk 50` Barracuda lightweight torpedo (late-service overlap ~1991–1995) — `OMITTED`.
-- `2x AN/ALE-37` aft chaff dispenser pods (ASMD mission, NAVAIR 00-110AH3-3 pp. 3–4) — `OMITTED` as external pod store (chaff modeled internally via `WeaponSystem2`, 30 rounds).
-- `AN/SSQ-50` CASS active sonobuoy (DTIC ADA075840 Table 2) — `OMITTED` (`usn_ssq-47` represents pre-DICASS active buoys).
+- **Omitted historical weapons & asset gaps:** All five missing vanilla assets (`B57`/`Mk 101` nuclear depth bomb, `2x 110 US gal` SH-3H droppable auxiliary tanks, `Mk 50` Barracuda LWT, `2x AN/ALE-37` external chaff pods, and `AN/SSQ-50` CASS active sonobuoy) are logged in `docs/ASSET_GAPS.md`.
 
 ## Primary & Accredited Sources
 
@@ -71,5 +64,5 @@ See `docs/ASSET_GAPS.md` for full entries:
 
 ## In-Game Verification
 
-- **Automated validation:** Passed `scripts/validate_mod.ps1` (0 errors, 4 aircraft overrides checked) and synced via `scripts/sync_to_game.ps1` on 2026-12-28.
-- **Visual / Unit Reference check:** Verified in-game on 2026-12-28 (`2026-12-28_session_10.html`, 0 errors/warnings for `usn_sh-3h` or `rubbeldiekatz`) across all 7 Unit Reference views (`Default`, `ASW`, `ASWKiller`, `ASWHunter`, `ASWHunterLight`, `ASWBomb`, `Empty`) at mission date `1985-05-09`: `Source: Historical Aircraft Loadouts` active; `Default` & `ASW` mount `2x Mk-46 Mod 5*` on forward Stn 1, 2 with clean aft stations and all 12 integral `y = 0` floor sonobuoy tubes visibly filled (`6 AN/SSQ-53*`, `4 AN/SSQ-62*`, `2 AN/SSQ-77*`); `ASWKiller` mounts `2x Mk-46 Mod 5*` only with all 12 floor tubes visibly empty and no hardcoded `Mk-44`; `ASWHunter` fills all 12 floor tubes cleanly unarmed; `ASWHunterLight` fills 8 symmetric floor tubes (`6 AN/SSQ-53*` + `2 AN/SSQ-62*`) with the 4 inner Row-2 tubes visibly empty; `ASWBomb` mounts `2x Mk-54` depth bombs cleanly on forward Stn 1, 2 + 12 filled floor tubes; `Empty` is clean. All four `DateBased_*` hover tooltips verified in-game: `Mk-46 Mod 5*` (`Mk-44`, `1970: Mk-46 Mod 2`, `1979: Mk-46 Mod 5`), `AN/SSQ-53*` (`AN/SSQ-41`, `1980: AN/SSQ-53`), `AN/SSQ-62*` (`AN/SSQ-47`, `1982: AN/SSQ-62`), and `AN/SSQ-77*` (`AN/SSQ-41`, `1972: AN/SSQ-53`, `1983: AN/SSQ-77`).
+- **Automated Validation:** Passed `scripts/validate_mod.ps1` (0 errors) and synced via `scripts/sync_to_game.ps1` on 2026-12-28.
+- **Visual & Session Log Check:** Verified in Sea Power v0.9.3 Unit Reference on 2026-12-28 (`2026-12-28_session_10.html`, 0 mod or aircraft errors/warnings) across all 7 views (`Default`, `ASW`, `ASWKiller`, `ASWHunter`, `ASWHunterLight`, `ASWBomb`, `Empty`) at mission date `1985-05-09`: `Source: Historical Aircraft Loadouts` active; `Default` and `ASW` mount `2x Mk-46 Mod 5*` on forward Stn 1, 2 with clean aft stations and all 12 integral `y = 0` floor sonobuoy tubes visibly filled (`6 AN/SSQ-53*`, `4 AN/SSQ-62*`, `2 AN/SSQ-77*`); `ASWKiller` mounts `2x Mk-46 Mod 5*` only with all 12 floor tubes empty and no hardcoded `Mk-44`; `ASWHunter` fills all 12 floor tubes unarmed; `ASWHunterLight` fills 8 symmetric floor tubes (`6 AN/SSQ-53*` + `2 AN/SSQ-62*`) with the 4 inner Row-2 tubes empty; `ASWBomb` mounts `2x Mk-54` on Stn 1, 2 + 12 filled floor tubes; `Empty` is clean. All four `DateBased_*` hover tooltips verified in-game (`Mk-46 Mod 5*`, `AN/SSQ-53*`, `AN/SSQ-62*`, `AN/SSQ-77*`).
