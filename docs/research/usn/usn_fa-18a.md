@@ -77,4 +77,4 @@ Note on vanilla submodels: Sea Power names its twin bomb-rack meshes `BRU55_*` (
 ## In-Game Verification
 
 - **Automated Validation:** Passed `scripts/validate_mod.ps1` (0 errors) and synced via `scripts/sync_to_game.ps1` on 2026-12-29.
-- **Visual & Session Log Check:** Pending in-game Unit Reference inspection of `Strike`, `StrikeHeavy`, `SEAD`, `SEADLongRange`, and `Empty` (including verifying 578-round M61A1 magazine, `SEAD(1985)` / `SEAD Long Range(1985)` date gates, 3-tank + 2x HARM + 2x AIM-7 + 2x AIM-9 `SEADLongRange` pylon alignment, and 2x cheek `AIM-7` + 4x `Mk-84` + centerline tank `StrikeHeavy` clearance).
+- **Visual & Session Log Check:** Passed in-game Unit Reference inspection across all 14 loadouts plus `DateBased_*` tooltips on 2026-12-29: verified 578-round `M61` 20mm drum across all loadouts, clean centerline on `Strike`, flush cheek `AIM-7M` clearance alongside `4x Mk-84` and centerline tank on `StrikeHeavy`, `(1985)` date gates on `SEAD` and `SEADLongRange`, flush 3-tank + `2x AGM-88A` + `2x AIM-7M` + `2x AIM-9M` pylon fit on `SEADLongRange`, and zero mod or aircraft errors/warnings in `Player.log`.
