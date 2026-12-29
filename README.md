@@ -1,7 +1,12 @@
 # Historical Aircraft Loadouts
 
-Source-verified, historically accurate aircraft loadouts for vanilla **Sea Power: Naval Combat in the Missile Age** (v0.9.3+).
+<p align="center">
+  <img src="mod/preview.jpg" alt="Historical Aircraft Loadouts — Source-Verified Vanilla Loadouts" width="460">
+</p>
 
+Source-verified, historically accurate **vanilla aircraft loadouts** for **Sea Power: Naval Combat in the Missile Age** (v0.9.3+).
+
+- **Scope:** Vanilla loadouts only — audits Sea Power's 143 vanilla aircraft using strictly canonical vanilla loadout keys and vanilla munitions (no custom aircraft, no custom weapons, no custom loadout keys)
 - **Type:** Data-only INI mod (zero DLLs / no executable code)
 - **Steam Workshop Author:** `Rubbeldiekatz`
 - **Target Baseline:** Sea Power v0.9.3 (Build 261116)

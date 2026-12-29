@@ -4,7 +4,7 @@
 
 **Sea Power: Historical Aircraft Loadouts** is a data-only Steam Workshop modification for **Sea Power: Naval Combat in the Missile Age** (Steam App ID `1286220`, developed by Triassic Games and published by MicroProse Software) targeting the current vanilla baseline (**v0.9.3 Build 261116**).
 
-The mod replaces unverified, game-balanced, or anachronistic vanilla aircraft weapon configurations with **researched, source-cited, historically accurate loadouts** for every vanilla aircraft in Sea Power. Every loadout decision is governed by first-order engineering and historical principles:
+The mod focuses strictly on **vanilla aircraft loadouts**, replacing unverified, game-balanced, or anachronistic configurations with **researched, source-cited, historically accurate loadouts** across Sea Power's vanilla aircraft using only canonical vanilla loadout keys and vanilla munitions (no custom aircraft, custom weapons, or custom loadout keys). Every loadout decision is governed by first-order engineering and historical principles:
 
 1. **Zero inference:** Every weapon, pylon assignment, rack configuration, external tank, sensor/ECM pod, and operational date must trace to a verifiable primary or authoritative historical source.
 2. **Explicit uncertainty flags:** Where historical sources are genuinely ambiguous or where Sea Power's engine/3D asset set prevents a 1:1 recreation, an authentic configuration may be used only if explicitly flagged as `AUTHENTIC_FLAGGED` with the exact evidence boundary and engine constraint documented.
@@ -246,7 +246,7 @@ Remote repository: [https://github.com/rabauke80/sea-power-historical-aircraft-l
 │       └── ...                          # Remaining faction folders matching vanilla prefixes
 ├── mod/                                 # Clean, self-contained Steam Workshop payload ONLY
 │   ├── _info.ini                        # Official metadata + [Compatibility] ApproximateVersion=0.9.3
-│   ├── preview.jpg                      # (planned for v1.0 release) < 1 MB square Workshop thumbnail
+│   ├── preview.jpg                      # 1024x1024 (< 1 MB) square Steam Workshop & README thumbnail
 │   └── aircraft/                        # Full-file INI overrides mirroring original/aircraft/ (loadout sections only edited)
 ├── workshop/
 │   ├── description.bbcode               # Steam Workshop BBCode description (linking GitHub & citations)
@@ -281,7 +281,7 @@ ApproximateVersion=0.9.3
   3. Verify every modified aircraft has a dossier in `docs/research/<prefix>/<id>.md` with the authoritative Shields.io status badge on line 3 (`2da44e` green for `HISTORICAL_VERIFIED`, `d29922` yellow for `AUTHENTIC_FLAGGED`, with zero redundant `- **Verification Status:**` bullet and mandatory `- **Status Notes:**` on `AUTHENTIC_FLAGGED`), strictly standardized metadata bullets (`Sea Power Aircraft ID`, `Squadron Service Window`, `Modeled Variant`, optional `Status Notes`, `Mod Override File`), exactly the five canonical H2 headings in order (`## Weapon IOC / FOC Reconciliation`, `## Hardpoint Mapping`, `## Loadout Audit`, `## Primary & Accredited Sources`, `## In-Game Verification`), exact column headers and row counts across all three tables, strict per-row `Loadout Audit` keys, `LoadoutDate_*`-synced date gates (`YYYY` or `-`), and verdicts (`HISTORICAL_VERIFIED`, `AUTHENTIC_FLAGGED`, or `REMOVED`) synced with `AvailableLoadouts`, plain numbered Markdown-link citations with zero bare URLs, and standardized `In-Game Verification` bullets (`Automated Validation` and `Visual & Session Log Check`).
   4. Enforce documentation hygiene: zero Tier 4 Wikipedia URLs in dossiers or `docs/ASSET_GAPS.md`, zero internal option-letter/number shorthand in tracked docs or INI files, and zero hard-coded local Steam paths in public docs.
   5. Verify `docs/VERIFICATION_MATRIX.md` is synchronized with `mod/aircraft/*.ini` and `docs/research/*/*.md` (regenerated deterministically via `scripts/update_verification_matrix.ps1`).
-  6. Verify `mod/preview.jpg` is `< 1,000,000` bytes (when present) and `mod/` contains no `.git`, build, or temporary artifacts.
+  6. Verify `mod/preview.jpg` exists, is `< 1,000,000` bytes, and `mod/` contains no `.git`, build, or temporary artifacts.
 - **In-game visual & functional QA:** Inspect each modified aircraft in Unit Reference / Mission Editor / Flight Deck UI across:
   1. **Both underside AND front/side-quarter 3D angles** to catch clipping, stray racks, or floating pylon air gaps (`SubModelsToHide` regressions).
   2. **`DateBased_*` hover tooltips (`*` suffix)** and `(YYYY)` `LoadoutDate_*` tags across scenario dates.
