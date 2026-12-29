@@ -1,0 +1,80 @@
+# Research Dossier: `usn_fa-18a` (McDonnell Douglas F/A-18A Hornet)
+
+![Verification Status: HISTORICAL_VERIFIED](https://img.shields.io/badge/Verification%20Status-HISTORICAL__VERIFIED-2da44e)
+
+- **Sea Power Aircraft ID:** `usn_fa-18a` (`original/aircraft/usn_fa-18a.ini`, v0.9.3 Build 261116)
+- **Squadron Service Window:** `ServiceDate=1984|1997` (`original/aircraft/usn_fa-18a_squadrons.ini`)
+- **Modeled Variant:** McDonnell Douglas F/A-18A Hornet (`AN/APG-65` radar, internal `M61A1` 20mm Vulcan cannon with 578 rounds, 25 chaff), representing single-seat Lot IV–IX F/A-18A strike fighters operated by U.S. Navy, U.S. Marine Corps, and allied squadrons from 1984 USN fleet introduction through 1997.
+- **Mod Override File:** `mod/aircraft/usn_fa-18a.ini`
+
+## Weapon IOC / FOC Reconciliation
+
+| Chain / Gate | Vanilla Setting | Modded Setting | Vanilla IOCDate / FOCDate | Historical Basis |
+|---|---|---|---|---|
+| `DateBased_Sidewinder` | `0,usn_aim-9l\|1984,usn_aim-9m` | **Unchanged** | `usn_aim-9l`: 1978 / 1982; `usn_aim-9m`: 1981 / 1986 | Transition to `AIM-9M` in 1984 falls inside vanilla `IOCDate`–`FOCDate` (`1981`–`1986`) and aligns with USN fleet introduction of the F/A-18A (VFA-25 / VFA-113, July 1984) and Navy `AIM-9M` deliveries from 1983 (NWC China Lake ADA238425; U.S. Navy AIM-9 Fact File). |
+| `DateBased_Sparrow` | `0,usn_aim-7f\|1983,usn_aim-7m` | **Unchanged** | `usn_aim-7f`: 1976 / 1980; `usn_aim-7m`: 1982 / 1985 | Transition to monopulse `AIM-7M` in 1983 falls inside vanilla `IOCDate`–`FOCDate` (`1982`–`1985`) and matches USMC/USN F/A-18A operational entry with `AN/APG-65` radar (NAVEDTRA 14313 Ch. 15). |
+| `DateBased_Harpoon` | `0,usn_agm-84a\|1983,usn_agm-84c\|1986,usn_agm-84d` | **Unchanged** | `usn_agm-84a`: 1977 / 1982; `usn_agm-84c`: 1982 / 1985; `usn_agm-84d`: 1985 / 1988 | Every transition falls inside vanilla `IOCDate`–`FOCDate` windows: Block 1B `AGM-84C` by 1983 and extended-range Block 1C `AGM-84D` by 1986 (following 1985 IOC; USNI Proceedings May 1986). |
+| `LoadoutDate_SEAD` | Unset (available from 1984) | **`1985`** | `usn_agm-88a`: 1983 / 1986 | First fleet operational HARM launch occurred 24 January 1985 (VA-83 A-7E; NHHC Part 11), with F/A-18A software integration completing in 1985 (USNI Proceedings May 1986), West Coast fleet HARM firing in December 1985 (NHHC VFA-15–81), USS Coral Sea CVW-13 Hornet deployment in October 1985, and combat debut on 15 April 1986 (NAVAIR). Gate `1985` sits inside `usn_agm-88a` IOC–FOC (`1983`–`1986`). |
+| `LoadoutDate_SEADLongRange` | Unset (available from 1984) | **`1985`** | `usn_agm-88a`: 1983 / 1986 | Matches `LoadoutDate_SEAD=1985` once reconfigured from vanilla's misassigned 6x Rockeye load to a true 3-tank long-range `AGM-88A` HARM SEAD loadout. |
+
+## Hardpoint Mapping
+
+Per A1-F18AC-NFM-000 NATOPS Flight Manual, NAVEDTRA 14313 Chapter 15, and NHHC National Naval Aviation Museum technical specifications, the F/A-18A has 9 external stations (2 wingtip `LAU-7` rails, 4 underwing `SUU-63/A` pylons with `BRU-32/A` racks, 2 fuselage cheek `LAU-116/A` Sparrow stations, and 1 centerline `SUU-62/A` pylon with `BRU-32/A`). Wet stations plumbed for 330-gallon `FPU-8/A` drop tanks are real Stations 3, 5, and 7. Empty weight is 23,050 lb, internal fuel is 10,860 lb, maximum carrier catapult gross weight is 51,900 lb, and unrestricted maximum carrier landing weight is 33,000 lb.
+
+| Sea Power Station | Real Station | Position | Supported Racks / Stores in `mod/aircraft/usn_fa-18a.ini` |
+|---|---|---|---|
+| `Station1` | Station 3 | Left Wing Inboard (Wet) | `DropTank` (330-gal `FPU-8/A`), `TwinMk83` (`BRU-33` VER/CVER), `Mk84`, `AGM84` (`AGM-84` Harpoon) |
+| `Station2` | Station 7 | Right Wing Inboard (Wet) | `DropTank` (330-gal `FPU-8/A`), `TwinMk83` (`BRU-33` VER/CVER), `Mk84`, `AGM84` (`AGM-84` Harpoon) |
+| `Station3` | Station 2 | Left Wing Outboard (Dry) | `AIM7` (`LAU-115`), `AIM9Twin` (`LAU-115` + dual `LAU-7`), `HARM` (`AGM-88A`), `AGM84`, `AGM62` (`Walleye II ER/DL`), `Mk84`, `TwinMk83`, `TwinMk82` (`BRU-33`) |
+| `Station4` | Station 8 | Right Wing Outboard (Dry) | `AIM7` (`LAU-115`), `AIM9Twin` (`LAU-115` + dual `LAU-7`), `HARM` (`AGM-88A`), `AGM84`, `AGM62` (`Walleye II ER/DL`), `Mk84`, `TwinMk83`, `TwinMk82` (`BRU-33`) |
+| `Station5` | Station 5 | Centerline Fuselage (Wet) | `DropTank` (330-gal `FPU-8/A`), `TwinMk82` (`BRU-33` VER/CVER), `usn_pod_aww-9` (`AN/AWW-9` datalink pod) |
+| `Station6` | Station 4 | Left Fuselage Cheek (`LAU-116/A`) | `DateBased_Sparrow` (`AIM-7F`/`AIM-7M`) |
+| `Station7` | Station 6 | Right Fuselage Cheek (`LAU-116/A`) | `DateBased_Sparrow` (`AIM-7F`/`AIM-7M`) |
+| `Station8` | Station 1 | Left Wingtip (`LAU-7/A`) | `DateBased_Sidewinder` (`AIM-9L`/`AIM-9M`) |
+| `Station9` | Station 9 | Right Wingtip (`LAU-7/A`) | `DateBased_Sidewinder` (`AIM-9L`/`AIM-9M`) |
+
+Note on vanilla submodels: Sea Power names its twin bomb-rack meshes `BRU55_*` (`usn_bru-55`) to represent the F/A-18A's twin `BRU-33/A` VER/CVER racks, and mounts `AGM-88A` on `AAM_Rail_Outer_*` (`usn_lau-115`) because no separate `LAU-118/A` HARM rail mesh exists in vanilla assets. Both constraints are preserved cleanly without custom meshes.
+
+## Loadout Audit
+
+| Loadout Key | Date Gate | Vanilla Stores | Modded Stores | Verdict | Historical Basis |
+|---|---|---|---|---|---|
+| `Empty` | - | Clean (**675 rds** 20mm M61A1, 25 chaff) | Clean (**578 rds** 20mm M61A1, 25 chaff) | `HISTORICAL_VERIFIED` | Fixes copy-pasted F-14 gun count (`675`) to the verified 578-round F/A-18 M61A1 linkless drum capacity (NAVEDTRA 14313 Ch. 6; FAS M61A1). |
+| `Ferry` | - | 3x 330-gal tanks (Stns 3, 5, 7) | Unchanged | `HISTORICAL_VERIFIED` | Standard three-tank ferry fit across all three plumbed wet stations (A1-F18AC-NFM-000). |
+| `Default` | - | 3x 330-gal tanks (Stns 3, 5, 7) + 4x `DateBased_Sparrow` (Stns 2, 4, 6, 8) + 2x `DateBased_Sidewinder` (Stns 1, 9) | Unchanged | `HISTORICAL_VERIFIED` | Hidden fallback mirroring `AirToAirLongRange` (~44,200 lb < 51,900 lb MTOW; A1-F18AC-NFM-000). |
+| `AirToAir` | - | 2x 330-gal tanks (Stns 3, 7) + 2x `DateBased_Sparrow` (Stns 4, 6) + 6x `DateBased_Sidewinder` (2x wingtips Stns 1, 9 + 4x dual `LAU-115`/`LAU-7` on Stns 2, 8) | Unchanged | `HISTORICAL_VERIFIED` | Authorized Fleet Air Defense / close-in fighter fit using dual `LAU-7` Sidewinder launchers on `LAU-115` wing pylons (NAVEDTRA 14313 Ch. 15; A1-F18AC-NFM-000). |
+| `AirToAirLongRange` | - | 3x 330-gal tanks (Stns 3, 5, 7) + 4x `DateBased_Sparrow` (Stns 2, 4, 6, 8) + 2x `DateBased_Sidewinder` (Stns 1, 9) | Unchanged | `HISTORICAL_VERIFIED` | Standard extended-range CAP / BARCAP loadout using all three wet stations and four Sparrow stations (A1-F18AC-NFM-000). |
+| `Strike` | - | 1x 330-gal tank (Stn 5) + 8x `usn_mk-83` on 4x `BRU-33` (Stns 2, 3, 7, 8) + 2x `DateBased_Sidewinder` (Stns 1, 9) + **orphaned `Station14=usn_tank_600_f-4j`** | **Removed orphaned `Station14=usn_tank_600_f-4j`**; remaining stores unchanged | `HISTORICAL_VERIFIED` | Removes out-of-bounds copy-paste line from `usn_f-4j.ini`; 8x 1,000-lb Mk-83 on four `BRU-33` VER/CVER racks plus centerline tank is NATOPS-authorized (~46,840 lb < 51,900 lb MTOW; A1-F18AC-NFM-000). |
+| `StrikeLongRange` | - | 3x 330-gal tanks (Stns 3, 5, 7) + 4x `usn_mk-83` on 2x `BRU-33` (Stns 2, 8) + 2x `DateBased_Sidewinder` (Stns 1, 9) | Unchanged | `HISTORICAL_VERIFIED` | Standard three-tank long-range interdiction fit carrying four 1,000-lb Mk-83s on outboard `BRU-33` racks (~47,140 lb < 51,900 lb MTOW; A1-F18AC-NFM-000; DoD Persian Gulf War Report Appendix T). |
+| `StrikeLowAlt` | - | 2x 330-gal tanks (Stns 3, 7) + 6x `usn_mk-82_snakeye` on 3x `BRU-33` (Stns 2, 5, 8) + 2x `DateBased_Sidewinder` (Stns 1, 9) | Unchanged | `HISTORICAL_VERIFIED` | Authorized low-level retarded bomb load using `BRU-33` VER/CVER racks on outboard wing and centerline stations (~43,900 lb < 51,900 lb MTOW; F/A-18A-D Airborne Weapons Stores Loading Manual). |
+| `StrikeHeavy` | - | 1x 330-gal tank (Stn 5) + 4x `usn_mk-84` (Stns 2, 3, 7, 8) + 2x `DateBased_Sidewinder` (Stns 1, 9) | Added **2x `DateBased_Sparrow`** on fuselage cheeks (Stns 4, 6); remaining stores unchanged | `HISTORICAL_VERIFIED` | Matches documented USN carrier heavy strike configuration: four 2,000-lb Mk-84 bombs, centerline 330-gal tank, two fuselage-cheek AIM-7 Sparrows, and two wingtip AIM-9 Sidewinders (~47,220 lb < 51,900 lb MTOW; USNI Proceedings Sept 1991; A1-F18AC-NFM-000). |
+| `StrikePrecision` | - | 2x 330-gal tanks (Stns 3, 7) + 2x `usn_walleye2` (Stns 2, 8) + 1x `usn_pod_aww-9` (Stn 5) + 2x `DateBased_Sparrow` (Stns 4, 6) + 2x `DateBased_Sidewinder` (Stns 1, 9) | Unchanged | `HISTORICAL_VERIFIED` | Authorized F/A-18A electro-optical standoff precision strike load pairing outboard Walleye II ER/DL glide bombs with a centerline `AN/AWW-9` datalink pod (~46,600 lb < 51,900 lb MTOW; A1-F18AC-NFM-000; NWP 3-22.5-FA18A/B/C/D PG). |
+| `AntiShip` | - | 2x 330-gal tanks (Stns 3, 7) + 2x `DateBased_Harpoon` (Stns 2, 8) + 2x `DateBased_Sparrow` (Stns 4, 6) + 2x `DateBased_Sidewinder` (Stns 1, 9) | Unchanged | `HISTORICAL_VERIFIED` | Standard carrier anti-surface warfare loadout carrying two `AGM-84` Harpoons on outboard `BRU-32` pylons with two wing tanks and full AAM self-defense (~44,200 lb < 51,900 lb MTOW; NAVEDTRA 14313 Ch. 15). |
+| `AntiShipHeavy` | - | 4x `DateBased_Harpoon` (Stns 2, 3, 7, 8) + 2x `DateBased_Sparrow` (Stns 4, 6) + 2x `DateBased_Sidewinder` (Stns 1, 9) | Unchanged | `HISTORICAL_VERIFIED` | Maximum four-Harpoon anti-ship fit across all four `AGM-84`-cleared wing pylons (`BRU-32`) with full AAM self-defense (~42,200 lb < 51,900 lb MTOW; A1-F18AC-NFM-000; NAVEDTRA 14313 Ch. 15). |
+| `SEAD` | 1985 | 2x 330-gal tanks (Stns 3, 7) + 2x `usn_agm-88a` (Stns 2, 8) + 2x `DateBased_Sparrow` (Stns 4, 6) + 2x `DateBased_Sidewinder` (Stns 1, 9); **no date gate** | **Added `LoadoutDate_SEAD=1985`**; stores unchanged | `HISTORICAL_VERIFIED` | Exact operational F/A-18A SEAD load documented in Operation El Dorado Canyon (15 April 1986) and Operation Desert Storm (DoD Persian Gulf War Report Appendix T; NAVAIR; GWAPS Vol. IV). |
+| `SEADLongRange` | 1985 | 2x 330-gal tanks (Stns 3, 7) + **6x `usn_rockeye`** (Stns 2, 5, 8) + 2x `DateBased_Sidewinder` (Stns 1, 9); **zero ARMs, only 2 tanks, no date gate** | **3x 330-gal tanks** (Stns 3, 5, 7) + **2x `usn_agm-88a`** (Stns 2, 8) + **2x `DateBased_Sparrow`** (Stns 4, 6) + 2x `DateBased_Sidewinder` (Stns 1, 9); **added `LoadoutDate_SEADLongRange=1985`** | `HISTORICAL_VERIFIED` | Replaces vanilla's misassigned 6x Rockeye loadout with a true 3-tank long-range HARM SEAD fit using existing `AirToAirLongRange` pylon visibility (~45,820 lb < 51,900 lb MTOW; GWAPS Vol. IV; DoD Persian Gulf War Report Appendix T). |
+| `CAS` | - | 2x 330-gal tanks (Stns 3, 7) + 2x `usn_rockeye` on `BRU-33` (Stn 5) + 4x `usn_lau-10a` Zuni pods on 2x `BRU-33` (Stns 2, 8) + 2x `DateBased_Sidewinder` (Stns 1, 9) | Unchanged | `HISTORICAL_VERIFIED` | Authorized close air support configuration combining centerline `BRU-33` Mk-20 Rockeye cluster bombs with outboard `BRU-33` 5-inch Zuni rocket pods (~44,200 lb < 51,900 lb MTOW; A1-F18AC-NFM-000; F/A-18A-D Stores Loading Manual). |
+
+## Primary & Accredited Sources
+
+1. Naval Air Systems Command, [A1-F18AC-NFM-000: NATOPS Flight Manual — Navy Model F/A-18A/B/C/D Aircraft (Change 6, 2000)](https://jasonblair.net/wp-content/uploads/2015/06/NATOPS-Flight-Manual-US-Navy-FA-18ABCD-McDonnell-Douglas-fighter-A1-F18AC-NFM-000-Chg-6-2000-BBS.pdf) (station clearances, wet stations 3/5/7, MTOW/catapult/landing limits, BRU-32/BRU-33 racks, Walleye II ER/DL and AWW-9B datalink pod, LAU-115/LAU-7)
+2. U.S. Navy, [NAVEDTRA 14313: Aviation Ordnanceman, Chapter 6 — Aircraft Gun Systems](https://www.globalsecurity.org/military/library/policy/navy/nrtc/14313_ch6.pdf) (F/A-18 M61A1 578-round linkless drum capacity vs. F-14 676-round capacity)
+3. U.S. Navy, [NAVEDTRA 14313: Aviation Ordnanceman, Chapter 15 — Aircraft Weapons Systems](https://www.globalsecurity.org/military/library/policy/navy/nrtc/14313_ch15.pdf) (F/A-18 LAU-116/A fuselage Sparrow launchers, LAU-115C/A wing missile launchers, BRU-32 AGM-84 Harpoon suspension)
+4. Federation of American Scientists, [M61A1 20mm Vulcan Cannon System](https://man.fas.org/dod-101/sys/ac/equip/m61.htm) (corroborates 578-round F/A-18 magazine capacity)
+5. U.S. Navy, [F/A-18A/B/C/D Airborne Weapons Stores Loading Manual](https://pdfcoffee.com/fa-18abcd-airborne-weapons-stores-loading-manual-pdf-free.html) (BRU-33 VER/CVER installation authorized on both wing and centerline Station 5)
+6. U.S. Navy, [NWP 3-22.5-FA18A/B/C/D PG (Rev. A): Tactical Manual Pocket Guide](https://ia801906.us.archive.org/34/items/files-all/f18-pocket-guide_djvu.txt) (Walleye I/II ER/DL, AN/AWW-9B datalink pod, wingtip AIM-9L/M configurations)
+7. U.S. Department of Defense (DTIC ADA249391), [Conduct of the Persian Gulf War: Final Report to Congress — Appendix T](https://apps.dtic.mil/sti/tr/pdf/ADA249391.pdf) (F/A-18 combat SEAD load of 2x AIM-9, 2x AIM-7, 20mm cannon, and 2x AGM-88 HARM; strike loads with Mk-83, Mk-84, Rockeye, and Walleye)
+8. U.S. Air Force / DoD, [Gulf War Air Power Survey (GWAPS), Volume IV: Weapons, Tactics, and Training](https://media.defense.gov/2010/Sep/27/2001329817/-1/-1/0/gulf_war_air_power_survey-vol4.pdf) (F/A-18A/C combat strike and SEAD employment)
+9. U.S. Naval Institute Proceedings (September 1991), [Red Sea Hornets Go to War](https://www.usni.org/magazines/proceedings/1991/september/red-sea-hornets-go-war) (documents carrier heavy strike F/A-18 configuration of 4x 2,000-lb Mk-84 bombs, centerline external tank, 2x AIM-7 Sparrow, and 2x AIM-9 Sidewinder)
+10. Naval Air Systems Command (NAVAIR), [First Combat Hornet Returned to Service](https://www.navair.navy.mil/node/8766) (VMFA-323 F/A-18A BuNo 162417 aboard USS Coral Sea firing 2x AGM-88 HARM on 15 April 1986)
+11. Naval History and Heritage Command (NHHC), [National Naval Aviation Museum: F/A-18 Hornet (Tactical)](https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/f/f-a-18-hornet--tactical-.html) (F/A-18A 23,050 lb empty weight, 51,900 lb attack gross weight, 1984 VFA-25 entry, 1985 USS Constellation first deployment)
+12. NHHC, [United States Naval Aviation 1910–1995, Part 11 (1981–1990)](https://www.history.navy.mil/content/dam/nhhc/research/histories/naval-aviation/pdf/part11.pdf) (24 January 1985 first fleet HARM launch; February 1985 first F/A-18 deployment)
+13. NHHC, [Dictionary of American Naval Aviation Squadrons Vol. 1, VFA-15–81](https://www.history.navy.mil/content/dam/nhhc/research/histories/naval-aviation/dictionary-of-american-naval-aviation-squadrons-volume-1/pdfs/vfa15-81.pdf) (6 December 1985 West Coast fleet AGM-88 HARM firing; VFA-25/113 first F/A-18A deployment)
+14. U.S. Naval Institute Proceedings (May 1986), [U.S. Naval Aircraft and Missile Development in 1985](https://www.usni.org/magazines/proceedings/1986/may/u-s-naval-aircraft-and-missile-development-1985) (1985 F/A-18A HARM software integration and extended-range Harpoon testing)
+15. Naval Weapons Center China Lake (DTIC ADA238425), [China Lake Products in the Fleet, 1944–1989](https://apps.dtic.mil/sti/tr/pdf/ADA238425.pdf) (AIM-9L/M fleet release timeline)
+16. U.S. Navy, [AIM-9X Sidewinder Missile Fact File](https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2168989/aim-9x-sidewinder-missile/) (AIM-9M Navy delivery history)
+
+## In-Game Verification
+
+- **Automated Validation:** Passed `scripts/validate_mod.ps1` (0 errors) and synced via `scripts/sync_to_game.ps1` on 2026-12-29.
+- **Visual & Session Log Check:** Pending in-game Unit Reference inspection of `Strike`, `StrikeHeavy`, `SEAD`, `SEADLongRange`, and `Empty` (including verifying 578-round M61A1 magazine, `SEAD(1985)` / `SEAD Long Range(1985)` date gates, 3-tank + 2x HARM + 2x AIM-7 + 2x AIM-9 `SEADLongRange` pylon alignment, and 2x cheek `AIM-7` + 4x `Mk-84` + centerline tank `StrikeHeavy` clearance).
