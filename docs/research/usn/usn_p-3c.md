@@ -96,5 +96,5 @@ Note on first-order weight & station check: Every external configuration (`4x AG
 
 ## In-Game Verification
 
-- **Automated Validation:** Pending `scripts/run_pipeline.ps1 -Stage verify -AircraftId usn_p-3c`.
-- **Visual & Session Log Check:** Pending in-game Unit Reference inspection across all loadouts and `DateBased_*` tooltips plus `Player.log` check (2026-12-29).
+- **Automated Validation:** Passed `scripts/validate_mod.ps1` (0 errors) and synced via `scripts/sync_to_game.ps1` on 2026-12-29.
+- **Visual & Session Log Check:** Passed in-game Unit Reference inspection across all 8 loadouts (`Empty`, `Ferry`, `Default`, `ASW`, `Strike`, `AntiShip`, `AntiShipHeavy`, `Recon`) plus `DateBased_*` tooltips on 2026-12-29: verified `Source: Historical Aircraft Loadouts`, `30x` chaff, clean wingroot pylon and IRM rail hiding on `Empty`, `Ferry`, `Default`, `ASW`, `AntiShip`, and `Recon` (zero external Mk 54 depth bombs on `ASW`, zero AIM-9Ls on `Recon`), clean underside 3D mounting on `Strike` (`8x CBU-100` + `8x Mk-82`) and `AntiShipHeavy` (`4x AGM-84C` + `4x CBU-100` + `8x Mk-82`), live 1985 US HUD counts (`8x Mk-46 Mod 5`, `56x AN/SSQ-53`, `18x AN/SSQ-62`, `10x AN/SSQ-77`), and Unit Reference `DateBased_*` tooltips (`AGM-84C*`, `Mk-46 Mod 2*`, `AN/SSQ-53*`, `AN/SSQ-62*`), and confirmed zero mod or aircraft errors/warnings in `Player.log`.
