@@ -103,7 +103,7 @@ if (Test-Path $wsPath) {
     }
 }
 
-# Helper to read ammunition IOCDate / FOCDate
+# Helper to read ammunition IOCDate / FOCDate and Type=Container child Ammunition
 $ammoMetaCache = @{}
 function Get-AmmoMeta {
     param([string]$MunId)
@@ -112,13 +112,17 @@ function Get-AmmoMeta {
     $p = Join-Path $SeaPowerOriginal ("ammunition\{0}.ini" -f $m)
     $ioc = "-"
     $foc = "-"
+    $child = ""
     $exists = Test-Path $p
     if ($exists) {
         $raw = Get-Content $p -Raw -Encoding UTF8
         if ($raw -match '(?m)^IOCDate\s*=\s*(\d{4})') { $ioc = $Matches[1] }
         if ($raw -match '(?m)^FOCDate\s*=\s*(\d{4})') { $foc = $Matches[1] }
+        if ($raw -match '(?m)^Type\s*=\s*Container\b' -and $raw -match '(?m)^Ammunition\s*=\s*([A-Za-z0-9_\-]+)') {
+            $child = $Matches[1].Trim().ToLower()
+        }
     }
-    $obj = [PSCustomObject]@{ Exists = $exists; IOC = $ioc; FOC = $foc }
+    $obj = [PSCustomObject]@{ Exists = $exists; IOC = $ioc; FOC = $foc; Child = $child }
     $ammoMetaCache[$m] = $obj
     return $obj
 }
@@ -238,6 +242,8 @@ foreach ($lk in $allLoadoutKeys) {
                     [void]$mountedMuns.Add($baseStore)
                     if ($baseStore -notmatch '^datebased_') {
                         [void]$allUsedMunitions.Add($baseStore)
+                        $bm = Get-AmmoMeta -MunId $baseStore
+                        if ($bm.Child -ne "") { [void]$mountedMuns.Add($bm.Child) }
                     } else {
                         # Add every munition in the DateBased chain
                         foreach ($dbKey in $dateBasedChains.Keys) {
@@ -248,6 +254,8 @@ foreach ($lk in $allLoadoutKeys) {
                                         $mm = $p[1].Trim().ToLower()
                                         [void]$mountedMuns.Add($mm)
                                         [void]$allUsedMunitions.Add($mm)
+                                        $cm = Get-AmmoMeta -MunId $mm
+                                        if ($cm.Child -ne "") { [void]$mountedMuns.Add($cm.Child) }
                                     }
                                 }
                             }

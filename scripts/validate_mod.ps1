@@ -63,10 +63,11 @@ if (Test-Path $previewJpg) {
   $warnings.Add("mod/preview.jpg not present yet (required before Steam Workshop submission; < 1 MB square .jpg)")
 }
 
-# 4. Load vanilla catalogs, ammunition IOC dates, and vanilla mission contracts
+# 4. Load vanilla catalogs, ammunition IOC dates, container children, and vanilla mission contracts
 $origAircraftSet = @{}
 $origAmmoSet = @{}
 $origAmmoIoc = @{}
+$origAmmoChildren = @{}
 $origLoadoutKeys = @{}
 $missionContracts = @{}
 
@@ -82,6 +83,9 @@ if (Test-Path $SeaPowerOriginal) {
     $mRaw = Get-Content $_.FullName -Raw -Encoding UTF8
     if ($mRaw -match '(?m)^IOCDate\s*=\s*(\d{4})') {
       $origAmmoIoc[$mKey] = [int]$Matches[1]
+    }
+    if ($mRaw -match '(?m)^Type\s*=\s*Container\b' -and $mRaw -match '(?m)^Ammunition\s*=\s*([A-Za-z0-9_\-]+)') {
+      $origAmmoChildren[$mKey] = $Matches[1].Trim().ToLower()
     }
   }
   $lnPath = Join-Path $SeaPowerOriginal "language_en\loadout_names.ini"
@@ -321,10 +325,19 @@ foreach ($acId in $auditIds) {
             $modSectionStations[$curSec] = $true
             if (-not $modSectionMuns.ContainsKey($curSec)) { $modSectionMuns[$curSec] = New-Object System.Collections.Generic.HashSet[string] }
             [void]$modSectionMuns[$curSec].Add($sLower)
+            if ($origAmmoChildren.ContainsKey($sLower)) {
+              [void]$modSectionMuns[$curSec].Add($origAmmoChildren[$sLower])
+            }
             if ($dateBasedMap.ContainsKey($sLower)) {
               foreach ($seg in ($dateBasedMap[$sLower] -split '\|')) {
                 $sp = $seg -split ','
-                if ($sp.Count -ge 2) { [void]$modSectionMuns[$curSec].Add($sp[1].Trim().ToLower()) }
+                if ($sp.Count -ge 2) {
+                  $dbMun = $sp[1].Trim().ToLower()
+                  [void]$modSectionMuns[$curSec].Add($dbMun)
+                  if ($origAmmoChildren.ContainsKey($dbMun)) {
+                    [void]$modSectionMuns[$curSec].Add($origAmmoChildren[$dbMun])
+                  }
+                }
               }
             }
           }
