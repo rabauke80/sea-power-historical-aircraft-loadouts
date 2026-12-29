@@ -120,6 +120,8 @@ $requiredHeadings = @(
   '## In-Game Verification'
 )
 
+$dossierStatuses = @{}
+
 foreach ($f in $modAcFiles) {
   $nameLower = $f.Name.ToLower()
   $acId = $f.BaseName.ToLower()
@@ -246,6 +248,7 @@ foreach ($f in $modAcFiles) {
     }
     if ($dossierRaw -match '(?m)^-\s+\*\*Verification Status:\*\*\s+`(HISTORICAL_VERIFIED|AUTHENTIC_FLAGGED)`') {
       $dossierStatus = $Matches[1]
+      $dossierStatuses[$acId] = $dossierStatus
     } else {
       $errors.Add("Dossier docs/research/$prefix/$acId.md missing valid '- **Verification Status:** ``HISTORICAL_VERIFIED|AUTHENTIC_FLAGGED``'")
     }
@@ -314,12 +317,68 @@ foreach ($f in $modAcFiles) {
   }
 }
 
-# 6. Repository-wide documentation hygiene gates
+# 6. Repository-wide documentation hygiene & ASSET_GAPS.md consistency gates
 $assetGapsPath = Join-Path $RepoRoot "docs\ASSET_GAPS.md"
-if (Test-Path $assetGapsPath) {
+$assetGapRows = 0
+if (-not (Test-Path $assetGapsPath)) {
+  $errors.Add("Missing required file: docs/ASSET_GAPS.md")
+} else {
   $agRaw = Get-Content $assetGapsPath -Raw -Encoding UTF8
   if ($agRaw -match 'https?://([a-z]+\.)?wikipedia\.org/') {
     $errors.Add("Tier 4 source policy violation: wikipedia.org URL found in docs/ASSET_GAPS.md")
+  }
+  $expectedAgHeader = '| Aircraft ID | Affected Loadout / Role (Era) | Missing Vanilla Asset | Primary Source | v1.0 Resolution | Vanilla Substitute | Notes |'
+  if ($agRaw -notmatch ('(?m)^' + [regex]::Escape($expectedAgHeader) + '\r?$')) {
+    $errors.Add("docs/ASSET_GAPS.md missing canonical 7-column table header: $expectedAgHeader")
+  }
+
+  $agLines = Get-Content $assetGapsPath -Encoding UTF8
+  $agLineNo = 0
+  foreach ($al in $agLines) {
+    $agLineNo++
+    if ($al -notmatch '^\|') { continue }
+    if ($al -match '^\|\s*Aircraft ID\s*\|' -or $al -match '^\|\s*---') { continue }
+
+    # Split on unescaped pipe characters (keep \| inside cell text intact)
+    $trimmed = $al.Trim()
+    if ($trimmed.StartsWith('|')) { $trimmed = $trimmed.Substring(1) }
+    if ($trimmed.EndsWith('|')) { $trimmed = $trimmed.Substring(0, $trimmed.Length - 1) }
+    $cols = [regex]::Split($trimmed, '(?<!\\)\|') | ForEach-Object { $_.Trim() }
+
+    if ($cols.Count -ne 7) {
+      $errors.Add("docs/ASSET_GAPS.md:$agLineNo expected 7 table columns, found $($cols.Count)")
+      continue
+    }
+    $assetGapRows++
+
+    $agAcId = $cols[0].Trim('`').Trim().ToLower()
+    $agSource = $cols[3]
+    $agResRaw = $cols[4]
+    $agSub = $cols[5]
+
+    if ($origAircraftSet.Count -gt 0 -and -not $origAircraftSet.ContainsKey($agAcId + ".ini")) {
+      $errors.Add("docs/ASSET_GAPS.md:$agLineNo unknown Aircraft ID '$agAcId' (not in vanilla original/aircraft/)")
+    }
+    if ($agSource -notmatch '\[[^\]]+\]\(https?://[^\)]+\)') {
+      $errors.Add("docs/ASSET_GAPS.md:$agLineNo Primary Source must include at least one Markdown URL link [Title](https://...)")
+    }
+    if ($agResRaw -notmatch '^`(OMITTED|AUTHENTIC_FLAGGED)`$') {
+      $errors.Add("docs/ASSET_GAPS.md:$agLineNo v1.0 Resolution must be strictly ``OMITTED`` or ``AUTHENTIC_FLAGGED`` (found '$agResRaw')")
+      continue
+    }
+    $agRes = $Matches[1]
+
+    if ($agRes -eq "OMITTED" -and $agSub -ne "None") {
+      $errors.Add("docs/ASSET_GAPS.md:$agLineNo OMITTED row for '$agAcId' must have Vanilla Substitute = 'None' (found '$agSub')")
+    }
+    if ($agRes -eq "AUTHENTIC_FLAGGED") {
+      if ($agSub -eq "" -or $agSub -eq "None" -or $agSub -eq "-") {
+        $errors.Add("docs/ASSET_GAPS.md:$agLineNo AUTHENTIC_FLAGGED row for '$agAcId' must name its Vanilla Substitute")
+      }
+      if ($dossierStatuses.ContainsKey($agAcId) -and $dossierStatuses[$agAcId] -ne "AUTHENTIC_FLAGGED") {
+        $errors.Add("docs/ASSET_GAPS.md:$agLineNo cross-file conflict: row is AUTHENTIC_FLAGGED for '$agAcId', but authoritative dossier status is '$($dossierStatuses[$agAcId])'")
+      }
+    }
   }
 }
 
@@ -347,6 +406,7 @@ Write-Host ("Vanilla aircraft catalog   : {0}" -f $origAircraftSet.Count)
 Write-Host ("Vanilla ammunition catalog : {0}" -f $origAmmoSet.Count)
 Write-Host ("Vanilla loadout keys       : {0}" -f $origLoadoutKeys.Count)
 Write-Host ("Verification matrix rows   : {0}" -f $matrixRows.Count)
+Write-Host ("Asset gap catalog rows     : {0}" -f $assetGapRows)
 
 foreach ($w in $warnings) {
   Write-Host ("WARN : " + $w) -ForegroundColor Yellow
