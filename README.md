@@ -52,6 +52,7 @@ Coming soon — the Workshop link will be added here upon initial public release
 - [Research Dossiers](docs/research/) — Per-aircraft vanilla audits, station-by-station breakdowns, and full source citations
 - [Asset Gaps](docs/ASSET_GAPS.md) — Documented historical weapons, tanks, and pods absent from Sea Power v0.9.3
 - [Weapon IOC & Primary Source Registry](docs/WEAPON_SOURCES.md) — Canonical shared weapon IOC/FOC timelines and live-verified primary source links across vanilla munitions
+- [Validated Game & Vanilla Bugs](docs/GAME_BUGS.md) — Tested and validated Sea Power engine, UI, localization, base-asset, and vanilla aircraft INI bugs discovered during auditing
 - [Sources & Evidence Hierarchy](docs/SOURCES.md) — Citation tiers and master bibliography
 - [Phase 0 Technical Spike](docs/PHASE0_SPIKE.md) — Empirical v0.9.3 INI override architecture verification
 

@@ -17,6 +17,7 @@ This document is the authoritative, step-by-step operating procedure for every A
 8. **Dossier hygiene:** Never use internal option-letter/option-number shorthand or the author slug `rubbeldiekatz` inside any `docs/research/*/*.md` file (use `mod or aircraft errors/warnings` for log checks).
 9. **Git privacy & attribution:** Always commit with repo-local identity `rabauke80 <67376231+rabauke80@users.noreply.github.com>` and include `Co-authored-by: Perplexity <noreply@perplexity.ai>` once at the end of the commit message.
 10. **Implicit `Empty` & `Ferry` parity:** Sea Power exposes `[WeaponSystem*Empty]`, `[WeaponSystem*Ferry]`, and `[WeaponSystem*Default]` automatically in Unit Reference even when omitted from `AvailableLoadouts`. Audit all three on every aircraft: keep `Empty` strictly clean (zero external `Fuel=` or drop tanks, matching `loadout_names.ini`), include implicit `[WeaponSystem*Ferry]` with maximum external drop tanks on every tank-capable fixed-wing aircraft, and flag ahistorical vanilla `Ferry` placeholders (such as cross-nation proxy drop tanks, Soviet `wp_fueltank400_w` tanks on Western helicopters, or non-tank stores) for verification or `docs/ASSET_GAPS.md` logging.
+11. **Validated game & vanilla bug tracking:** Whenever a **tested and validated** Sea Power engine, UI, localization, base-asset, or vanilla aircraft INI bug is discovered during any audit, DLL check, or in-game verification, log it in [`docs/GAME_BUGS.md`](docs/GAME_BUGS.md) with concrete reproduction/validation evidence (`UPSTREAM_OPEN`, `FIXED_IN_MOD`, or `UPSTREAM_FIXED`). Never log unverified speculation. Because of `BUG-001`/`BUG-002` (Unit Reference `Replace` and Mission Editor tooltips ignore non-default `_<Nation>` overrides), always validate non-default-nation `_<Nation>` loadout overrides via live **Mission Editor** spawns rather than Unit Reference `Replace`.
 
 ## 6-Stage Chained Execution Pipeline
 
@@ -53,7 +54,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\run_pipeline.ps1 -Stage prepa
    (Pass `-Status AUTHENTIC_FLAGGED` if flagged, or `-VanillaVerified` if vanilla INI needs zero edits.)
 2. Copy `original/aircraft/<aircraft_id>.ini` to `mod/aircraft/<aircraft_id>.ini` (full-file override) and apply **only** the user-approved changes.
 3. Complete `docs/research/<prefix>/<aircraft_id>.md` replacing every `TODO` marker, following the exact 5 canonical H2 headings and table schemas enforced by `scripts/validate_mod.ps1`.
-4. Add any newly verified weapon IOC/FOC entries to `docs/WEAPON_SOURCES.md` and any missing historical stores to `docs/ASSET_GAPS.md`.
+4. Add any newly verified weapon IOC/FOC entries to `docs/WEAPON_SOURCES.md`, any missing historical stores to `docs/ASSET_GAPS.md`, and any newly tested and validated Sea Power engine, UI, base-asset, or vanilla-INI bugs to `docs/GAME_BUGS.md`.
 
 ### Stage 4 — Automated Verification Gate
 
@@ -65,7 +66,7 @@ Chains fail-fast in strict order:
 1. Enforces zero `TODO` / `example.invalid` placeholders in the target dossier.
 2. Runs `scripts/update_verification_matrix.ps1` (regenerates `docs/VERIFICATION_MATRIX.md`).
 3. Runs `scripts/check_source_links.ps1` (live-verifies every URL in the target dossier and shared registries using a 30-minute session cache in `tmp/link_cache.json` for PASS/WARN hits; pass `-NoCache` to force live requests or `-FullLinkCheck` for a full-repo sweep).
-4. Runs `scripts/validate_mod.ps1` (validates INI syntax, vanilla ammo/loadout/mission contracts, clean `Empty` hygiene, `SubModelsToHide` rack parity warnings, `Type=Container` `SalvoFireAmount`, `IOCDate`/`FOCDate` alignment, dossier schema, and matrix parity).
+4. Runs `scripts/validate_mod.ps1` (validates INI syntax, vanilla ammo/loadout/mission contracts, clean `Empty` hygiene, `SubModelsToHide` rack parity warnings, `Type=Container` `SalvoFireAmount`, `IOCDate`/`FOCDate` alignment, dossier schema, `docs/GAME_BUGS.md` registry schema, and matrix parity).
 
 ### Stage 5 — Deploy & In-Game Visual Inspection
 
@@ -77,7 +78,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\run_pipeline.ps1 -Stage deplo
 2. Commit and push the verified implementation if the user inspects in batches, or inspect immediately in Sea Power **Unit Reference**:
    - Verify `Source: Historical Aircraft Loadouts`, gun rounds, countermeasures, and every `DateBased_*` / `LoadoutDate_*` tooltip.
    - Inspect every loadout from underside and front/side-quarter angles for pylon gaps, clipping, floating stores, or stray racks.
-   - If any visual defect appears, diagnose first, propose the fix for user approval, re-run Stage 4 & Stage 5, and re-inspect.
+   - If any visual defect or previously unknown Sea Power bug appears, diagnose first, log any tested and validated engine/UI/vanilla-INI bug in `docs/GAME_BUGS.md`, propose the fix for user approval, re-run Stage 4 & Stage 5, and re-inspect.
+   - If the aircraft defines `_<Nation>` overrides for a nation other than `[Default]` in `*_squadrons.ini`, validate those overrides via live **Mission Editor** spawns (Unit Reference `Replace` and Mission Editor tooltips are affected by `BUG-001` and `BUG-002` in `docs/GAME_BUGS.md`).
 
 ### Stage 6 — Post-Check & Visual Verification Release
 

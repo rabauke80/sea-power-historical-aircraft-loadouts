@@ -222,6 +222,37 @@ function Write-VisualInspectionChecklist {
             Write-Host ("     [ ] {0} = {1}" -f $ldk, $act.LoadoutDates[$ldk])
         }
     }
+    # Detect non-default-nation _<Nation> loadout overrides affected by BUG-001 / BUG-002 (docs/GAME_BUGS.md)
+    $defaultNation = ""
+    $sqIni = Join-Path $seaPowerOriginal ("aircraft\{0}_squadrons.ini" -f $TargetAcId)
+    if (Test-Path $sqIni) {
+        $inDefaultSq = $false
+        foreach ($sl in (Get-Content -Path $sqIni -Encoding UTF8)) {
+            $sc = ($sl -split '//|#')[0].Trim()
+            if ($sc -match '^\[([^\]]+)\]$') {
+                $inDefaultSq = ($Matches[1].Trim() -ieq "Default")
+                continue
+            }
+            if ($inDefaultSq -and $sc -match '^Nation\s*=\s*(.+)$') {
+                $defaultNation = $Matches[1].Trim()
+                break
+            }
+        }
+    }
+    $nationOverrides = New-Object System.Collections.Generic.List[string]
+    foreach ($sk in $act.SecKeys) {
+        if ($sk -match '^([A-Za-z0-9]+)_([A-Za-z0-9\-]+)$') {
+            $nSuffix = $Matches[2]
+            if ($defaultNation -eq "" -or $nSuffix -ine $defaultNation) {
+                if ($nationOverrides -notcontains $sk) { $nationOverrides.Add($sk) }
+            }
+        }
+    }
+    if ($nationOverrides.Count -gt 0) {
+        Write-Host ("  4. Non-default-nation overrides detected ({0}; [Default] Nation={1}):" -f ($nationOverrides -join ', '), $(if ($defaultNation -ne "") { $defaultNation } else { "unknown" })) -ForegroundColor Yellow
+        Write-Host "     [ ] Validate these in a live Mission Editor spawn (not Unit Reference Replace or Mission Editor tooltip; see BUG-001/BUG-002 in docs/GAME_BUGS.md)." -ForegroundColor Yellow
+    }
+    Write-Host "  * Log any newly tested & validated Sea Power engine/UI/vanilla-INI bugs in docs/GAME_BUGS.md." -ForegroundColor Gray
     Write-Host "===============================================================================" -ForegroundColor Cyan
 }
 

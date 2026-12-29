@@ -883,6 +883,63 @@ if (-not (Test-Path $weaponSourcesPath)) {
   }
 }
 
+# 6c. Validate Validated Game & Vanilla Bugs registry (docs/GAME_BUGS.md)
+$gameBugsPath = Join-Path $RepoRoot "docs\GAME_BUGS.md"
+$gameBugRows = 0
+if (-not (Test-Path $gameBugsPath)) {
+  $errors.Add("Missing required file: docs/GAME_BUGS.md")
+} else {
+  $gbRaw = Get-Content $gameBugsPath -Raw -Encoding UTF8
+  if ($gbRaw -match 'https?://([a-z]+\.)?wikipedia\.org/') {
+    $errors.Add("Tier 4 source policy violation: wikipedia.org URL found in docs/GAME_BUGS.md")
+  }
+  if ($gbRaw -match '(?<!\()https?://') {
+    $errors.Add("docs/GAME_BUGS.md has bare URL(s) (wrap all URLs in Markdown links [Title](https://...))")
+  }
+  if ($gbRaw -match '(?i)\bTODO\b|example\.invalid') {
+    $errors.Add("docs/GAME_BUGS.md contains unresolved TODO or placeholder URL")
+  }
+  $expectedGbHeader = '| Bug ID | Category | Sea Power Build | Affected Units / Scope | Status | Root Cause & Validation Evidence | Mod Workaround / Resolution |'
+  if ($gbRaw -notmatch ('(?m)^' + [regex]::Escape($expectedGbHeader) + '\r?$')) {
+    $errors.Add("docs/GAME_BUGS.md missing canonical 7-column table header: $expectedGbHeader")
+  }
+  $gbSeen = @{}
+  $gbLineNo = 0
+  foreach ($gl in (Get-Content $gameBugsPath -Encoding UTF8)) {
+    $gbLineNo++
+    if ($gl -notmatch '^\|') { continue }
+    if ($gl -match '^\|\s*Bug ID\s*\|' -or $gl -match '^\|\s*---') { continue }
+    $gt = $gl.Trim()
+    if ($gt.StartsWith('|')) { $gt = $gt.Substring(1) }
+    if ($gt.EndsWith('|')) { $gt = $gt.Substring(0, $gt.Length - 1) }
+    $gCols = [regex]::Split($gt, '(?<!\\)\|') | ForEach-Object { $_.Trim() }
+    if ($gCols.Count -ne 7) {
+      $errors.Add("docs/GAME_BUGS.md:$gbLineNo expected 7 table columns, found $($gCols.Count)")
+      continue
+    }
+    $gameBugRows++
+    $gbIdRaw = $gCols[0]
+    $gbStatusRaw = $gCols[4]
+    if ($gbIdRaw -notmatch '^`BUG-\d{3}`$') {
+      $errors.Add("docs/GAME_BUGS.md:$gbLineNo Bug ID must match format ``BUG-NNN`` (found '$gbIdRaw')")
+    } else {
+      if ($gbSeen.ContainsKey($gbIdRaw)) {
+        $errors.Add("docs/GAME_BUGS.md:$gbLineNo duplicate Bug ID $gbIdRaw")
+      } else {
+        $gbSeen[$gbIdRaw] = $true
+      }
+    }
+    if ($gbStatusRaw -notmatch '^`(UPSTREAM_OPEN|FIXED_IN_MOD|UPSTREAM_FIXED)`$') {
+      $errors.Add("docs/GAME_BUGS.md:$gbLineNo Status must be ``UPSTREAM_OPEN``, ``FIXED_IN_MOD``, or ``UPSTREAM_FIXED`` (found '$gbStatusRaw')")
+    }
+    for ($ci = 1; $ci -lt 7; $ci++) {
+      if ([string]::IsNullOrWhiteSpace($gCols[$ci])) {
+        $errors.Add("docs/GAME_BUGS.md:$gbLineNo column $($ci + 1) cannot be empty")
+      }
+    }
+  }
+}
+
 $mdFiles = Get-ChildItem $RepoRoot -Filter "*.md" -Recurse -File | Where-Object { $_.FullName -notmatch '\\\.git\\' }
 foreach ($mf in $mdFiles) {
   $rel = $mf.FullName.Substring($RepoRoot.Length).TrimStart('\')
@@ -911,6 +968,7 @@ Write-Host ("Vanilla mission contracts  : {0} aircraft" -f $missionContracts.Cou
 Write-Host ("Verification matrix rows   : {0}" -f $matrixRows.Count)
 Write-Host ("Asset gap catalog rows     : {0}" -f $assetGapRows)
 Write-Host ("Weapon source registry     : {0}" -f $weaponSourceRows)
+Write-Host ("Game bug registry rows     : {0}" -f $gameBugRows)
 
 foreach ($w in $warnings) {
   Write-Host ("WARN : " + $w) -ForegroundColor Yellow

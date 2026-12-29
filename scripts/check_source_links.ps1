@@ -62,6 +62,7 @@ if ($ChangedOnly) {
     Add-TargetPath -InputPath "docs\SOURCES.md"
     Add-TargetPath -InputPath "docs\ASSET_GAPS.md"
     Add-TargetPath -InputPath "docs\WEAPON_SOURCES.md"
+    Add-TargetPath -InputPath "docs\GAME_BUGS.md"
 }
 
 if ($targetFiles.Count -eq 0) {
@@ -75,8 +76,14 @@ function Extract-SourceLinks {
     $results = New-Object System.Collections.Generic.List[object]
     $lines = Get-Content -Path $FilePath -Encoding UTF8
     $lineNum = 0
+    $inFence = $false
     foreach ($line in $lines) {
         $lineNum++
+        if ($line -match '^\s*```') {
+            $inFence = -not $inFence
+            continue
+        }
+        if ($inFence) { continue }
         if ($line -match '^!\[Verification Status:') { continue }
         $idx = 0
         while ($idx -lt $line.Length) {
