@@ -236,6 +236,29 @@ foreach ($f in $modAcFiles) {
   } else {
     $dossierRaw = Get-Content $dossierPath -Raw -Encoding UTF8
 
+    # Authoritative Shields.io Verification Status badge on line 3 (no redundant text bullet)
+    $badgeVerified = '![Verification Status: HISTORICAL_VERIFIED](https://img.shields.io/badge/Verification%20Status-HISTORICAL__VERIFIED-2da44e)'
+    $badgeFlagged  = '![Verification Status: AUTHENTIC_FLAGGED](https://img.shields.io/badge/Verification%20Status-AUTHENTIC__FLAGGED-d29922)'
+    $dLines = Get-Content $dossierPath -Encoding UTF8
+    $line3 = if ($dLines.Count -ge 3) { $dLines[2].Trim() } else { "" }
+
+    if ($line3 -eq $badgeVerified) {
+      $dossierStatus = "HISTORICAL_VERIFIED"
+      $dossierStatuses[$acId] = $dossierStatus
+    } elseif ($line3 -eq $badgeFlagged) {
+      $dossierStatus = "AUTHENTIC_FLAGGED"
+      $dossierStatuses[$acId] = $dossierStatus
+      if ($dossierRaw -notmatch '(?m)^-\s+\*\*Status Notes:\*\*\s+.+') {
+        $errors.Add("Dossier docs/research/$prefix/$acId.md is AUTHENTIC_FLAGGED and must include '- **Status Notes:**' explaining the flag")
+      }
+    } else {
+      $errors.Add("Dossier docs/research/$prefix/$acId.md line 3 must be a valid Shields.io Verification Status badge (HISTORICAL_VERIFIED or AUTHENTIC_FLAGGED)")
+    }
+
+    if ($dossierRaw -match '(?m)^-\s+\*\*Verification Status:\*\*') {
+      $errors.Add("Dossier docs/research/$prefix/$acId.md has redundant '- **Verification Status:**' text bullet (use the line 3 badge and optional '- **Status Notes:**' instead)")
+    }
+
     # Required metadata bullets
     if ($dossierRaw -notmatch ('(?m)^-\s+\*\*Sea Power Aircraft ID:\*\*\s+`' + [regex]::Escape($acId) + '`')) {
       $errors.Add("Dossier docs/research/$prefix/$acId.md missing required metadata '- **Sea Power Aircraft ID:** ``$acId``'")
@@ -245,21 +268,6 @@ foreach ($f in $modAcFiles) {
     }
     if ($dossierRaw -notmatch '(?m)^-\s+\*\*Modeled Variant:\*\*\s+.+') {
       $errors.Add("Dossier docs/research/$prefix/$acId.md missing required metadata '- **Modeled Variant:**'")
-    }
-    if ($dossierRaw -match '(?m)^-\s+\*\*Verification Status:\*\*\s+`(HISTORICAL_VERIFIED|AUTHENTIC_FLAGGED)`') {
-      $dossierStatus = $Matches[1]
-      $dossierStatuses[$acId] = $dossierStatus
-      $expectedBadge = if ($dossierStatus -eq "HISTORICAL_VERIFIED") {
-        '![Verification Status: HISTORICAL_VERIFIED](https://img.shields.io/badge/Verification%20Status-HISTORICAL__VERIFIED-2da44e)'
-      } else {
-        '![Verification Status: AUTHENTIC_FLAGGED](https://img.shields.io/badge/Verification%20Status-AUTHENTIC__FLAGGED-d29922)'
-      }
-      $dLines = Get-Content $dossierPath -Encoding UTF8
-      if ($dLines.Count -lt 3 -or $dLines[2].Trim() -ne $expectedBadge) {
-        $errors.Add("Dossier docs/research/$prefix/$acId.md line 3 must contain matching Shields.io badge: $expectedBadge")
-      }
-    } else {
-      $errors.Add("Dossier docs/research/$prefix/$acId.md missing valid '- **Verification Status:** ``HISTORICAL_VERIFIED|AUTHENTIC_FLAGGED``'")
     }
     if ($dossierRaw -notmatch ('(?m)^-\s+\*\*Mod Override File:\*\*\s+`mod/aircraft/' + [regex]::Escape($acId) + '\.ini`')) {
       $errors.Add("Dossier docs/research/$prefix/$acId.md missing required metadata '- **Mod Override File:** ``mod/aircraft/$acId.ini``'")

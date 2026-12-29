@@ -5,7 +5,7 @@
 - **Sea Power Aircraft ID:** `wp_su-24m` (`original/aircraft/wp_su-24m.ini`, v0.9.3 Build 261116)
 - **Squadron Service Window:** `ServiceDate=1979` (`original/aircraft/wp_su-24m_squadrons.ini`; prototype T6M-22 tested 1976, T6M-8M first flight 24 July 1977, State Joint Trials Dec 1976–May 1981, first serial Su-24M Izdeliye 44 built at Novosibirsk summer 1979, first troop deliveries June 1981 to 760th IISAP Lipetsk, formal Soviet Government acceptance Decree 22 June 1983)
 - **Modeled Variant:** Sukhoi Su-24M (Izdeliye 44 / Fencer-D) all-weather frontline strike bomber (`PNS-24M Tigr` navigation-attack system, `Kaira-24` laser-TV sighting/designation system, `Orion-A` radar, `SPO-15` RWR, probe-and-drogue aerial refueling, internal `GSh-6-23M` 23 mm cannon with 500 rounds, 8 external weapon stations)
-- **Verification Status:** `HISTORICAL_VERIFIED` (1982+ operational service through formal 1983 acceptance onward; narrow 1979–1981 early-production `R-60` vs. vanilla `wp_aa-8` `R-60MK` catalog gap documented below and in `docs/ASSET_GAPS.md`)
+- **Status Notes:** Exact across all operational service (1982+ through the 22 June 1983 acceptance decree onward); narrow 1979–1981 pre-acceptance trials gap (`R-60` vs. vanilla `wp_aa-8` `R-60MK`) documented below and in `docs/ASSET_GAPS.md`.
 - **Mod Override File:** `mod/aircraft/wp_su-24m.ini`
 
 ## Weapon IOC / FOC Reconciliation (`LoadoutDate_*` vs. Vanilla `ammunition/*.ini`)

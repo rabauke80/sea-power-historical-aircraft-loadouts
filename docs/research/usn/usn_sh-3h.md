@@ -5,7 +5,6 @@
 - **Sea Power Aircraft ID:** `usn_sh-3h` (`original/aircraft/usn_sh-3h.ini`, v0.9.3 Build 261116)
 - **Squadron Service Window:** `ServiceDate=1975|2006` (`original/aircraft/usn_sh-3h_squadrons.ini`; design contract July 1971, first flight April 1972 per NAVAIR 00-110AH3-3, fleet entry 1973 with HS-7 aboard USS *Saratoga*, last active carrier ASW deployments ~1995, ceremonial reserve SH-3H retirement 27 January 2006)
 - **Modeled Variant:** Sikorsky SH-3H Sea King carrier inner-zone ASW helicopter (`AN/AQS-13E` dipping sonar, `AN/ASQ-81(V)2` towed MAD, RWR/ESM, internal chaff dispenser, 12 integral aft-fuselage Size A sonobuoy launch tubes)
-- **Verification Status:** `HISTORICAL_VERIFIED`
 - **Mod Override File:** `mod/aircraft/usn_sh-3h.ini`
 
 ## Weapon IOC / FOC Reconciliation (`DateBased_*` vs. Vanilla `ammunition/*.ini`)

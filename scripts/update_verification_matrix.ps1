@@ -110,9 +110,14 @@ foreach ($f in $origFiles) {
 
   if (Test-Path $dossierFull) {
     $dossierLink = "[$id.md]($dossierRel)"
-    $dRaw = Get-Content $dossierFull -Raw -Encoding UTF8
-    if ($dRaw -match '(?m)^-\s+\*\*Verification Status:\*\*\s+`(HISTORICAL_VERIFIED|AUTHENTIC_FLAGGED)`') {
-      $dossierStatus = $Matches[1]
+    $dLines = Get-Content $dossierFull -Encoding UTF8
+    if ($dLines.Count -ge 3) {
+      $badgeLine = $dLines[2].Trim()
+      if ($badgeLine -eq '![Verification Status: HISTORICAL_VERIFIED](https://img.shields.io/badge/Verification%20Status-HISTORICAL__VERIFIED-2da44e)') {
+        $dossierStatus = "HISTORICAL_VERIFIED"
+      } elseif ($badgeLine -eq '![Verification Status: AUTHENTIC_FLAGGED](https://img.shields.io/badge/Verification%20Status-AUTHENTIC__FLAGGED-d29922)') {
+        $dossierStatus = "AUTHENTIC_FLAGGED"
+      }
     }
   }
 

@@ -5,7 +5,6 @@
 - **Sea Power Aircraft ID:** `usn_a-6e` (`original/aircraft/usn_a-6e.ini`, v0.9.3 Build 261116)
 - **Squadron Service Window:** `ServiceDate=1979|1997` (`original/aircraft/usn_a-6e_squadrons.ini`)
 - **Modeled Variant:** Grumman A-6E TRAM (`AN/APQ-156` radar, `AN/AAS-33` TRAM FLIR turret, `AN/AVQ-26` laser designator), covering WCSI (1981+) and SWIP (1988–1997) upgrades through U.S. Navy retirement on 28 February 1997.
-- **Verification Status:** `HISTORICAL_VERIFIED`
 - **Mod Override File:** `mod/aircraft/usn_a-6e.ini`
 
 ## Weapon IOC / FOC Reconciliation (`DateBased_*` & `LoadoutDate_*` vs. Vanilla `ammunition/*.ini`)

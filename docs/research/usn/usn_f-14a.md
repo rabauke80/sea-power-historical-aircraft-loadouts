@@ -5,7 +5,7 @@
 - **Sea Power Aircraft ID:** `usn_f-14a` (`original/aircraft/usn_f-14a.ini`, v0.9.3 Build 261116)
 - **Squadron Service Window:** `ServiceDate=1975|1991` (`original/aircraft/usn_f-14a_squadrons.ini`; first operational USN deployment September 1974, VF-1/VF-2 aboard USS *Enterprise* CVN-65)
 - **Modeled Variant:** Grumman F-14A Tomcat (`AN/AWG-9` radar, `TCS`, `AircraftRWR`, `AircraftDECM_Med`, internal 20mm `M61A1` Vulcan cannon with 675 rounds, 8 primary weapon stations)
-- **Verification Status:** `AUTHENTIC_FLAGGED` (`HISTORICAL_VERIFIED` for 1974–1985; `AUTHENTIC_FLAGGED` for 1986+ because `AIM-54C` does not exist in Sea Power v0.9.3's 471 vanilla munitions — `usn_aim-54a` retained under the vanilla-munitions-only policy and logged in `docs/ASSET_GAPS.md`)
+- **Status Notes:** `HISTORICAL_VERIFIED` for 1974–1985; flagged for 1986+ because `AIM-54C` does not exist in Sea Power v0.9.3's 471 vanilla munitions (`usn_aim-54a` retained under the vanilla-munitions-only policy and logged in `docs/ASSET_GAPS.md`).
 - **Mod Override File:** `mod/aircraft/usn_f-14a.ini`
 
 ## Weapon IOC / FOC Reconciliation (`DateBased_*` vs. Vanilla `ammunition/*.ini`)
