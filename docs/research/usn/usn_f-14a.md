@@ -1,5 +1,7 @@
 # Research Dossier: `usn_f-14a` (Grumman F-14A Tomcat)
 
+![Verification Status: AUTHENTIC_FLAGGED](https://img.shields.io/badge/Verification%20Status-AUTHENTIC__FLAGGED-d29922)
+
 - **Sea Power Aircraft ID:** `usn_f-14a` (`original/aircraft/usn_f-14a.ini`, v0.9.3 Build 261116)
 - **Squadron Service Window:** `ServiceDate=1975|1991` (`original/aircraft/usn_f-14a_squadrons.ini`; first operational USN deployment September 1974, VF-1/VF-2 aboard USS *Enterprise* CVN-65)
 - **Modeled Variant:** Grumman F-14A Tomcat (`AN/AWG-9` radar, `TCS`, `AircraftRWR`, `AircraftDECM_Med`, internal 20mm `M61A1` Vulcan cannon with 675 rounds, 8 primary weapon stations)

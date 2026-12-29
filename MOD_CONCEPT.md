@@ -121,6 +121,9 @@ Before any aircraft `.ini` file is edited, a structured **Finding / Verdict / Pr
 ```markdown
 # Research Dossier: `<aircraft_id>` (<Official Designation & Operator>)
 
+![Verification Status: HISTORICAL_VERIFIED](https://img.shields.io/badge/Verification%20Status-HISTORICAL__VERIFIED-2da44e)
+<!-- Or for AUTHENTIC_FLAGGED: ![Verification Status: AUTHENTIC_FLAGGED](https://img.shields.io/badge/Verification%20Status-AUTHENTIC__FLAGGED-d29922) -->
+
 - **Sea Power Aircraft ID:** `<aircraft_id>` (`original/aircraft/<aircraft_id>.ini`, v0.9.3 Build 261116)
 - **Squadron Service Window:** `<YYYY|YYYY>` (`original/aircraft/<aircraft_id>_squadrons.ini`)
 - **Modeled Variant:** <exact block/mark, radar/sensors, guns, external stations>
@@ -274,7 +277,7 @@ ApproximateVersion=0.9.3
 - **Automated pre-release validation (`scripts/validate_mod.ps1` & `scripts/update_verification_matrix.ps1`):**
   1. Verify every referenced ammunition ID exists in `original/ammunition/*.ini` and every `|<RackTag>` offset exists as `<RackTag>Positions` in the target aircraft INI.
   2. Verify every key in `AvailableLoadouts` exists in vanilla `loadout_names.ini` and has a matching `[WeaponSystemN<Key>]` section.
-  3. Verify every modified aircraft has a dossier in `docs/research/<prefix>/<id>.md` with all five required metadata fields, all five canonical section headings in order (`Weapon IOC / FOC Reconciliation`, `Hardpoint Mapping`, `Loadout Audit`, `Primary & Accredited Sources`, `In-Game Verification`), a valid `| Sea Power Station |` table referencing `mod/aircraft/<id>.ini`, and at least one primary/accredited URL citation.
+  3. Verify every modified aircraft has a dossier in `docs/research/<prefix>/<id>.md` with the matching Shields.io status badge (`2da44e` green for `HISTORICAL_VERIFIED`, `d29922` yellow for `AUTHENTIC_FLAGGED`), all five required metadata fields, all five canonical section headings in order (`Weapon IOC / FOC Reconciliation`, `Hardpoint Mapping`, `Loadout Audit`, `Primary & Accredited Sources`, `In-Game Verification`), a valid `| Sea Power Station |` table referencing `mod/aircraft/<id>.ini`, and at least one primary/accredited URL citation.
   4. Enforce documentation hygiene: zero Tier 4 Wikipedia URLs in dossiers or `docs/ASSET_GAPS.md`, zero internal option-letter/number shorthand in tracked docs or INI files, and zero hard-coded local Steam paths in public docs.
   5. Verify `docs/VERIFICATION_MATRIX.md` is synchronized with `mod/aircraft/*.ini` and `docs/research/*/*.md` (regenerated deterministically via `scripts/update_verification_matrix.ps1`).
   6. Verify `mod/preview.jpg` is `< 1,000,000` bytes (when present) and `mod/` contains no `.git`, build, or temporary artifacts.

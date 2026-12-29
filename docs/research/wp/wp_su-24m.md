@@ -1,5 +1,7 @@
 # Research Dossier: `wp_su-24m` (Sukhoi Su-24M Fencer-D)
 
+![Verification Status: HISTORICAL_VERIFIED](https://img.shields.io/badge/Verification%20Status-HISTORICAL__VERIFIED-2da44e)
+
 - **Sea Power Aircraft ID:** `wp_su-24m` (`original/aircraft/wp_su-24m.ini`, v0.9.3 Build 261116)
 - **Squadron Service Window:** `ServiceDate=1979` (`original/aircraft/wp_su-24m_squadrons.ini`; prototype T6M-22 tested 1976, T6M-8M first flight 24 July 1977, State Joint Trials Dec 1976–May 1981, first serial Su-24M Izdeliye 44 built at Novosibirsk summer 1979, first troop deliveries June 1981 to 760th IISAP Lipetsk, formal Soviet Government acceptance Decree 22 June 1983)
 - **Modeled Variant:** Sukhoi Su-24M (Izdeliye 44 / Fencer-D) all-weather frontline strike bomber (`PNS-24M Tigr` navigation-attack system, `Kaira-24` laser-TV sighting/designation system, `Orion-A` radar, `SPO-15` RWR, probe-and-drogue aerial refueling, internal `GSh-6-23M` 23 mm cannon with 500 rounds, 8 external weapon stations)

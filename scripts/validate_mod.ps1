@@ -249,6 +249,15 @@ foreach ($f in $modAcFiles) {
     if ($dossierRaw -match '(?m)^-\s+\*\*Verification Status:\*\*\s+`(HISTORICAL_VERIFIED|AUTHENTIC_FLAGGED)`') {
       $dossierStatus = $Matches[1]
       $dossierStatuses[$acId] = $dossierStatus
+      $expectedBadge = if ($dossierStatus -eq "HISTORICAL_VERIFIED") {
+        '![Verification Status: HISTORICAL_VERIFIED](https://img.shields.io/badge/Verification%20Status-HISTORICAL__VERIFIED-2da44e)'
+      } else {
+        '![Verification Status: AUTHENTIC_FLAGGED](https://img.shields.io/badge/Verification%20Status-AUTHENTIC__FLAGGED-d29922)'
+      }
+      $dLines = Get-Content $dossierPath -Encoding UTF8
+      if ($dLines.Count -lt 3 -or $dLines[2].Trim() -ne $expectedBadge) {
+        $errors.Add("Dossier docs/research/$prefix/$acId.md line 3 must contain matching Shields.io badge: $expectedBadge")
+      }
     } else {
       $errors.Add("Dossier docs/research/$prefix/$acId.md missing valid '- **Verification Status:** ``HISTORICAL_VERIFIED|AUTHENTIC_FLAGGED``'")
     }

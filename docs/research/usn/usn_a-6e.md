@@ -1,5 +1,7 @@
 # Research Dossier: `usn_a-6e` (Grumman A-6E TRAM Intruder)
 
+![Verification Status: HISTORICAL_VERIFIED](https://img.shields.io/badge/Verification%20Status-HISTORICAL__VERIFIED-2da44e)
+
 - **Sea Power Aircraft ID:** `usn_a-6e` (`original/aircraft/usn_a-6e.ini`, v0.9.3 Build 261116)
 - **Squadron Service Window:** `ServiceDate=1979|1997` (`original/aircraft/usn_a-6e_squadrons.ini`)
 - **Modeled Variant:** Grumman A-6E TRAM (`AN/APQ-156` radar, `AN/AAS-33` TRAM FLIR turret, `AN/AVQ-26` laser designator), covering WCSI (1981+) and SWIP (1988–1997) upgrades through U.S. Navy retirement on 28 February 1997.
