@@ -7,12 +7,12 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 | Phase | Scope | Verified / Flagged | Total |
 |---:|---|---:|---:|
 | 1 | Pilot Batch (5 Flagships) | 5 | 5 |
-| 2 | US Naval, Marine & Air Force | 3 | 32 |
+| 2 | US Naval, Marine & Air Force | 4 | 32 |
 | 3 | South Atlantic 1982 & UK Forces | 0 | 22 |
 | 4 | Warsaw Pact / Soviet Aviation | 0 | 26 |
 | 5 | Allied, Regional & PLA Forces | 0 | 38 |
 | 6 | 7 Non-Historical (Untouched) + 13 Unarmed Audit | 0 | 20 |
-| **Total** | **All Vanilla Aircraft** | **8** | **143** |
+| **Total** | **All Vanilla Aircraft** | **9** | **143** |
 
 ## Status Taxonomy
 
@@ -119,7 +119,7 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 | `usn_a-7e` | A-7E | `usn` | 7 | 7 | Yes | 2 | `HISTORICAL_VERIFIED` | [usn_a-7e.md](research/usn/usn_a-7e.md) |
 | `usn_ch-46` | CH-46 | `usn` | 1 | - | No | 2 | `PENDING` | - |
 | `usn_e-2c` | E-2C | `usn` | 1 | - | No | 2 | `PENDING` | - |
-| `usn_ea-6b` | EA-6B | `usn` | 3 | - | Yes | 2 | `PENDING` | - |
+| `usn_ea-6b` | EA-6B | `usn` | 3 | - | Yes | 2 | `HISTORICAL_VERIFIED` | [usn_ea-6b.md](research/usn/usn_ea-6b.md) |
 | `usn_eka-3b` | EKA-3B | `usn` | 1 | - | No | 2 | `PENDING` | - |
 | `usn_f-14a` | F-14A | `usn` | 3 | 3 | Yes | 1 | `AUTHENTIC_FLAGGED` | [usn_f-14a.md](research/usn/usn_f-14a.md) |
 | `usn_f-4j` | F-4J | `usn` | 7 | 7 | Yes | 2 | `HISTORICAL_VERIFIED` | [usn_f-4j.md](research/usn/usn_f-4j.md) |
