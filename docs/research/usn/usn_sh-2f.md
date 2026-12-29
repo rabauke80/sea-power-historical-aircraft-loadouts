@@ -67,5 +67,5 @@ First-order weight and balance check:
 
 ## In-Game Verification
 
-- **Automated Validation:** Pending `scripts/run_pipeline.ps1 -Stage verify -AircraftId usn_sh-2f`.
-- **Visual & Session Log Check:** Pending in-game Unit Reference inspection across all 9 loadouts (`Empty`, `Ferry`, `Default`, `ASW`, `ASWKiller`, `ASWHunter`, `ASWHunterLight`, `ASWLongRange`, `Transport`) and `DateBased_*` tooltips plus `Player.log` check (2026-12-29).
+- **Automated Validation:** Passed `scripts/validate_mod.ps1` (0 errors) and synced via `scripts/sync_to_game.ps1` on 2026-12-29.
+- **Visual & Session Log Check:** Passed in-game Unit Reference inspection across all 9 loadouts (`Empty`, `Ferry`, `Default`, `ASW`, `ASWKiller`, `ASWHunter`, `ASWHunterLight`, `ASWLongRange`, `Transport`) plus all 4 `DateBased_*` tooltips on 2026-12-29: verified `Source: Historical Aircraft Loadouts`, removal of `ASWBomb`, clean dual-torpedo mounting on `Default`/`ASW`/`ASWKiller`, clean symmetric `2x 60-gal` external tanks on `Ferry`/`Transport`/`ASWHunterLight`, historical asymmetric `1x Mk-46 Mod 5` (port) + `1x 60-gal` tank (starboard) on `ASWLongRange`, clean pylons and zero external fuel on `Empty`, live 1985 HUD counts (`2 Mk-46 Mod 5`, `11 AN/SSQ-53`, `4 AN/SSQ-62`, `4 AN/SSQ-77`), and exact `DateBased_*` tooltips (`Mk-44` / `1970: Mk-46 Mod 2` / `1979: Mk-46 Mod 5`, `AN/SSQ-41` / `1983: AN/SSQ-53`, `AN/SSQ-47` / `1983: AN/SSQ-62`, `AN/SSQ-41` / `1983: AN/SSQ-77`), and confirmed zero mod or aircraft errors/warnings in `Player.log`.
