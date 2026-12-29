@@ -130,26 +130,26 @@ Before any aircraft `.ini` file is edited, a structured **Finding / Verdict / Pr
 - **Status Notes:** <mandatory when badge is `AUTHENTIC_FLAGGED`; optional for `HISTORICAL_VERIFIED` caveats>
 - **Mod Override File:** `mod/aircraft/<aircraft_id>.ini`
 
-## Weapon IOC / FOC Reconciliation (`DateBased_*` & `LoadoutDate_*` vs. Vanilla `ammunition/*.ini`)
+## Weapon IOC / FOC Reconciliation
 
-| Chain / Gate | Vanilla Setting | Modded Setting | Vanilla Munition `IOCDate` / `FOCDate` | Primary Historical Basis |
+| Chain / Gate | Vanilla Setting | Modded Setting | Vanilla IOCDate / FOCDate | Historical Basis |
 |---|---|---|---|---|
 
-## Hardpoint Mapping (<Manual / Airframe> vs. Sea Power `<aircraft_id>.ini`)
+## Hardpoint Mapping
 
 <Summary of station ratings, max external stores, takeoff/trap weight limits, and wiring/plumbing rules with primary source citation.>
 
-| Sea Power Station | Real <Aircraft> Station | Position | Supported Racks / Stores in `mod/aircraft/<aircraft_id>.ini` |
+| Sea Power Station | Real Station | Position | Supported Racks / Stores in `mod/aircraft/<aircraft_id>.ini` |
 |---|---|---|---|
 | `Station1` | <Real station ID> | <Physical position> | <Racks / stores or Unused rationale> |
 
-## Loadout Audit (Vanilla vs. Modded)
+## Loadout Audit
 
-| Loadout Key | Date Gate | Vanilla Stores | Modded Stores | Verdict |
-|---|---|---|---|---|
+| Loadout Key | Date Gate | Vanilla Stores | Modded Stores | Verdict | Historical Basis |
+|---|---|---|---|---|---|
 
 ## Primary & Accredited Sources
-1. <Author/Agency, Document Title, Publication/Order Number, Date, URL>
+1. <Author/Agency>, [<Document Title & Publication/Order Number>](https://...)
 
 ## In-Game Verification
 - <Automated validation result, Unit Reference visual checks from underside + front/side-quarter angles, DateBased/LoadoutDate UI checks, and clean session log ID>
@@ -277,7 +277,7 @@ ApproximateVersion=0.9.3
 - **Automated pre-release validation (`scripts/validate_mod.ps1` & `scripts/update_verification_matrix.ps1`):**
   1. Verify every referenced ammunition ID exists in `original/ammunition/*.ini` and every `|<RackTag>` offset exists as `<RackTag>Positions` in the target aircraft INI.
   2. Verify every key in `AvailableLoadouts` exists in vanilla `loadout_names.ini` and has a matching `[WeaponSystemN<Key>]` section.
-  3. Verify every modified aircraft has a dossier in `docs/research/<prefix>/<id>.md` with the authoritative Shields.io status badge on line 3 (`2da44e` green for `HISTORICAL_VERIFIED`, `d29922` yellow for `AUTHENTIC_FLAGGED`, with zero redundant `- **Verification Status:**` bullet and mandatory `- **Status Notes:**` on `AUTHENTIC_FLAGGED`), all four required metadata fields, all five canonical section headings in order (`Weapon IOC / FOC Reconciliation`, `Hardpoint Mapping`, `Loadout Audit`, `Primary & Accredited Sources`, `In-Game Verification`), a valid `| Sea Power Station |` table referencing `mod/aircraft/<id>.ini`, and at least one primary/accredited URL citation.
+  3. Verify every modified aircraft has a dossier in `docs/research/<prefix>/<id>.md` with the authoritative Shields.io status badge on line 3 (`2da44e` green for `HISTORICAL_VERIFIED`, `d29922` yellow for `AUTHENTIC_FLAGGED`, with zero redundant `- **Verification Status:**` bullet and mandatory `- **Status Notes:**` on `AUTHENTIC_FLAGGED`), all four required metadata fields, all five exact canonical H2 headings in order (`## Weapon IOC / FOC Reconciliation`, `## Hardpoint Mapping`, `## Loadout Audit`, `## Primary & Accredited Sources`, `## In-Game Verification`), exact column headers and row counts across all three tables, strict per-row `Loadout Audit` keys, date gates (`YYYY` or `-`), and verdicts (`HISTORICAL_VERIFIED`, `AUTHENTIC_FLAGGED`, or `REMOVED`) synced with `AvailableLoadouts`, and numbered Markdown-link citations with zero bare URLs.
   4. Enforce documentation hygiene: zero Tier 4 Wikipedia URLs in dossiers or `docs/ASSET_GAPS.md`, zero internal option-letter/number shorthand in tracked docs or INI files, and zero hard-coded local Steam paths in public docs.
   5. Verify `docs/VERIFICATION_MATRIX.md` is synchronized with `mod/aircraft/*.ini` and `docs/research/*/*.md` (regenerated deterministically via `scripts/update_verification_matrix.ps1`).
   6. Verify `mod/preview.jpg` is `< 1,000,000` bytes (when present) and `mod/` contains no `.git`, build, or temporary artifacts.

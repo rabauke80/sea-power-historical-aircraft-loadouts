@@ -137,6 +137,7 @@ foreach ($f in $modAcFiles) {
   # 5a. Validate INI structure, rack tags, loadout keys, and munitions
   $lines = Get-Content $f.FullName -Encoding UTF8
   $dateBasedKeys = @{}
+  $loadoutDates = @{}
   $rackTags = @{}
   $sectionNames = @{}
   $modLoadoutList = New-Object System.Collections.Generic.List[string]
@@ -151,7 +152,8 @@ foreach ($f in $modAcFiles) {
       $dateBasedKeys[$Matches[1].ToLower()] = $true
       $modDateGated = $true
     }
-    if ($clean -match '^LoadoutDate_[A-Za-z0-9_\-]+\s*=') {
+    if ($clean -match '^LoadoutDate_([A-Za-z0-9_\-]+)\s*=\s*(\d{4})') {
+      $loadoutDates[$Matches[1].ToLower()] = $Matches[2]
       $modDateGated = $true
     }
     if ($clean -match '^([A-Za-z0-9_\-]+)Positions\s*=') {
@@ -273,12 +275,12 @@ foreach ($f in $modAcFiles) {
       $errors.Add("Dossier docs/research/$prefix/$acId.md missing required metadata '- **Mod Override File:** ``mod/aircraft/$acId.ini``'")
     }
 
-    # Required canonical section headings in order
+    # Required exact canonical H2 section headings in order (no parenthetical drift)
     $lastPos = -1
     foreach ($hdr in $requiredHeadings) {
-      $m = [regex]::Match($dossierRaw, '(?m)^' + [regex]::Escape($hdr) + '\b')
+      $m = [regex]::Match($dossierRaw, '(?m)^' + [regex]::Escape($hdr) + '\r?$')
       if (-not $m.Success) {
-        $errors.Add("Dossier docs/research/$prefix/$acId.md missing required heading '$hdr'")
+        $errors.Add("Dossier docs/research/$prefix/$acId.md missing exact required heading '$hdr'")
       } else {
         if ($m.Index -lt $lastPos) {
           $errors.Add("Dossier docs/research/$prefix/$acId.md heading '$hdr' is out of canonical section order")
@@ -287,19 +289,148 @@ foreach ($f in $modAcFiles) {
       }
     }
 
-    # Required 4-column Hardpoint Mapping table
-    $expectedHpCol = 'Supported Racks / Stores in `mod/aircraft/' + $acId + '.ini`'
-    if ($dossierRaw -notmatch '(?m)^\|\s*Sea Power Station\s*\|') {
-      $errors.Add("Dossier docs/research/$prefix/$acId.md missing required '| Sea Power Station |' Hardpoint Mapping table")
-    } elseif ($dossierRaw -notmatch ([regex]::Escape($expectedHpCol))) {
-      $errors.Add("Dossier docs/research/$prefix/$acId.md Hardpoint Mapping 4th column should reference '$expectedHpCol'")
+    # Helper: extract body of an H2 section
+    $getSectionBody = {
+      param([string]$raw, [string]$heading)
+      $sm = [regex]::Match($raw, '(?ms)^' + [regex]::Escape($heading) + '\r?\n(.*?)(^## |\z)')
+      if ($sm.Success) { return $sm.Groups[1].Value }
+      return ""
     }
 
-    # Must cite at least one external URL under Primary & Accredited Sources
-    $srcMatch = [regex]::Match($dossierRaw, '(?ms)^## Primary & Accredited Sources\b(.*?)(^## |\z)')
-    if ($srcMatch.Success) {
-      if ($srcMatch.Groups[1].Value -notmatch 'https?://') {
-        $errors.Add("Dossier docs/research/$prefix/$acId.md has no source URL under '## Primary & Accredited Sources'")
+    # Helper: split a Markdown table row on unescaped pipe characters
+    $splitMdRow = {
+      param([string]$row)
+      $t = $row.Trim()
+      if ($t.StartsWith('|')) { $t = $t.Substring(1) }
+      if ($t.EndsWith('|')) { $t = $t.Substring(0, $t.Length - 1) }
+      return @([regex]::Split($t, '(?<!\\)\|') | ForEach-Object { $_.Trim() })
+    }
+
+    # Table 1: Exact 5-column Weapon IOC / FOC Reconciliation table
+    $expectedT1Header = '| Chain / Gate | Vanilla Setting | Modded Setting | Vanilla IOCDate / FOCDate | Historical Basis |'
+    $t1Body = & $getSectionBody $dossierRaw '## Weapon IOC / FOC Reconciliation'
+    if ($t1Body -ne "") {
+      if ($t1Body -notmatch ('(?m)^' + [regex]::Escape($expectedT1Header) + '\r?$')) {
+        $errors.Add("Dossier docs/research/$prefix/$acId.md missing exact Table 1 header: $expectedT1Header")
+      } else {
+        $t1Rows = 0
+        foreach ($tl in ($t1Body -split "`r?`n")) {
+          if ($tl -notmatch '^\|') { continue }
+          if ($tl.Trim() -eq $expectedT1Header -or $tl -match '^\|\s*:?---') { continue }
+          $cols = & $splitMdRow $tl
+          if ($cols.Count -ne 5) {
+            $errors.Add("Dossier docs/research/$prefix/$acId.md Table 1 row has $($cols.Count) columns (expected 5): $tl")
+          }
+          $t1Rows++
+        }
+        if ($t1Rows -eq 0) {
+          $errors.Add("Dossier docs/research/$prefix/$acId.md Table 1 has 0 data rows")
+        }
+      }
+    }
+
+    # Table 2: Exact 4-column Hardpoint Mapping table
+    $expectedT2Header = '| Sea Power Station | Real Station | Position | Supported Racks / Stores in `mod/aircraft/' + $acId + '.ini` |'
+    $t2Body = & $getSectionBody $dossierRaw '## Hardpoint Mapping'
+    if ($t2Body -ne "") {
+      if ($t2Body -notmatch ('(?m)^' + [regex]::Escape($expectedT2Header) + '\r?$')) {
+        $errors.Add("Dossier docs/research/$prefix/$acId.md missing exact Table 2 header: $expectedT2Header")
+      } else {
+        $t2Rows = 0
+        foreach ($tl in ($t2Body -split "`r?`n")) {
+          if ($tl -notmatch '^\|') { continue }
+          if ($tl.Trim() -eq $expectedT2Header -or $tl -match '^\|\s*:?---') { continue }
+          $cols = & $splitMdRow $tl
+          if ($cols.Count -ne 4) {
+            $errors.Add("Dossier docs/research/$prefix/$acId.md Table 2 row has $($cols.Count) columns (expected 4): $tl")
+          }
+          $t2Rows++
+        }
+        if ($t2Rows -eq 0) {
+          $errors.Add("Dossier docs/research/$prefix/$acId.md Table 2 has 0 data rows")
+        }
+      }
+    }
+
+    # Table 3: Exact 6-column Loadout Audit table (1 row per key, strict Date Gate & Verdict tags)
+    $expectedT3Header = '| Loadout Key | Date Gate | Vanilla Stores | Modded Stores | Verdict | Historical Basis |'
+    $t3Body = & $getSectionBody $dossierRaw '## Loadout Audit'
+    if ($t3Body -ne "") {
+      if ($t3Body -notmatch ('(?m)^' + [regex]::Escape($expectedT3Header) + '\r?$')) {
+        $errors.Add("Dossier docs/research/$prefix/$acId.md missing exact Table 3 header: $expectedT3Header")
+      } else {
+        $t3Rows = 0
+        $auditedKeys = @{}
+        foreach ($tl in ($t3Body -split "`r?`n")) {
+          if ($tl -notmatch '^\|') { continue }
+          if ($tl.Trim() -eq $expectedT3Header -or $tl -match '^\|\s*:?---') { continue }
+          $cols = & $splitMdRow $tl
+          if ($cols.Count -ne 6) {
+            $errors.Add("Dossier docs/research/$prefix/$acId.md Table 3 row has $($cols.Count) columns (expected 6): $tl")
+            continue
+          }
+          $t3Rows++
+          $lkCell = $cols[0]
+          $dgCell = $cols[1]
+          $vdCell = $cols[4]
+          $hbCell = $cols[5]
+
+          $lkKey = ""
+          if ($lkCell -notmatch '^`([A-Za-z0-9_\-]+)`$') {
+            $errors.Add("Dossier docs/research/$prefix/$acId.md Table 3 Loadout Key must be a single backticked key (found '$lkCell')")
+          } else {
+            $lkKey = $Matches[1].ToLower()
+            if ($auditedKeys.ContainsKey($lkKey)) {
+              $errors.Add("Dossier docs/research/$prefix/$acId.md Table 3 has duplicate Loadout Key '$($Matches[1])'")
+            } else {
+              $auditedKeys[$lkKey] = $vdCell
+            }
+          }
+
+          if ($dgCell -notmatch '^(\d{4}|-)$') {
+            $errors.Add("Dossier docs/research/$prefix/$acId.md Table 3 Date Gate for $lkCell must be YYYY or '-' (found '$dgCell')")
+          } elseif ($lkKey -ne "" -and $vdCell -ne '`REMOVED`') {
+            $expectedDgCell = if ($loadoutDates.ContainsKey($lkKey)) { $loadoutDates[$lkKey] } else { "-" }
+            if ($dgCell -ne $expectedDgCell) {
+              $errors.Add("Dossier docs/research/$prefix/$acId.md Table 3 Date Gate for $lkCell is '$dgCell', but mod/aircraft/$acId.ini has '$expectedDgCell'")
+            }
+          }
+
+          if ($vdCell -notmatch '^`(HISTORICAL_VERIFIED|AUTHENTIC_FLAGGED|REMOVED)`$') {
+            $errors.Add("Dossier docs/research/$prefix/$acId.md Table 3 Verdict for $lkCell must be strictly HISTORICAL_VERIFIED, AUTHENTIC_FLAGGED, or REMOVED (found '$vdCell')")
+          } else {
+            $rowVerdict = $Matches[1]
+            if ($dossierStatus -eq "HISTORICAL_VERIFIED" -and $rowVerdict -eq "AUTHENTIC_FLAGGED") {
+              $errors.Add("Dossier docs/research/$prefix/$acId.md has HISTORICAL_VERIFIED badge but Table 3 row $lkCell is AUTHENTIC_FLAGGED")
+            }
+          }
+
+          if ([string]::IsNullOrWhiteSpace($hbCell)) {
+            $errors.Add("Dossier docs/research/$prefix/$acId.md Table 3 row $lkCell has empty Historical Basis")
+          }
+        }
+        if ($t3Rows -eq 0) {
+          $errors.Add("Dossier docs/research/$prefix/$acId.md Table 3 has 0 data rows")
+        }
+        foreach ($activeKey in $modLoadoutList) {
+          $akLower = $activeKey.ToLower()
+          if (-not $auditedKeys.ContainsKey($akLower)) {
+            $errors.Add("Dossier docs/research/$prefix/$acId.md Table 3 missing active AvailableLoadouts key '$activeKey'")
+          } elseif ($auditedKeys[$akLower] -eq '`REMOVED`') {
+            $errors.Add("Dossier docs/research/$prefix/$acId.md Table 3 marks active AvailableLoadouts key '$activeKey' as REMOVED")
+          }
+        }
+      }
+    }
+
+    # Numbered Markdown-link citations under Primary & Accredited Sources (zero bare URLs)
+    $srcBody = & $getSectionBody $dossierRaw '## Primary & Accredited Sources'
+    if ($srcBody -ne "") {
+      if ($srcBody -notmatch '(?m)^\d+\.\s+.*\[[^\]]+\]\(https?://[^\)]+\)') {
+        $errors.Add("Dossier docs/research/$prefix/$acId.md must contain numbered Markdown-link citations under '## Primary & Accredited Sources'")
+      }
+      if ($srcBody -match '(?<!\()https?://') {
+        $errors.Add("Dossier docs/research/$prefix/$acId.md has bare URL(s) under '## Primary & Accredited Sources' (wrap all URLs in Markdown links [Title](https://...))")
       }
     }
 
