@@ -1,10 +1,10 @@
 # Research Dossier: `usn_f-14a` (Grumman F-14A Tomcat)
 
-- **Sea Power File:** `mod/aircraft/usn_f-14a.ini` (full-file override; non-loadout sections preserved verbatim from Sea Power v0.9.3 Build 261116)
-- **Service Era (USN):** September 1974 (first operational deployment, VF-1/VF-2 aboard USS Enterprise CVN-65) through 1990s Cold War/post-Cold War transition
-- **Overall Verification Status:**
-  - **1974-1985:** `HISTORICAL_VERIFIED`
-  - **1986+:** `AUTHENTIC_FLAGGED` (vanilla asset gap: `AIM-54C` does not exist in Sea Power v0.9.3's 471 vanilla munitions; `usn_aim-54a` retained under the vanilla-munitions-only policy and logged in `docs/ASSET_GAPS.md`)
+- **Sea Power Aircraft ID:** `usn_f-14a` (`original/aircraft/usn_f-14a.ini`, v0.9.3 Build 261116)
+- **Squadron Service Window:** `ServiceDate=1975|1991` (`original/aircraft/usn_f-14a_squadrons.ini`; first operational USN deployment September 1974, VF-1/VF-2 aboard USS *Enterprise* CVN-65)
+- **Modeled Variant:** Grumman F-14A Tomcat (`AN/AWG-9` radar, `TCS`, `AircraftRWR`, `AircraftDECM_Med`, internal 20mm `M61A1` Vulcan cannon with 675 rounds, 8 primary weapon stations)
+- **Verification Status:** `AUTHENTIC_FLAGGED` (`HISTORICAL_VERIFIED` for 1974–1985; `AUTHENTIC_FLAGGED` for 1986+ because `AIM-54C` does not exist in Sea Power v0.9.3's 471 vanilla munitions — `usn_aim-54a` retained under the vanilla-munitions-only policy and logged in `docs/ASSET_GAPS.md`)
+- **Mod Override File:** `mod/aircraft/usn_f-14a.ini`
 
 ## Weapon IOC / FOC Reconciliation (`DateBased_*` vs. Vanilla `ammunition/*.ini`)
 
@@ -25,7 +25,7 @@ Sea Power displays per-munition `IOCDate` (low-availability / early service) and
 
 Per `NAVEDTRA 14024` / `NAVEDTRA 14313` (F-14 Missile Control System, Fig. 15-4), `NAVAIR 01-F14AAD-1` NATOPS, and `NAVAIR 00-110AF14-1` SAC, the F-14A has 8 primary external/semi-submerged weapon stations (1A/1B, 2, 3, 4, 5, 6, 7, 8A/8B), maximum carrier landing (trap) weight **54,000 lb**, and an internal M61A1 20mm Vulcan cannon (675 rounds).
 
-| Sea Power Station | Real F-14A Station | Position | Supported Racks / Stores in `mod\aircraft\usn_f-14a.ini` |
+| Sea Power Station | Real F-14A Station | Position | Supported Racks / Stores in `mod/aircraft/usn_f-14a.ini` |
 |---|---|---|---|
 | `WeaponSystem1` `Station1` | Station 1A | Left Wing Glove Outer Rail | `DateBased_Sidewinder` (`AIM-9` only) |
 | `WeaponSystem1` `Station2` | Station 8A | Right Wing Glove Outer Rail | `DateBased_Sidewinder` (`AIM-9` only) |

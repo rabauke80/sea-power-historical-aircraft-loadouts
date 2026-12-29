@@ -94,12 +94,7 @@ Direct file inspection already surfaced minor vanilla inconsistencies that shoul
 
 ### Source Hierarchy (Strict Order of Precedence)
 
-| Tier | Source Class | Examples | Permissible Use |
-|---|---|---|---|
-| **Tier 1 (Primary Official)** | Operator flight, weapons, and tactical manuals; official government/military archives | USN NATOPS (`NAVAIR 01-*`), USAF `-1` / `-34-1-1` Tactical Manuals, RN/RAF AP manuals, SAC/TAC/USAFE Standard Conventional Load (SCL) tables, Soviet RLE/armament manuals, declassified DoD/MoD/CIA/DIA reports, official war diaries | Authoritative proof for `HISTORICAL_VERIFIED` |
-| **Tier 2 (Primary Visual & Documentary)** | Dated archival combat/operational photography with identified unit, location, and date; official squadron histories and cruise books | National Archives (NARA), IWM, Defense Visual Information Distribution Service (DVIDS), Navy History and Heritage Command (NHHC), verified cruise books | Confirms actual operational carriage and station symmetry; pairs with Tier 1 for `HISTORICAL_VERIFIED` |
-| **Tier 3 (Authoritative Secondary)** | Peer-reviewed or defense-historian monographs citing primary archives | Norman Friedman, Yefim Gordon / Dmitriy Komissarov (Soviet aircraft), Tony Holmes / Osprey Combat Aircraft (where citing primary logs), Jane's All the World's Aircraft (contemporaneous annual editions), Royal Navy Falklands official histories | Acceptable for `HISTORICAL_VERIFIED` when cross-corroborated by >=2 independent Tier 3 sources or a Tier 1/2 source; single-source Tier 3 claims without primary citation are flagged `AUTHENTIC_FLAGGED` |
-| **Tier 4 (Disallowed as Sole Evidence)** | Wikipedia, forums, other video game wikis (DCS, War Thunder, CMO), AI summaries, unattributed blogs | Wikipedia articles, Reddit posts, unsourced modeling threads | **Never cited as proof.** May only be used as a discovery index to locate Tier 1–3 primary references. |
+The canonical four-tier citation hierarchy (Tier 1 Primary Official Manuals/Archives, Tier 2 Primary Visual & Documentary / Official Historical Commands, Tier 3 Corroborated Authoritative Secondary Monographs & Reference Works, Tier 4 Disallowed as Sole Evidence) is maintained in [`docs/SOURCES.md`](docs/SOURCES.md). Every dossier and `docs/ASSET_GAPS.md` entry must cite Tier 1–3 sources only (never Wikipedia, forums, or other game wikis).
 
 ### Four-State Classification Framework
 
@@ -126,11 +121,11 @@ Before any aircraft `.ini` file is edited, a structured **Finding / Verdict / Pr
 ```markdown
 # Research Dossier: `<aircraft_id>` (<Official Designation & Operator>)
 
-- **Sea Power Aircraft ID:** `<aircraft_id>` (`original\aircraft\<aircraft_id>.ini`, v0.9.3 Build 261116)
-- **Squadron Service Window:** `<YYYY|YYYY>` (`original\aircraft\<aircraft_id>_squadrons.ini`)
+- **Sea Power Aircraft ID:** `<aircraft_id>` (`original/aircraft/<aircraft_id>.ini`, v0.9.3 Build 261116)
+- **Squadron Service Window:** `<YYYY|YYYY>` (`original/aircraft/<aircraft_id>_squadrons.ini`)
 - **Modeled Variant:** <exact block/mark, radar/sensors, guns, external stations>
 - **Verification Status:** `HISTORICAL_VERIFIED` | `AUTHENTIC_FLAGGED`
-- **Mod Override File:** `mod\aircraft\<aircraft_id>.ini`
+- **Mod Override File:** `mod/aircraft/<aircraft_id>.ini`
 
 ## Weapon IOC / FOC Reconciliation (`DateBased_*` & `LoadoutDate_*` vs. Vanilla `ammunition/*.ini`)
 
@@ -141,7 +136,7 @@ Before any aircraft `.ini` file is edited, a structured **Finding / Verdict / Pr
 
 <Summary of station ratings, max external stores, takeoff/trap weight limits, and wiring/plumbing rules with primary source citation.>
 
-| Sea Power Station | Real <Aircraft> Station | Position | Supported Racks / Stores in `mod\aircraft\<aircraft_id>.ini` |
+| Sea Power Station | Real <Aircraft> Station | Position | Supported Racks / Stores in `mod/aircraft/<aircraft_id>.ini` |
 |---|---|---|---|
 | `Station1` | <Real station ID> | <Physical position> | <Racks / stores or Unused rationale> |
 
@@ -227,34 +222,35 @@ Remote repository: [https://github.com/rabauke80/sea-power-historical-aircraft-l
 
 ```text
 <repo-root>/
-├── MOD_CONCEPT.md                  # Living architectural & historical specification (this file)
-├── README.md                       # Public overview, installation, load order, and citation policy
-├── CHANGELOG.md                    # Release history keyed to mod version & Sea Power build
-├── LICENSE                         # Apache-2.0 (applies to original loadout edits, dossiers & scripts; base-game Sea Power INI data remains Triassic Games / MicroProse IP)
+├── MOD_CONCEPT.md                       # Living architectural & historical specification (this file)
+├── README.md                            # Public overview, installation, load order, and citation policy
+├── CHANGELOG.md                         # (planned for v1.0 release) Release history keyed to mod version & Sea Power build
+├── LICENSE                              # Apache-2.0 (applies to original loadout edits, dossiers & scripts; base-game Sea Power INI data remains Triassic Games / MicroProse IP)
 ├── docs/
-│   ├── PHASE0_SPIKE.md             # Empirical Phase 0 override architecture decision record
-│   ├── VERIFICATION_MATRIX.md      # Master 143-aircraft status tracker (tier, flags, build tested)
-│   ├── ASSET_GAPS.md               # Documented historical weapons absent from vanilla 471 munitions
-│   ├── SOURCES.md                  # Master bibliography with full URLs / archival identifiers
+│   ├── PHASE0_SPIKE.md                  # Empirical Phase 0 override architecture decision record
+│   ├── VERIFICATION_MATRIX.md           # Deterministic 143-aircraft status tracker (generated via scripts/update_verification_matrix.ps1)
+│   ├── ASSET_GAPS.md                    # Documented historical weapons absent from vanilla 471 munitions
+│   ├── SOURCES.md                       # Canonical Source Tier Hierarchy, platform references, and dossier index
 │   └── research/
-│       ├── usn/                    # Per-aircraft dossiers (e.g., usn_f-14a.md)
+│       ├── usn/                         # Per-aircraft dossiers (e.g., usn_f-14a.md)
 │       ├── usaf/
 │       ├── usmc/
 │       ├── rn/
 │       ├── raf/
 │       ├── ara/
 │       ├── wp/
-│       └── ...                     # Remaining faction folders matching vanilla prefixes
-├── mod/                            # Clean, self-contained Steam Workshop payload ONLY
-│   ├── _info.ini                   # Official metadata + [Compatibility] ApproximateVersion=0.9.3
-│   ├── preview.jpg                 # < 1 MB square Workshop thumbnail
-│   └── aircraft/                   # Full-file INI overrides mirroring original/aircraft/ (loadout sections only edited)
-├── workshop/
-│   ├── description.bbcode          # Steam Workshop BBCode description (linking GitHub & citations)
-│   └── changenote.txt              # Concise plain-ASCII note for in-game Create Mod uploader
+│       └── ...                          # Remaining faction folders matching vanilla prefixes
+├── mod/                                 # Clean, self-contained Steam Workshop payload ONLY
+│   ├── _info.ini                        # Official metadata + [Compatibility] ApproximateVersion=0.9.3
+│   ├── preview.jpg                      # (planned for v1.0 release) < 1 MB square Workshop thumbnail
+│   └── aircraft/                        # Full-file INI overrides mirroring original/aircraft/ (loadout sections only edited)
+├── workshop/                            # (planned for v1.0 release)
+│   ├── description.bbcode               # Steam Workshop BBCode description (linking GitHub & citations)
+│   └── changenote.txt                   # Concise plain-ASCII note for in-game Create Mod uploader
 └── scripts/
-    ├── validate_mod.ps1            # Automated syntax, station/offset, ammo-ref & citation checks
-    └── sync_to_game.ps1            # Copies ONLY mod/ to StreamingAssets/rubbeldiekatz_historical_aircraft_loadouts/ (never touches original/)
+    ├── validate_mod.ps1                 # Automated INI, ammo-ref, dossier schema, Tier 4 link & matrix sync checks
+    ├── update_verification_matrix.ps1   # Deterministic generator for docs/VERIFICATION_MATRIX.md from vanilla + mod files
+    └── sync_to_game.ps1                 # Copies ONLY mod/ to StreamingAssets/rubbeldiekatz_historical_aircraft_loadouts/ (never touches original/)
 ```
 
 ### `_info.ini` Metadata
@@ -275,13 +271,13 @@ ApproximateVersion=0.9.3
 
 ### Git Workflow & Quality Gates
 - **Branching & commits:** Verified, validated aircraft overrides and their research dossiers are committed per aircraft (or tightly coupled variant family, such as `wp_su-24a` + `wp_su-24m`) directly to `main` (or via short-lived batch branches for larger faction passes), pairing `docs/research/<prefix>/<id>.md` with `mod/aircraft/<id>.ini` so every INI line has traceable provenance in Git history.
-- **Automated pre-release validation (`validate_mod.ps1`):**
-  1. Verify every referenced ammunition ID exists in `original\ammunition\*.ini`.
-  2. Verify every `|<RackTag>` offset exists as `<RackTag>Positions` in the target aircraft's `[WeaponSystemN]`.
-  3. Verify every key in `AvailableLoadouts` has a matching `[WeaponSystemN<Key>]` section and a localized entry in `loadout_names.ini`.
-  4. Verify no vanilla mission/campaign `FlightDeck_ReadyUpTask` or `AllowedLoadouts` key was broken.
-  5. Verify every modified aircraft has a completed dossier in `docs/research/<prefix>/<id>.md` containing the required `## Hardpoint Mapping` table (`| Sea Power Station |`), zero uncited claims, and every `AUTHENTIC_FLAGGED` item explicitly documented.
-  6. Verify `mod/preview.jpg` is `< 1,000,000` bytes and `mod/` contains no `.git`, build, or temporary artifacts.
+- **Automated pre-release validation (`scripts/validate_mod.ps1` & `scripts/update_verification_matrix.ps1`):**
+  1. Verify every referenced ammunition ID exists in `original/ammunition/*.ini` and every `|<RackTag>` offset exists as `<RackTag>Positions` in the target aircraft INI.
+  2. Verify every key in `AvailableLoadouts` exists in vanilla `loadout_names.ini` and has a matching `[WeaponSystemN<Key>]` section.
+  3. Verify every modified aircraft has a dossier in `docs/research/<prefix>/<id>.md` with all five required metadata fields, all five canonical section headings in order (`Weapon IOC / FOC Reconciliation`, `Hardpoint Mapping`, `Loadout Audit`, `Primary & Accredited Sources`, `In-Game Verification`), a valid `| Sea Power Station |` table referencing `mod/aircraft/<id>.ini`, and at least one primary/accredited URL citation.
+  4. Enforce documentation hygiene: zero Tier 4 Wikipedia URLs in dossiers or `docs/ASSET_GAPS.md`, zero internal option-letter/number shorthand in tracked docs or INI files, and zero hard-coded local Steam paths in public docs.
+  5. Verify `docs/VERIFICATION_MATRIX.md` is synchronized with `mod/aircraft/*.ini` and `docs/research/*/*.md` (regenerated deterministically via `scripts/update_verification_matrix.ps1`).
+  6. Verify `mod/preview.jpg` is `< 1,000,000` bytes (when present) and `mod/` contains no `.git`, build, or temporary artifacts.
 - **In-game visual & functional QA:** Inspect each modified aircraft in Unit Reference / Mission Editor / Flight Deck UI across:
   1. **Both underside AND front/side-quarter 3D angles** to catch clipping, stray racks, or floating pylon air gaps (`SubModelsToHide` regressions).
   2. **`DateBased_*` hover tooltips (`*` suffix)** and `(YYYY)` `LoadoutDate_*` tags across scenario dates.
@@ -319,15 +315,4 @@ ApproximateVersion=0.9.3
 
 ## Source & Verification Disclosure
 
-- **Local Sea Power v0.9.3 (Build 261116) files inspected (read-only):** `changelog.txt`, `StreamingAssets\original\_info.ini`, `StreamingAssets\original\language_en\loadout_names.ini`, `StreamingAssets\original\language_en\aircraft_names.ini`, `StreamingAssets\original\aircraft\*.ini` (programmatic audit of all 143 vanilla aircraft plus direct inspection of `usn_f-14a.ini`, `usn_a-6e.ini`, `rn_frs1.ini`, `usn_sh-3h.ini`, `usaf_b-52g.ini`, `raf_victor_k2.ini`), `StreamingAssets\original\ammunition\*.ini` (count and `SupplyCategory` audit of all 471 files plus inspection of `usn_tank_267_f-14.ini` and `usn_agm-84a.ini`), `StreamingAssets\original\vessels\usn_cvn_nimitz.ini`, and `StreamingAssets\original\missions\*.ini` (loadout reference scan).
-- **External official & community sources cited:**
-  - Valve — [Steam Subscriber Agreement (Sections 6.A & 6.B)](https://store.steampowered.com/agreement)
-  - Valve — [Steam Online Conduct](https://store.steampowered.com/online_conduct/)
-  - Valve — [Rules and Guidelines For Steam: Discussions, Reviews, and User Generated Content](https://help.steampowered.com/en/faqs/view/6862-8119-C23E-EA7B) (English support page returned title-only on direct fetch; substantive UGC clauses were cross-verified via Valve's German/French mirrors and the Steam Online Conduct page.)
-  - Valve — [Steamworks Documentation: Steam Workshop](https://partner.steamgames.com/doc/features/workshop)
-  - Valve — [Steam Support: User-Generated Content Approval](https://help.steampowered.com/en/wizard/HelpWithUGCSubmission/)
-  - Triassic Games — [Sea Power EA Manual (Mod Manager & Steam Workshop sections, excerpted via Steam CDN)](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1286220/manuals/9d1acaf69b93dc4b95044ce5894476713ea1bb0e/SeaPower_Manual_en003.pdf?t=1773348754)
-  - Triassic Games — [How to set game version compatibility for your mods (`_info.ini`)](https://steamcommunity.com/app/1286220/discussions/3/592904149587412154/)
-  - Triassic Games — [Sea Power v0.9.0 Release Notes (File Layers & Weapon Rotation)](https://store.steampowered.com/news/app/1286220/view/671759271402144728)
-  - Triassic Games — [Sea Power Steam Workshop Policy Update (Dec 21, 2026)](https://steamcommunity.com/app/1286220/eventcomments/358763165797853042) and coverage via [Console & PC Gaming](https://consolepcgaming.com/sea-power-workshop-dll-mods-will-need-public-source-code-starting-jan-1/) (Direct fetch of the Steam announcement detail endpoint failed; policy details verified from the Steam store news preview, event thread, and CPG report.)
-  - Community Reference — [Sea Power Kitbashing Guide (INI meta-commands `#!alias`, `#!copy`, `#!prepend`, `#!extend` and station offsets)](https://steamcommunity.com/sharedfiles/filedetails/?id=3369747503)
+All locally inspected Sea Power v0.9.3 (Build 261116) files, Steam Workshop policy citations, and modding documentation URLs are maintained centrally in [`docs/SOURCES.md`](docs/SOURCES.md). Per-aircraft historical citations live inside each aircraft's dossier under `docs/research/`.

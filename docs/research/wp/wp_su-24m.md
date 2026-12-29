@@ -1,17 +1,17 @@
 # Research Dossier: `wp_su-24m` (Sukhoi Su-24M Fencer-D)
 
-- **Sea Power Aircraft ID:** `wp_su-24m` (`original\aircraft\wp_su-24m.ini`, v0.9.3 Build 261116)
-- **Squadron Service Window:** `ServiceDate=1979` (`original\aircraft\wp_su-24m_squadrons.ini`; prototype T6M-22 tested 1976, T6M-8M first flight 24 July 1977, State Joint Trials Dec 1976–May 1981, first serial Su-24M Izdeliye 44 built at Novosibirsk summer 1979, first troop deliveries June 1981 to 760th IISAP Lipetsk, formal Soviet Government acceptance Decree 22 June 1983)
+- **Sea Power Aircraft ID:** `wp_su-24m` (`original/aircraft/wp_su-24m.ini`, v0.9.3 Build 261116)
+- **Squadron Service Window:** `ServiceDate=1979` (`original/aircraft/wp_su-24m_squadrons.ini`; prototype T6M-22 tested 1976, T6M-8M first flight 24 July 1977, State Joint Trials Dec 1976–May 1981, first serial Su-24M Izdeliye 44 built at Novosibirsk summer 1979, first troop deliveries June 1981 to 760th IISAP Lipetsk, formal Soviet Government acceptance Decree 22 June 1983)
 - **Modeled Variant:** Sukhoi Su-24M (Izdeliye 44 / Fencer-D) all-weather frontline strike bomber (`PNS-24M Tigr` navigation-attack system, `Kaira-24` laser-TV sighting/designation system, `Orion-A` radar, `SPO-15` RWR, probe-and-drogue aerial refueling, internal `GSh-6-23M` 23 mm cannon with 500 rounds, 8 external weapon stations)
 - **Verification Status:** `HISTORICAL_VERIFIED` (1982+ operational service through formal 1983 acceptance onward; narrow 1979–1981 early-production `R-60` vs. vanilla `wp_aa-8` `R-60MK` catalog gap documented below and in `docs/ASSET_GAPS.md`)
-- **Mod Override File:** `mod\aircraft\wp_su-24m.ini`
+- **Mod Override File:** `mod/aircraft/wp_su-24m.ini`
 
 ## Weapon IOC / FOC Reconciliation (`LoadoutDate_*` vs. Vanilla `ammunition/*.ini`)
 
 | Loadout / Munition | Vanilla Date Gate | Modded Date Gate | Vanilla Munition `IOCDate` / `FOCDate` | Primary Historical Basis |
 |---|---|---|---|---|
 | `StrikePrecision` (`3x wp_as-14a` Kh-29L + `2x wp_aa-8`) | None | **`LoadoutDate_StrikePrecision=1980`** | `wp_as-14a`: unset (always available); `wp_aa-8`: unset / **`FOCDate=1982`** | `Kh-29L` accepted into Soviet Air Force service in **1980** ([929th GLITs MO History](https://niivvs.narod.ru/history10.html); [Pervov, Domestic Missile Weapons](https://litresp.ru/chitat/ru/%D0%9F/pervov-mihail/otechestvennoe-raketnoe-oruzhie/13)). |
-| `AntiShip` (`3x wp_as-14b` Kh-29T + `2x wp_aa-8`) | None | **`LoadoutDate_AntiShip=1980`** | `wp_as-14b`: unset (always available); `wp_aa-8`: unset / `FOCDate=1982` | `Kh-29T` accepted into Soviet Air Force service in **1980** ([929th GLITs MO History](https://niivvs.narod.ru/history10.html); [Russian Wikipedia Kh-29](https://ru.wikipedia.org/wiki/%D0%A5-29)). |
+| `AntiShip` (`3x wp_as-14b` Kh-29T + `2x wp_aa-8`) | None | **`LoadoutDate_AntiShip=1980`** | `wp_as-14b`: unset (always available); `wp_aa-8`: unset / `FOCDate=1982` | `Kh-29T` accepted into Soviet Air Force service in **1980** ([929th GLITs MO History](https://niivvs.narod.ru/history10.html); [Pervov, Domestic Missile Weapons](https://litresp.ru/chitat/ru/%D0%9F/pervov-mihail/otechestvennoe-raketnoe-oruzhie/13)). |
 | `AntiShipPrecision` (`2x wp_as-13` Kh-59 + `wp_apk-9` + `2x wp_aa-8`) | None | **`LoadoutDate_AntiShipPrecision=1980`** | `wp_as-13`: unset (always available); `wp_apk-9`: container | `Kh-59 Ovod` (`Izdeliye D-9`) with `APK-8`/`APK-9` datalink pod accepted **1980** (some sources 1981; State Prize 1984); `Su-24M` was the sole Soviet carrier ([Markovskiy and Perov, Soviet Air-to-Surface Missiles](https://ukr.bulletpicker.com/pdf/%D0%A1%D0%BE%D0%B2%D0%B5%D1%82%D1%81%D0%BA%D0%B8%D1%85%20%D0%90%D0%B2%D0%B8%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D1%8B%D0%B5%20%D0%A0%D0%B0%D0%BA%D0%B5%D1%82%D1%8B%20%D0%92%D0%BE%D0%B7%D0%B4%D1%83%D1%85-%D0%B7%D0%B5%D0%BC%D0%BB%D1%8F.pdf); [Project Orlan Kh-59](https://projectorlan.com/articles/kh-59.html)). `Default` remains ungated to preserve vanilla mission `Northern Vigil.ini` (dated 1 June 1988). |
 | `SEAD` (`2x wp_as-11` Kh-58 + `wp_fantasmagoria` + `2x wp_aa-8`) | None | **`LoadoutDate_SEAD=1980`** | `wp_as-11`: unset (always available); `wp_fantasmagoria`: container | `Kh-58` accepted **1980** (`Kh-58U` state trials completed **1982**) paired with `L-080/L-081 Fantasmagoria` ([Markovskiy and Perov](https://ukr.bulletpicker.com/pdf/%D0%A1%D0%BE%D0%B2%D0%B5%D1%82%D1%81%D0%BA%D0%B8%D1%85%20%D0%90%D0%B2%D0%B8%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D1%8B%D0%B5%20%D0%A0%D0%B0%D0%BA%D0%B5%D1%82%D1%8B%20%D0%92%D0%BE%D0%B7%D0%B4%D1%83%D1%85-%D0%B7%D0%B5%D0%BC%D0%BB%D1%8F.pdf); [Airwar.ru Kh-58U](https://airwar.ru/weapon/avz/x58u.html)). |
 | `AntiShipLongRange` (`3x wp_kab-500l` + `2x PTB-3000` + `2x wp_aa-8`) | None | **None (`1979+`)** | `wp_kab-500l`: unset (always available) | `KAB-500L` accepted **1975**, predating `ServiceDate=1979` ([Airwar.ru Su-24M](https://www.airwar.ru/enc/bomber/su24m.html)). |
@@ -21,7 +21,7 @@
 
 Per Andrey Fomin's monograph ([Fomin 1996, Frontline Bomber Su-24](https://djvu.online/file/cEizQCb8lLOxD)), [Moscow Aviation Institute Su-24M Technical Reference](https://oat.mai.ru/gal_la_2/la20_14/TXT_02.html), [Airwar.ru Su-24M](https://www.airwar.ru/enc/bomber/su24m.html), and [2FLY.KZ Su-24 Armament](https://www.2fly.kz/bombardirovschiki/vooruzhenie-su-24), the Su-24M has empty mass `~21,200–22,300 kg` (Sea Power `EmptyMass=21200.0`), internal fuel `9,800 kg`, maximum takeoff weight `39,700 kg`, maximum external combat payload **`8,000 kg`**, and **8 external stations** (4 underwing including 2 wet fixed inner pylons and 2 swiveling outer pylons rated to `500 kg` each, plus 4 ventral fuselage stations).
 
-| Sea Power Station | Real Su-24M Station | Position | Supported Racks / Stores in `mod\aircraft\wp_su-24m.ini` |
+| Sea Power Station | Real Su-24M Station | Position | Supported Racks / Stores in `mod/aircraft/wp_su-24m.ini` |
 |---|---|---|---|
 | `Station1` | №1 / №2 (center-section pair, wet) | Left Wing Glove Inner (Fixed) | `FT3000` (`PTB-3000`), `AS13` (`Kh-59`), `AS14` (`Kh-29L/T`), `AS11` (`Kh-58`), `FAB1500` (`FAB-1500`), `FAB250MBD3Wing` (`3x FAB-250`), `FAB500TwinWing` (`2x FAB-500`), `BM8InnerTwin` (`2x B-8M1`), `S25TwinWing` (`2x S-25`) |
 | `Station2` | №3 / №4 (lateral fuselage pair) | Left Rear Fuselage Lateral | `FAB250Twin` / single `wp_fab-250`, `FAB500` (`FAB-500`, `KAB-500L`), `RBK500` (`RBK-500`) |
@@ -60,7 +60,7 @@ Vanilla `AvailableLoadouts` had 14 slots; modded `AvailableLoadouts` retains 12 
 | `StrikeHeavy` | `10x FAB-500 M-62` (twin St1/4 + single St2/3/5/6/7/8) | Unchanged | `HISTORICAL_VERIFIED`. Exact documented `10x FAB-500 M-62` configuration ([Airwar.ru Su-24M](https://www.airwar.ru/enc/bomber/su24m.html); [Oruzhie.info Su-24M](http://oruzhie.info/voennye-samolety/144-su-24)). |
 | `StrikeDemo` | `3x FAB-1500 M-54` (St1/4/5) + `2x R-60MK` (St7/8) | Unchanged | `HISTORICAL_VERIFIED`. Exact documented `3x FAB-1500` on `BD4-U` (combat-proven in Afghanistan; `AKU58` stays visible to bridge `FAB-1500` to Stations 1 & 4) ([VAUL Afghanistan Su-24](https://vaul.ru/izdatelstvo/letchiki-o-poletakh-rasskazy/su-24-v-afganistane); [Airwar.ru Su-24M](https://www.airwar.ru/enc/bomber/su24m.html)). |
 | `CAS` | `4x B-8M1` (St1/4 twin) + `4x RBK-500` (St2/3/5/6) + `4x R-60MK` (St7/8 `APU-60-2`) | Unchanged | `HISTORICAL_VERIFIED`. Confirmed twin `B-8M1` carriage on inner wings, fuselage `RBK-500`, and twin `APU-60-2`/`P-62` `4x R-60M` ([Moscow Aviation Institute Su-24M](https://oat.mai.ru/gal_la_2/la20_14/TXT_02.html); [Airwar.ru Su-24M](https://www.airwar.ru/enc/bomber/su24m.html)). |
-| `AntiArmor` | `6x S-25` (twin St1/4 + single St7/8) | Unchanged | `HISTORICAL_VERIFIED`. Exact documented `6x O-25` / `S-25` heavy rocket configuration ([Airwar.ru Su-24M](https://www.airwar.ru/enc/bomber/su24m.html); [Russian Wikipedia Su-24](https://ru.wikipedia.org/wiki/%D0%A1%D1%83-24)). |
+| `AntiArmor` | `6x S-25` (twin St1/4 + single St7/8) | Unchanged | `HISTORICAL_VERIFIED`. Exact documented `6x O-25` / `S-25` heavy rocket configuration ([Airwar.ru Su-24M](https://www.airwar.ru/enc/bomber/su24m.html); [Fomin 1996](https://djvu.online/file/cEizQCb8lLOxD)). |
 | `AntiShip` | Mixed `2x Kh-29T` (St1/4) + `3x KAB-500L` (St2/3/6) + `2x R-60MK` (St7/8); **bug: `SalvoFireAmount=wp_fab-500,4`** | **`3x Kh-29T` (St1/4/6) + `2x R-60MK` (St7/8)**; bogus `SalvoFireAmount` removed; **`LoadoutDate_AntiShip=1980`** | `HISTORICAL_VERIFIED`. Replaces unverified mixed TV/LGB load with documented homogeneous `3x Kh-29T` fire-and-forget ASM load used by VVS/AV-MF ([Fomin 1996](https://djvu.online/file/cEizQCb8lLOxD); [Aviaport Kh-29](https://www.aviaport.ru/news/749023/)). |
 | `AntiShipLongRange` | `2x PTB-3000` (St1/4) + `3x KAB-500L` (St2/3/6) + `2x R-60MK` (St7/8) | Unchanged | `HISTORICAL_VERIFIED`. Documented ventral `KAB-500L` carriage with inner-wing drop tanks and self-defense AAMs (`AKU58` stays visible to bridge `PTB-3000` to the wing glove) ([AviaDejaVu Su-24M](https://aviadejavu.ru/Site/Crafts/Craft21191.htm); [Airwar.ru Su-24M](https://www.airwar.ru/enc/bomber/su24m.html)). |
 | `AntiShipPrecision` | `2x Kh-59` (St1/4) + `1x APK-9` (St5) + `2x R-60MK` (St7/8) | Same stores; **`LoadoutDate_AntiShipPrecision=1980`** | `HISTORICAL_VERIFIED`. Exact documented `Kh-59` + `APK-9` standoff load ([Markovskiy and Perov](https://ukr.bulletpicker.com/pdf/%D0%A1%D0%BE%D0%B2%D0%B5%D1%82%D1%81%D0%BA%D0%B8%D1%85%20%D0%90%D0%B2%D0%B8%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D1%8B%D0%B5%20%D0%A0%D0%B0%D0%BA%D0%B5%D1%82%D1%8B%20%D0%92%D0%BE%D0%B7%D0%B4%D1%83%D1%85-%D0%B7%D0%B5%D0%BC%D0%BB%D1%8F.pdf); [Project Orlan Kh-59](https://projectorlan.com/articles/kh-59.html)). |
@@ -70,20 +70,11 @@ Vanilla `AvailableLoadouts` had 14 slots; modded `AvailableLoadouts` retains 12 
 
 ## Vanilla Mission Compatibility Check
 
-- Searched all vanilla `StreamingAssets\original\missions\**\*.ini` files for `wp_su-24m`.
-- Only one mission references `wp_su-24m`: `original\missions\NATO\Northern Vigil.ini` (line 77 `Date=1988,6,1`, line 421 `wp_su-24m=Default,8`).
+- Searched all vanilla `StreamingAssets/original/missions/**/*.ini` files for `wp_su-24m`.
+- Only one mission references `wp_su-24m`: `original/missions/NATO/Northern Vigil.ini` (line 77 `Date=1988,6,1`, line 421 `wp_su-24m=Default,8`).
 - `Default` is unchanged and `Northern Vigil.ini` is unaffected by removing `SEADLongRange` and `Recon` or adding `1980` date gates.
 
-## Visual Inspection Checklist (In-Game Unit Reference)
-
-**Visual Verification Note (2026-12-28):**
-1. **Verified:** `Source: Historical Aircraft Loadouts`, 12 selectable `AvailableLoadouts` plus `Default`, `Empty`, and `Ferry` (no `SEADLongRange`, no `Recon`, no `AS-10`/`AS-12`/`RBK-250` in armament summary).
-2. **Verified (`AKU58` front-angle fix, 2026-12-29):** Front-quarter inspection of `StrikeLongRange` initially revealed an air gap above the `PTB-3000` drop tanks when `AKU58` was added to `SubModelsToHide`. Checking `wp_su-24a.ini` and `wp_su-24m.ini` confirmed Sea Power uses `wp_su-24M_AKU-58` as the shared single-store inner-wing pylon adapter for `PTB-3000`, `FAB-1500`, and heavy missiles (hiding it only when `MBD3` or `TwinRack` adapters replace it). Restored `AKU58` visibility on `Ferry`, `StrikeLongRange`, `StrikeDemo`, and `AntiShipLongRange`; front-quarter re-check of `Strike Demolition` (`3x FAB-1500 M-54` + `2x AA-8`) and `Strike Long Range` (`2x PTB-3000` + `4x FAB-250` + `2x AA-8`) confirmed flush pylon contact with zero air gap.
-3. **Verified:** `Default`, `StrikePrecision` (`3x AS-14A` on St1/4/6 + `2x AA-8` on St7/8), `AntiShip` (`3x AS-14B` on St1/4/6 + `2x AA-8` on St7/8), `AntiShipPrecision` (`2x AS-13` + `APK-9` + `2x AA-8`), and `SEAD` (`2x AS-11` + `Fantasmagoria` + `2x AA-8`, with ventral `KAB-500L` removed) all align cleanly.
-4. **Verified:** `(1980)` date tags display accurately on `Strike Precision(1980)`, `Anti Ship(1980)`, `Anti Ship Precision(1980)`, and `SEAD(1980)`.
-5. **Verified:** `Strike` (`12x FAB-250` + `2x AA-8`), `Strike Heavy` (`10x FAB-500 M-62`), `Close Air Support` (`80x S-8` + `4x RBK-500` + `4x AA-8`), `AntiTank` (`6x S-25`), `Gun Only`, and `Empty` render cleanly with zero clipping or stray racks.
-
-## Primary & Authoritative Sources
+## Primary & Accredited Sources
 
 - Andrey Fomin, *Фронтовой бомбардировщик Су-24* (1996): https://djvu.online/file/cEizQCb8lLOxD
 - Viktor Markovskiy & Konstantin Perov, *Советские авиационные ракеты «воздух-земля»* (Exprint, 2005): https://ukr.bulletpicker.com/pdf/%D0%A1%D0%BE%D0%B2%D0%B5%D1%82%D1%81%D0%BA%D0%B8%D1%85%20%D0%90%D0%B2%D0%B8%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D1%8B%D0%B5%20%D0%A0%D0%B0%D0%BA%D0%B5%D1%82%D1%8B%20%D0%92%D0%BE%D0%B7%D0%B4%D1%83%D1%85-%D0%B7%D0%B5%D0%BC%D0%BB%D1%8F.pdf
@@ -100,3 +91,12 @@ Vanilla `AvailableLoadouts` had 14 slots; modded `AvailableLoadouts` retains 12 
 - Project Orlan (`Kh-59 Ovod` + `APK-9`): https://projectorlan.com/articles/kh-59.html
 - CombatAVIA Su-24 / Su-24MR & GlobalSecurity Su-24MR: https://www.combatavia.info/index2su24.html ; https://www.globalsecurity.org/military/world/russia/su-24mr.htm
 - AviaDejaVu Su-24M (`KAB-500L` ventral pylon & AV-MF service): https://aviadejavu.ru/Site/Crafts/Craft21191.htm
+
+## In-Game Verification
+
+- **Visual Verification (2026-12-28 & 2026-12-29):**
+  1. **Verified:** `Source: Historical Aircraft Loadouts`, 12 selectable `AvailableLoadouts` plus `Default`, `Empty`, and `Ferry` (no `SEADLongRange`, no `Recon`, no `AS-10`/`AS-12`/`RBK-250` in armament summary).
+  2. **Verified (`AKU58` front-angle fix, 2026-12-29):** Front-quarter inspection of `StrikeLongRange` initially revealed an air gap above the `PTB-3000` drop tanks when `AKU58` was added to `SubModelsToHide`. Checking `wp_su-24a.ini` and `wp_su-24m.ini` confirmed Sea Power uses `wp_su-24M_AKU-58` as the shared single-store inner-wing pylon adapter for `PTB-3000`, `FAB-1500`, and heavy missiles (hiding it only when `MBD3` or `TwinRack` adapters replace it). Restored `AKU58` visibility on `Ferry`, `StrikeLongRange`, `StrikeDemo`, and `AntiShipLongRange`; front-quarter re-check of `Strike Demolition` (`3x FAB-1500 M-54` + `2x AA-8`) and `Strike Long Range` (`2x PTB-3000` + `4x FAB-250` + `2x AA-8`) confirmed flush pylon contact with zero air gap.
+  3. **Verified:** `Default`, `StrikePrecision` (`3x AS-14A` on St1/4/6 + `2x AA-8` on St7/8), `AntiShip` (`3x AS-14B` on St1/4/6 + `2x AA-8` on St7/8), `AntiShipPrecision` (`2x AS-13` + `APK-9` + `2x AA-8`), and `SEAD` (`2x AS-11` + `Fantasmagoria` + `2x AA-8`, with ventral `KAB-500L` removed) all align cleanly.
+  4. **Verified:** `(1980)` date tags display accurately on `Strike Precision(1980)`, `Anti Ship(1980)`, `Anti Ship Precision(1980)`, and `SEAD(1980)`.
+  5. **Verified:** `Strike` (`12x FAB-250` + `2x AA-8`), `Strike Heavy` (`10x FAB-500 M-62`), `Close Air Support` (`80x S-8` + `4x RBK-500` + `4x AA-8`), `AntiTank` (`6x S-25`), `Gun Only`, and `Empty` render cleanly with zero clipping or stray racks.

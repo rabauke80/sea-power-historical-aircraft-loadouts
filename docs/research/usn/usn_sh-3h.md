@@ -1,10 +1,10 @@
 # Research Dossier: `usn_sh-3h` (Sikorsky SH-3H Sea King)
 
-- **Sea Power Aircraft ID:** `usn_sh-3h` (`original\aircraft\usn_sh-3h.ini`, v0.9.3 Build 261116)
-- **Squadron Service Window:** `ServiceDate=1975|2006` (`original\aircraft\usn_sh-3h_squadrons.ini`; design contract July 1971, first flight April 1972 per NAVAIR 00-110AH3-3, fleet entry 1973 with HS-7 aboard USS *Saratoga*, last active carrier ASW deployments ~1995, ceremonial reserve SH-3H retirement 27 January 2006)
+- **Sea Power Aircraft ID:** `usn_sh-3h` (`original/aircraft/usn_sh-3h.ini`, v0.9.3 Build 261116)
+- **Squadron Service Window:** `ServiceDate=1975|2006` (`original/aircraft/usn_sh-3h_squadrons.ini`; design contract July 1971, first flight April 1972 per NAVAIR 00-110AH3-3, fleet entry 1973 with HS-7 aboard USS *Saratoga*, last active carrier ASW deployments ~1995, ceremonial reserve SH-3H retirement 27 January 2006)
 - **Modeled Variant:** Sikorsky SH-3H Sea King carrier inner-zone ASW helicopter (`AN/AQS-13E` dipping sonar, `AN/ASQ-81(V)2` towed MAD, RWR/ESM, internal chaff dispenser, 12 integral aft-fuselage Size A sonobuoy launch tubes)
 - **Verification Status:** `HISTORICAL_VERIFIED`
-- **Mod Override File:** `mod\aircraft\usn_sh-3h.ini`
+- **Mod Override File:** `mod/aircraft/usn_sh-3h.ini`
 
 ## Weapon IOC / FOC Reconciliation (`DateBased_*` vs. Vanilla `ammunition/*.ini`)
 
@@ -19,7 +19,7 @@
 
 Per the official April 1972 NAVAIR SH-3H Standard Aircraft Characteristics (`NAVAIR 00-110AH3-3`, pp. 2–6) and `NAVEDTRA 14030` (Ch. 7, pp. 7-16 & 7-18), the SH-3H has empty weight `13,892 lb`, basic ASW operating weight `14,809 lb`, maximum takeoff/landing weight **`21,000 lb`** (`0 fpm` OGE hover ceiling at MTOW with `1,576 lb` payload), **4 fixed external launching points** (forward pair for primary ASW ordnance or auxiliary tanks; aft pair for `AN/ALE-37` chaff pods), and **12 integral Size A free-fall sonobuoy launcher tubes** in the aft fuselage floor (2 rows of 6 at `y = 0`).
 
-| Sea Power Station | Real SH-3H Station | Position | Supported Racks / Stores in `mod\aircraft\usn_sh-3h.ini` |
+| Sea Power Station | Real SH-3H Station | Position | Supported Racks / Stores in `mod/aircraft/usn_sh-3h.ini` |
 |---|---|---|---|
 | `Station1` | Forward Port Launching Point | Left Stub Wing / Sponson | `DateBased_Torpedo\|MK46`, `usn_mk54_dc\|MK46` |
 | `Station2` | Forward Starboard Launching Point | Right Stub Wing / Sponson | `DateBased_Torpedo\|MK46`, `usn_mk54_dc\|MK46` |
@@ -46,9 +46,9 @@ Note on first-order payload & sonobuoy check: Vanilla `usn_sh-3h.ini` stacked a 
 
 ## Vanilla Asset Gaps Logged
 
-See `docs\ASSET_GAPS.md` for full entries:
-- `B57` / `Mk 101` nuclear depth bombs (`1x`, certified through September 1991 PNI withdrawal) — `OMITTED` (no nuclear depth bombs in vanilla `ammunition\`).
-- `2x 110 US gal` SH-3H droppable auxiliary external fuel tanks (forward stations, NAVAIR 00-110AH3-3 pp. 2–3) — `OMITTED` (no SH-3H external tank in vanilla `ammunition\`; prevents `Ferry` / `ASWLongRange`).
+See `docs/ASSET_GAPS.md` for full entries:
+- `B57` / `Mk 101` nuclear depth bombs (`1x`, certified through September 1991 PNI withdrawal) — `OMITTED` (no nuclear depth bombs in vanilla `ammunition/`).
+- `2x 110 US gal` SH-3H droppable auxiliary external fuel tanks (forward stations, NAVAIR 00-110AH3-3 pp. 2–3) — `OMITTED` (no SH-3H external tank in vanilla `ammunition/`; prevents `Ferry` / `ASWLongRange`).
 - `Mk 50` Barracuda lightweight torpedo (late-service overlap ~1991–1995) — `OMITTED`.
 - `2x AN/ALE-37` aft chaff dispenser pods (ASMD mission, NAVAIR 00-110AH3-3 pp. 3–4) — `OMITTED` as external pod store (chaff modeled internally via `WeaponSystem2`, 30 rounds).
 - `AN/SSQ-50` CASS active sonobuoy (DTIC ADA075840 Table 2) — `OMITTED` (`usn_ssq-47` represents pre-DICASS active buoys).
@@ -70,5 +70,5 @@ See `docs\ASSET_GAPS.md` for full entries:
 
 ## In-Game Verification
 
-- **Automated validation:** Passed `scripts\validate_mod.ps1` (0 errors, 4 aircraft overrides checked) and synced via `scripts\sync_to_game.ps1` on 2026-12-28.
+- **Automated validation:** Passed `scripts/validate_mod.ps1` (0 errors, 4 aircraft overrides checked) and synced via `scripts/sync_to_game.ps1` on 2026-12-28.
 - **Visual / Unit Reference check:** Verified in-game on 2026-12-28 (`2026-12-28_session_10.html`, 0 errors/warnings for `usn_sh-3h` or `rubbeldiekatz`) across all 7 Unit Reference views (`Default`, `ASW`, `ASWKiller`, `ASWHunter`, `ASWHunterLight`, `ASWBomb`, `Empty`) at mission date `1985-05-09`: `Source: Historical Aircraft Loadouts` active; `Default` & `ASW` mount `2x Mk-46 Mod 5*` on forward Stations 1–2 with clean aft stations and all 12 integral `y = 0` floor sonobuoy tubes visibly filled (`6 AN/SSQ-53*`, `4 AN/SSQ-62*`, `2 AN/SSQ-77*`); `ASWKiller` mounts `2x Mk-46 Mod 5*` only with all 12 floor tubes visibly empty and no hardcoded `Mk-44`; `ASWHunter` fills all 12 floor tubes cleanly unarmed; `ASWHunterLight` fills 8 symmetric floor tubes (`6 AN/SSQ-53*` + `2 AN/SSQ-62*`) with the 4 inner Row-2 tubes visibly empty; `ASWBomb` mounts `2x Mk-54` depth bombs cleanly on forward Stations 1–2 + 12 filled floor tubes; `Empty` is clean. All four `DateBased_*` hover tooltips verified in-game: `Mk-46 Mod 5*` (`Mk-44`, `1970: Mk-46 Mod 2`, `1979: Mk-46 Mod 5`), `AN/SSQ-53*` (`AN/SSQ-41`, `1980: AN/SSQ-53`), `AN/SSQ-62*` (`AN/SSQ-47`, `1982: AN/SSQ-62`), and `AN/SSQ-77*` (`AN/SSQ-41`, `1972: AN/SSQ-53`, `1983: AN/SSQ-77`).

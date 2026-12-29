@@ -1,10 +1,10 @@
 # Research Dossier: `usn_a-6e` (Grumman A-6E TRAM Intruder)
 
-- **Sea Power Aircraft ID:** `usn_a-6e` (`original\aircraft\usn_a-6e.ini`, v0.9.3 Build 261116)
-- **Squadron Service Window:** `ServiceDate=1979|1997` (`original\aircraft\usn_a-6e_squadrons.ini`)
+- **Sea Power Aircraft ID:** `usn_a-6e` (`original/aircraft/usn_a-6e.ini`, v0.9.3 Build 261116)
+- **Squadron Service Window:** `ServiceDate=1979|1997` (`original/aircraft/usn_a-6e_squadrons.ini`)
 - **Modeled Variant:** Grumman A-6E TRAM (`AN/APQ-156` radar, `AN/AAS-33` TRAM FLIR turret, `AN/AVQ-26` laser designator), covering WCSI (1981+) and SWIP (1988–1997) upgrades through U.S. Navy retirement on 28 February 1997.
 - **Verification Status:** `HISTORICAL_VERIFIED`
-- **Mod Override File:** `mod\aircraft\usn_a-6e.ini`
+- **Mod Override File:** `mod/aircraft/usn_a-6e.ini`
 
 ## Weapon IOC / FOC Reconciliation (`DateBased_*` & `LoadoutDate_*` vs. Vanilla `ammunition/*.ini`)
 
@@ -20,7 +20,7 @@
 
 A-6E has 5 external store stations, each rated to **3,600 lb (1,633 kg)**, maximum external stores **18,000 lb (8,165 kg)**, maximum carrier catapult takeoff weight **58,600 lb**, and maximum carrier trap weight **36,000–38,000 lb** (NAWCADPAX/TR-2002/71; NHHC).
 
-| Sea Power Station | Real A-6E Station | Position | Supported Racks / Stores in Vanilla `usn_a-6e.ini` |
+| Sea Power Station | Real A-6E Station | Position | Supported Racks / Stores in `mod/aircraft/usn_a-6e.ini` |
 |---|---|---|---|
 | `Station1` | Station 1 | Left Wing Outboard | `MER6`, `MER3`, `AGM84`, `AGM123`, `GBU10`, `GBU12`, `FT` |
 | `Station2` | Station 2 | Left Wing Inboard | `MER4L`, `MER3L`, `MER2L`, `AGM84`, `AGM123`, `GBU10`, `GBU12`, `FT` |
@@ -28,7 +28,7 @@ A-6E has 5 external store stations, each rated to **3,600 lb (1,633 kg)**, maxim
 | `Station4` | Station 4 | Right Wing Inboard | `MER4R`, `MER3R`, `MER2R`, `AGM84`, `AGM123`, `GBU10`, `GBU12`, `FT` |
 | `Station5` | Station 5 | Right Wing Outboard | `MER6`, `MER3`, `AGM84`, `AGM123`, `GBU10`, `GBU12`, `FT` |
 
-Note on `[Submodels]` line 570 (`43=MER_Outer_Left`): IL inspection of `Seapower-Scripts.dll` (`ObjectBaseLoader.SubmodelNames` and `UnitAssetPreloader.SubmodelNames`) verified that for modern `[Submodels]` sections Sea Power calls `IniHandler.GetAllValuesOfSection("Submodels")`, reading every value regardless of key name. Consequently `43=MER_Outer_Left` loads and hides normally at runtime and is left verbatim in `mod\aircraft\usn_a-6e.ini`.
+Note on `[Submodels]` line 570 (`43=MER_Outer_Left`): IL inspection of `Seapower-Scripts.dll` (`ObjectBaseLoader.SubmodelNames` and `UnitAssetPreloader.SubmodelNames`) verified that for modern `[Submodels]` sections Sea Power calls `IniHandler.GetAllValuesOfSection("Submodels")`, reading every value regardless of key name. Consequently `43=MER_Outer_Left` loads and hides normally at runtime and is left verbatim in `mod/aircraft/usn_a-6e.ini`.
 
 ## Loadout Audit (Vanilla vs. Modded)
 
@@ -74,5 +74,5 @@ Note on `[Submodels]` line 570 (`43=MER_Outer_Left`): IL inspection of `Seapower
 
 ## In-Game Verification
 
-- **Automated validation:** Passed `scripts\validate_mod.ps1` (0 errors, 2 aircraft overrides checked) and synced via `scripts\sync_to_game.ps1` on 2026-12-28.
+- **Automated validation:** Passed `scripts/validate_mod.ps1` (0 errors, 2 aircraft overrides checked) and synced via `scripts/sync_to_game.ps1` on 2026-12-28.
 - **Visual / Unit Reference check:** Verified in-game on 2026-12-28 (`2026-12-28_session_7.html`, 0 errors/warnings for `usn_a-6e` or `rubbeldiekatz`) across all 14 Unit Reference views (`Default`, `Strike`, `StrikeLongRange`, `StrikePrecision`, `AntiShip`, `AntiShipLongRange`, `AntiShipHeavy`, `AntiShipPrecision`, `SEAD`, `SEADLongRange`, `SEADAdvanced`, `Tanker`, `Empty`, `Ferry`) at mission date `1985-05-09`: `Source: Historical Aircraft Loadouts` active, `AGM-78` fully removed, `StrikePrecision` loads `4x GBU-10*` (not anachronistic `GBU-24`), `SEADAdvanced` loads `2x AGM-88A` + 3x 300-gal tanks (`LoadoutDate_SEADAdvanced=1988` active; vanilla `loadout_names.ini` line 45 has a trailing tab after `SEAD Advanced` that pushes `(1988)` past the dropdown width), and `Empty` confirms `MER_Outer_Left` hides cleanly without altering `[Submodels]`.
