@@ -270,6 +270,10 @@ switch ($Stage) {
             Write-Error "Aircraft '$acId' is a non-historical airframe and must remain untouched."
             exit 1
         }
+        if ($prefix -eq "civ") {
+            Write-Error "Aircraft '$acId' is an excluded civilian airframe and must remain untouched."
+            exit 1
+        }
 
         $tmpDir = Join-Path $RepoRoot "tmp"
         if (-not (Test-Path $tmpDir)) {

@@ -138,7 +138,7 @@ if (-not (Test-Path $matrixPath)) {
   $errors.Add("Missing docs/VERIFICATION_MATRIX.md (run scripts/update_verification_matrix.ps1)")
 } else {
   foreach ($mLine in (Get-Content $matrixPath -Encoding UTF8)) {
-    if ($mLine -match '^\|\s*`([a-z0-9_\-]+)`\s*\|\s*([^|]+?)\s*\|\s*`([a-z0-9]+)`\s*\|\s*(\d+)\s*\|\s*([0-9\-]+)\s*\|\s*(Yes|No)\s*\|\s*(\d+)\s*\|\s*`([A-Z_]+)`\s*\|\s*([^|]+?)\s*\|$') {
+    if ($mLine -match '^\|\s*`([a-z0-9_\-]+)`\s*\|\s*([^|]+?)\s*\|\s*`([a-z0-9]+)`\s*\|\s*(\d+)\s*\|\s*([0-9\-]+)\s*\|\s*(Yes|No)\s*\|\s*(\d+|-)\s*\|\s*`([A-Z_]+)`\s*\|\s*([^|]+?)\s*\|$') {
       $matrixRows[$Matches[1].ToLower()] = [PSCustomObject]@{
         VanillaLoadouts = [int]$Matches[4]
         ModdedLoadouts  = $Matches[5].Trim()
@@ -150,12 +150,14 @@ if (-not (Test-Path $matrixPath)) {
   }
   $mVer = @($matrixRows.Values | Where-Object { $_.Status -eq "HISTORICAL_VERIFIED" }).Count
   $mFlg = @($matrixRows.Values | Where-Object { $_.Status -eq "AUTHENTIC_FLAGGED" }).Count
-  $mNoL = @($matrixRows.Values | Where-Object { $_.Status -eq "NO_VANILLA_LOADOUT" }).Count
+  $mCiv = @($matrixRows.Values | Where-Object { $_.Status -eq "EXCLUDED_CIVILIAN" }).Count
   $mNon = @($matrixRows.Values | Where-Object { $_.Status -eq "NON_HISTORICAL_AIRFRAME" }).Count
-  $mPen = $matrixRows.Count - ($mVer + $mFlg + $mNoL + $mNon)
+  $mExcl = $mCiv + $mNon
+  $mInScope = $matrixRows.Count - $mExcl
+  $mPen = $mInScope - ($mVer + $mFlg)
   $matrixCompleted = $mVer + $mFlg
-  $expectedSvgTitle = "Verification Progress: $matrixCompleted / $($matrixRows.Count) vanilla aircraft"
-  $expectedSvgDesc  = "$mVer Historical Verified, $mFlg Authentic Flagged, $mPen Pending, $mNoL No Loadouts, and $mNon Non-Historical."
+  $expectedSvgTitle = "Verification Progress: $matrixCompleted / $mInScope in-scope aircraft"
+  $expectedSvgDesc  = "($mVer Historical Verified, $mFlg Authentic Flagged, $mPen Pending); $mExcl of $($matrixRows.Count) vanilla aircraft excluded ($mCiv civilian, $mNon non-historical)."
   foreach ($svgRel in @("docs\assets\verification-progress-light.svg", "docs\assets\verification-progress-dark.svg")) {
     $svgFull = Join-Path $RepoRoot $svgRel
     if (-not (Test-Path $svgFull)) {

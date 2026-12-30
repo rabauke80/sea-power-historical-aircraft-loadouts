@@ -39,6 +39,10 @@ if ($nonHistorical -contains $acId) {
     Write-Error "Refusing to scaffold dossier for non-historical airframe '$acId' (left untouched by mod policy)."
     exit 1
 }
+if ($prefix -eq "civ") {
+    Write-Error "Refusing to scaffold dossier for excluded civilian airframe '$acId' (left untouched by mod policy)."
+    exit 1
+}
 
 $iniPath = Join-Path $SeaPowerOriginal ("aircraft\{0}.ini" -f $acId)
 if (-not (Test-Path $iniPath)) {

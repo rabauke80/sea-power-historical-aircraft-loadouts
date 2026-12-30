@@ -7,7 +7,7 @@ This document is the authoritative, step-by-step operating procedure for every A
 1. **No inference — source-based facts only:** Every loadout, station assignment, rack, drop tank, gun round count, and operational era date must trace to verified Tier 1–3 primary/accredited sources (see [`docs/SOURCES.md`](docs/SOURCES.md)). Wikipedia is forbidden in dossiers.
 2. **Goal is `HISTORICAL_VERIFIED`:** Use `AUTHENTIC_FLAGGED` only when primary documentation is genuinely ambiguous or Sea Power's vanilla weapon catalog lacks a historical store (document missing assets in [`docs/ASSET_GAPS.md`](docs/ASSET_GAPS.md)).
 3. **Vanilla-loadouts-only scope:**
-   - Only audit Sea Power's 143 vanilla aircraft (leave the 7 non-historical airframes untouched).
+   - Only audit Sea Power's 127 in-scope historical military vanilla aircraft across Phases 1–4 (leave the 7 non-historical and 9 civilian `civ_*` airframes untouched).
    - Only use Sea Power's 471 vanilla `ammunition/*.ini` IDs and canonical `loadout_names.ini` keys.
    - Preserve every vanilla mission-file `LoadoutVariant` and `FlightDeck_ReadyUpTask` contract.
 4. **Weapon IOC / FOC reconciliation:** Reconcile every `DateBased_*` chain and `LoadoutDate_*` gate against Sea Power's `IOCDate` / `FOCDate` in `original/ammunition/*.ini` and record newly researched weapons in [`docs/WEAPON_SOURCES.md`](docs/WEAPON_SOURCES.md).
@@ -30,7 +30,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\run_pipeline.ps1 -Stage prepa
 ```
 
 - Deterministically extracts vanilla INI across **all** `WeaponSystem<N>` sections (`AvailableLoadouts`, implicit `Empty`/`Ferry`/`Default`, `DateBased_*`, `LoadoutDate_*`, `Fuel=`, `*Positions=` coordinate counts, `SubModelsToHide` matrix, `Type=Container` child ammo, `IOCDate`/`FOCDate`, vanilla mission contracts, and `docs/WEAPON_SOURCES.md` hits) plus automatic anomaly flags (`EMPTY_HAS_FUEL`, `MISSING_FERRY`, `ORPHAN_SALVO`, `DUP_DATEBASED`, `ASYM_WING`, `HIDE_MISMATCH`) to stdout and `tmp/baseline_<aircraft_id>.txt`.
-- Refuses to run on the 7 non-historical airframes.
+- Refuses to run on the 16 excluded airframes (7 non-historical + 9 civilian `civ_*`).
 
 ### Stage 2 — Research & Pre-Approval Audit (MANDATORY STOP GATE)
 

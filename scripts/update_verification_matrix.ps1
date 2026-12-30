@@ -116,7 +116,7 @@ foreach ($f in $origFiles) {
     }
   }
 
-  # Resolve dossier/mod completion status (applies to Phases 1-4 and Phase 5 0-loadout audits)
+  # Resolve dossier/mod completion status for in-scope historical military aircraft (Phases 1-4)
   $resolvedAuditStatus = ""
   if ($hasMod -and $dossierStatus -ne "") {
     $resolvedAuditStatus = $dossierStatus
@@ -131,16 +131,16 @@ foreach ($f in $origFiles) {
     $resolvedAuditStatus = "IN_PROGRESS"
   }
 
-  # Deterministic phase & status assignment
+  # Deterministic phase & status assignment (127 in-scope historical military aircraft across Phases 1-4; 16 excluded)
   $phase = ""
   $status = ""
 
   if ($nonHistorical -contains $id) {
-    $phase = "5"
+    $phase = "-"
     $status = "NON_HISTORICAL_AIRFRAME"
-  } elseif ($origInfo.Count -eq 0) {
-    $phase = "5"
-    $status = if ($resolvedAuditStatus -ne "") { $resolvedAuditStatus } else { "NO_VANILLA_LOADOUT" }
+  } elseif ($prefix -eq "civ") {
+    $phase = "-"
+    $status = "EXCLUDED_CIVILIAN"
   } else {
     if ($prefix -in @("usn", "usmc", "usaf")) {
       $phase = "1"
@@ -171,8 +171,7 @@ $phaseMeta = @(
   @{ Name = "1"; Scope = "US Naval, Marine & Air Force"; ShortLabel = "US Naval, Marine & Air Force" },
   @{ Name = "2"; Scope = "South Atlantic 1982 & UK Forces"; ShortLabel = "South Atlantic 1982 & UK Forces" },
   @{ Name = "3"; Scope = "Warsaw Pact / Soviet Aviation"; ShortLabel = "Warsaw Pact / Soviet Aviation" },
-  @{ Name = "4"; Scope = "Allied, Regional & PLA Forces"; ShortLabel = "Allied, Regional & PLA Forces" },
-  @{ Name = "5"; Scope = "7 Non-Historical (Untouched) + 13 No-Loadout Audit"; ShortLabel = "Non-Historical & No Loadouts" }
+  @{ Name = "4"; Scope = "Allied, Regional & PLA Forces"; ShortLabel = "Allied, Regional & PLA Forces" }
 )
 
 $sb = New-Object System.Text.StringBuilder
@@ -185,16 +184,16 @@ $sb = New-Object System.Text.StringBuilder
 [void]$sb.AppendLine("| Phase | Scope | Verified / Flagged | Total |")
 [void]$sb.AppendLine("|---:|---|---:|---:|")
 
+$totalInScope = 0
 $totalCompleted = 0
 $phaseStats = New-Object System.Collections.Generic.List[object]
 foreach ($pm in $phaseMeta) {
   $pRows = @($rows | Where-Object { $_.Phase -eq $pm.Name })
   $pVer = @($pRows | Where-Object { $_.Status -eq "HISTORICAL_VERIFIED" }).Count
   $pFlg = @($pRows | Where-Object { $_.Status -eq "AUTHENTIC_FLAGGED" }).Count
-  $pNoL = @($pRows | Where-Object { $_.Status -eq "NO_VANILLA_LOADOUT" }).Count
-  $pNon = @($pRows | Where-Object { $_.Status -eq "NON_HISTORICAL_AIRFRAME" }).Count
-  $pPen = $pRows.Count - ($pVer + $pFlg + $pNoL + $pNon)
+  $pPen = $pRows.Count - ($pVer + $pFlg)
   $pDone = $pVer + $pFlg
+  $totalInScope += $pRows.Count
   $totalCompleted += $pDone
   [void]$sb.AppendLine("| $($pm.Name) | $($pm.Scope) | $pDone | $($pRows.Count) |")
   $phaseStats.Add([PSCustomObject]@{
@@ -206,19 +205,27 @@ foreach ($pm in $phaseMeta) {
     Verified   = $pVer
     Flagged    = $pFlg
     Pending    = $pPen
-    NoLoadout  = $pNoL
-    NonHist    = $pNon
   })
 }
-[void]$sb.AppendLine("| **Total** | **All Vanilla Aircraft** | **$totalCompleted** | **$($rows.Count)** |")
+
+$exclCiv = @($rows | Where-Object { $_.Status -eq "EXCLUDED_CIVILIAN" }).Count
+$exclNon = @($rows | Where-Object { $_.Status -eq "NON_HISTORICAL_AIRFRAME" }).Count
+$exclTotal = $exclCiv + $exclNon
+
+[void]$sb.AppendLine("| **Total (In Scope)** | **Historical Military Aircraft** | **$totalCompleted** | **$totalInScope** |")
+[void]$sb.AppendLine("| **Excluded** | **$exclCiv Civilian (``civ_*``) + $exclNon Non-Historical** | **-** | **$exclTotal** |")
+[void]$sb.AppendLine("| **All Vanilla** | **Complete Vanilla Catalog** | **$totalCompleted** | **$($rows.Count)** |")
 [void]$sb.AppendLine("")
 [void]$sb.AppendLine("## Status Taxonomy")
 [void]$sb.AppendLine("")
+[void]$sb.AppendLine("**In-Scope Audit States ($totalInScope historical military aircraft):**")
 [void]$sb.AppendLine('- `HISTORICAL_VERIFIED`: Implemented (or verified clean at vanilla defaults) and backed by Tier 1/2 primary sources with full citations.')
 [void]$sb.AppendLine('- `AUTHENTIC_FLAGGED`: Implemented with explicit disclosure where primary documentation is ambiguous or vanilla munitions require an authentic substitute under the vanilla-munitions-only policy.')
 [void]$sb.AppendLine('- `PENDING`: Not yet researched or implemented.')
-[void]$sb.AppendLine('- `NO_VANILLA_LOADOUT`: Vanilla aircraft with 0 `AvailableLoadouts` entries (9 civilian airliners + 4 zero-loadout support airframes); audited in Phase 5.')
-[void]$sb.AppendLine('- `NON_HISTORICAL_AIRFRAME`: Left untouched at vanilla defaults.')
+[void]$sb.AppendLine("")
+[void]$sb.AppendLine("**Excluded From Audit Scope ($exclTotal untouched vanilla aircraft, Phase ``-``):**")
+[void]$sb.AppendLine('- `EXCLUDED_CIVILIAN`: Civilian airliners and general aviation (`civ_*`); unarmed and excluded from ordnance changes.')
+[void]$sb.AppendLine('- `NON_HISTORICAL_AIRFRAME`: Cancelled, fictional, or what-if airframes; left untouched at vanilla defaults.')
 [void]$sb.AppendLine("")
 [void]$sb.AppendLine("## Master Aircraft Table")
 [void]$sb.AppendLine("")
@@ -233,7 +240,7 @@ $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 $finalText = $sb.ToString().Replace("`r`n", "`n")
 [System.IO.File]::WriteAllText($outPath, $finalText, $utf8NoBom)
 
-# Generate theme-adaptive Option 4 horizontal stacked-bar SVGs for README.md
+# Generate theme-adaptive horizontal stacked-bar SVGs for README.md (in-scope P1-P4, 3 pure audit states)
 function Escape-Xml {
   param([string]$Text)
   return $Text.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace('"', "&quot;")
@@ -243,38 +250,36 @@ function New-ProgressSvg {
   param(
     [hashtable]$Theme,
     [System.Collections.Generic.List[object]]$Stats,
-    [int]$TotalCount,
-    [int]$TotalDone
+    [int]$InScopeCount,
+    [int]$TotalDone,
+    [int]$AllVanillaCount,
+    [int]$ExclCiv,
+    [int]$ExclNon
   )
 
   $inv = [System.Globalization.CultureInfo]::InvariantCulture
   $totVer = ($Stats | Measure-Object -Property Verified -Sum).Sum
   $totFlg = ($Stats | Measure-Object -Property Flagged -Sum).Sum
   $totPen = ($Stats | Measure-Object -Property Pending -Sum).Sum
-  $totNoL = ($Stats | Measure-Object -Property NoLoadout -Sum).Sum
-  $totNon = ($Stats | Measure-Object -Property NonHist -Sum).Sum
-  $pctStr = if ($TotalCount -gt 0) { ([math]::Round(($TotalDone * 100.0) / $TotalCount, 1)).ToString("0.0", $inv) } else { "0.0" }
+  $exclTotal = $ExclCiv + $ExclNon
+  $pctStr = if ($InScopeCount -gt 0) { ([math]::Round(($TotalDone * 100.0) / $InScopeCount, 1)).ToString("0.0", $inv) } else { "0.0" }
 
   $barX = 292.0
   $barW = 376.0
   $fontStack = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"
 
   $svg = New-Object System.Text.StringBuilder
-  [void]$svg.AppendLine('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 282" width="760" height="282" role="img" aria-labelledby="vp-title vp-desc">')
-  [void]$svg.AppendLine("  <title id=""vp-title"">Verification Progress: $TotalDone / $TotalCount vanilla aircraft ($pctStr%)</title>")
-  [void]$svg.AppendLine("  <desc id=""vp-desc"">Horizontal stacked bar breakdown across all $TotalCount vanilla Sea Power aircraft: $totVer Historical Verified, $totFlg Authentic Flagged, $totPen Pending, $totNoL No Loadouts, and $totNon Non-Historical.</desc>")
+  [void]$svg.AppendLine('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 266" width="760" height="266" role="img" aria-labelledby="vp-title vp-desc">')
+  [void]$svg.AppendLine("  <title id=""vp-title"">Verification Progress: $TotalDone / $InScopeCount in-scope aircraft ($pctStr%)</title>")
+  [void]$svg.AppendLine("  <desc id=""vp-desc"">Horizontal stacked bar breakdown across $InScopeCount in-scope historical military aircraft ($totVer Historical Verified, $totFlg Authentic Flagged, $totPen Pending); $exclTotal of $AllVanillaCount vanilla aircraft excluded ($ExclCiv civilian, $ExclNon non-historical).</desc>")
   [void]$svg.AppendLine('  <defs>')
-  [void]$svg.AppendLine('    <pattern id="nonHistHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">')
-  [void]$svg.AppendLine("      <rect width=""6"" height=""6"" fill=""$($Theme.NonHist)""/>")
-  [void]$svg.AppendLine("      <line x1=""0"" y1=""0"" x2=""0"" y2=""6"" stroke=""$($Theme.HatchLine)"" stroke-width=""2""/>")
-  [void]$svg.AppendLine('    </pattern>')
   [void]$svg.AppendLine("    <clipPath id=""clip-total""><rect x=""$($barX.ToString('0', $inv))"" y=""24"" width=""$($barW.ToString('0', $inv))"" height=""16"" rx=""5""/></clipPath>")
   for ($i = 0; $i -lt $Stats.Count; $i++) {
     $ry = 68 + ($i * 30)
     [void]$svg.AppendLine("    <clipPath id=""clip-p$($i + 1)""><rect x=""$($barX.ToString('0', $inv))"" y=""$ry"" width=""$($barW.ToString('0', $inv))"" height=""12"" rx=""4""/></clipPath>")
   }
   [void]$svg.AppendLine('  </defs>')
-  [void]$svg.AppendLine("  <rect x=""0.5"" y=""0.5"" width=""759"" height=""281"" rx=""10"" fill=""$($Theme.Bg)"" stroke=""$($Theme.Border)"" stroke-width=""1""/>")
+  [void]$svg.AppendLine("  <rect x=""0.5"" y=""0.5"" width=""759"" height=""265"" rx=""10"" fill=""$($Theme.Bg)"" stroke=""$($Theme.Border)"" stroke-width=""1""/>")
 
   $addStackedBar = {
     param(
@@ -284,16 +289,12 @@ function New-ProgressSvg {
       [int]$RowTotal,
       [int]$Ver,
       [int]$Flg,
-      [int]$Pen,
-      [int]$NoL,
-      [int]$Non
+      [int]$Pen
     )
     $segs = @(
-      @{ Count = $Ver; Fill = $Theme.Verified;  Label = "Historical Verified" },
-      @{ Count = $Flg; Fill = $Theme.Flagged;   Label = "Authentic Flagged" },
-      @{ Count = $Pen; Fill = $Theme.Pending;   Label = "Pending" },
-      @{ Count = $NoL; Fill = $Theme.NoLoadout; Label = "No Loadouts" },
-      @{ Count = $Non; Fill = "url(#nonHistHatch)"; Label = "Non-Historical" }
+      @{ Count = $Ver; Fill = $Theme.Verified; Label = "Historical Verified" },
+      @{ Count = $Flg; Fill = $Theme.Flagged;  Label = "Authentic Flagged" },
+      @{ Count = $Pen; Fill = $Theme.Pending;  Label = "Pending" }
     )
     [void]$svg.AppendLine("  <g clip-path=""url(#$ClipId)"">")
     [void]$svg.AppendLine("    <rect x=""$($barX.ToString('0.##', $inv))"" y=""$($Y.ToString('0.##', $inv))"" width=""$($barW.ToString('0.##', $inv))"" height=""$($H.ToString('0.##', $inv))"" fill=""$($Theme.Pending)""/>")
@@ -321,13 +322,13 @@ function New-ProgressSvg {
     [void]$svg.AppendLine('  </g>')
   }
 
-  # Total row
-  [void]$svg.AppendLine("  <text x=""20"" y=""36.5"" font-family=""$fontStack"" font-size=""13"" font-weight=""600"" fill=""$($Theme.Text)"">Total <tspan font-weight=""400"" fill=""$($Theme.Muted)"">($TotalCount aircraft &#183; $pctStr%)</tspan></text>")
-  & $addStackedBar "clip-total" 24 16 $TotalCount $totVer $totFlg $totPen $totNoL $totNon
-  [void]$svg.AppendLine("  <text x=""740"" y=""36.5"" text-anchor=""end"" font-family=""$fontStack"" font-size=""13"" font-weight=""700"" fill=""$($Theme.Text)"">$TotalDone / $TotalCount</text>")
+  # Total row (in-scope historical military aircraft)
+  [void]$svg.AppendLine("  <text x=""20"" y=""36.5"" font-family=""$fontStack"" font-size=""13"" font-weight=""600"" fill=""$($Theme.Text)"">Total <tspan font-weight=""400"" fill=""$($Theme.Muted)"">($InScopeCount in-scope &#183; $pctStr%)</tspan></text>")
+  & $addStackedBar "clip-total" 24 16 $InScopeCount $totVer $totFlg $totPen
+  [void]$svg.AppendLine("  <text x=""740"" y=""36.5"" text-anchor=""end"" font-family=""$fontStack"" font-size=""13"" font-weight=""700"" fill=""$($Theme.Text)"">$TotalDone / $InScopeCount</text>")
   [void]$svg.AppendLine("  <line x1=""20"" y1=""53"" x2=""740"" y2=""53"" stroke=""$($Theme.Divider)"" stroke-width=""1""/>")
 
-  # Phase 1-5 rows
+  # Phase 1-4 rows
   for ($i = 0; $i -lt $Stats.Count; $i++) {
     $st = $Stats[$i]
     $ry = 68 + ($i * 30)
@@ -335,61 +336,54 @@ function New-ProgressSvg {
     $escLabel = Escape-Xml $st.ShortLabel
     $cntColor = if ($st.Total -gt 0 -and $st.Done -eq $st.Total) { $Theme.Verified } else { $Theme.Muted }
     [void]$svg.AppendLine("  <text x=""20"" y=""$($ty.ToString('0.#', $inv))"" font-family=""$fontStack"" font-size=""12.5"" font-weight=""600"" fill=""$($Theme.Text)"">P$($st.Name) <tspan font-weight=""400"" fill=""$($Theme.Muted)"">$escLabel</tspan></text>")
-    & $addStackedBar "clip-p$($i + 1)" $ry 12 $st.Total $st.Verified $st.Flagged $st.Pending $st.NoLoadout $st.NonHist
+    & $addStackedBar "clip-p$($i + 1)" $ry 12 $st.Total $st.Verified $st.Flagged $st.Pending
     [void]$svg.AppendLine("  <text x=""740"" y=""$($ty.ToString('0.#', $inv))"" text-anchor=""end"" font-family=""$fontStack"" font-size=""12.5"" font-weight=""600"" fill=""$cntColor"">$($st.Done) / $($st.Total)</text>")
   }
 
-  # Footer legend
-  [void]$svg.AppendLine("  <line x1=""20"" y1=""228"" x2=""740"" y2=""228"" stroke=""$($Theme.Divider)"" stroke-width=""1""/>")
+  # Footer legend (3 pure audit states) + excluded scope note
+  [void]$svg.AppendLine("  <line x1=""20"" y1=""196"" x2=""740"" y2=""196"" stroke=""$($Theme.Divider)"" stroke-width=""1""/>")
   $legendItems = @(
-    @{ X = 20;  Fill = $Theme.Verified;     Text = "Historical Verified ($totVer)" },
-    @{ X = 190; Fill = $Theme.Flagged;      Text = "Authentic Flagged ($totFlg)" },
-    @{ X = 354; Fill = $Theme.Pending;      Text = "Pending ($totPen)" },
-    @{ X = 472; Fill = $Theme.NoLoadout;    Text = "No Loadouts ($totNoL)" },
-    @{ X = 604; Fill = "url(#nonHistHatch)"; Text = "Non-Historical ($totNon)" }
+    @{ X = 20;  Fill = $Theme.Verified; Text = "Historical Verified ($totVer)" },
+    @{ X = 196; Fill = $Theme.Flagged;  Text = "Authentic Flagged ($totFlg)" },
+    @{ X = 366; Fill = $Theme.Pending;  Text = "Pending ($totPen)" }
   )
   foreach ($li in $legendItems) {
     $lx = $li.X
     $tx = $lx + 16
-    [void]$svg.AppendLine("  <rect x=""$lx"" y=""248"" width=""10"" height=""10"" rx=""2"" fill=""$($li.Fill)""/>")
-    [void]$svg.AppendLine("  <text x=""$tx"" y=""257"" font-family=""$fontStack"" font-size=""11.5"" fill=""$($Theme.Muted)"">$(Escape-Xml $li.Text)</text>")
+    [void]$svg.AppendLine("  <rect x=""$lx"" y=""214"" width=""10"" height=""10"" rx=""2"" fill=""$($li.Fill)""/>")
+    [void]$svg.AppendLine("  <text x=""$tx"" y=""223"" font-family=""$fontStack"" font-size=""11.5"" fill=""$($Theme.Muted)"">$(Escape-Xml $li.Text)</text>")
   }
+  [void]$svg.AppendLine("  <text x=""20"" y=""246"" font-family=""$fontStack"" font-size=""11"" fill=""$($Theme.Muted)"">Excluded from scope: $exclTotal of $AllVanillaCount vanilla aircraft ($ExclCiv civilian &#183; $ExclNon non-historical)</text>")
 
   [void]$svg.AppendLine('</svg>')
   return $svg.ToString().Replace("`r`n", "`n")
 }
 
 $lightTheme = @{
-  Bg        = "#ffffff"
-  Border    = "#d0d7de"
-  Divider   = "#e6ebf1"
-  Text      = "#1f2328"
-  Muted     = "#656d76"
-  Verified  = "#2da44e"
-  Flagged   = "#d29922"
-  Pending   = "#d8dee4"
-  NoLoadout = "#54aeff"
-  NonHist   = "#8c959f"
-  HatchLine = "#d9dfe5"
+  Bg       = "#ffffff"
+  Border   = "#d0d7de"
+  Divider  = "#e6ebf1"
+  Text     = "#1f2328"
+  Muted    = "#656d76"
+  Verified = "#2da44e"
+  Flagged  = "#d29922"
+  Pending  = "#d8dee4"
 }
 
 $darkTheme = @{
-  Bg        = "#0d1117"
-  Border    = "#30363d"
-  Divider   = "#21262d"
-  Text      = "#e6edf3"
-  Muted     = "#8b949e"
-  Verified  = "#3fb950"
-  Flagged   = "#d29922"
-  Pending   = "#30363d"
-  NoLoadout = "#58a6ff"
-  NonHist   = "#6e7681"
-  HatchLine = "#3b434b"
+  Bg       = "#0d1117"
+  Border   = "#30363d"
+  Divider  = "#21262d"
+  Text     = "#e6edf3"
+  Muted    = "#8b949e"
+  Verified = "#3fb950"
+  Flagged  = "#d29922"
+  Pending  = "#30363d"
 }
 
 if (-not (Test-Path $assetsDir)) { New-Item -ItemType Directory -Path $assetsDir -Force | Out-Null }
-[System.IO.File]::WriteAllText($svgLightPath, (New-ProgressSvg -Theme $lightTheme -Stats $phaseStats -TotalCount $rows.Count -TotalDone $totalCompleted), $utf8NoBom)
-[System.IO.File]::WriteAllText($svgDarkPath,  (New-ProgressSvg -Theme $darkTheme  -Stats $phaseStats -TotalCount $rows.Count -TotalDone $totalCompleted), $utf8NoBom)
+[System.IO.File]::WriteAllText($svgLightPath, (New-ProgressSvg -Theme $lightTheme -Stats $phaseStats -InScopeCount $totalInScope -TotalDone $totalCompleted -AllVanillaCount $rows.Count -ExclCiv $exclCiv -ExclNon $exclNon), $utf8NoBom)
+[System.IO.File]::WriteAllText($svgDarkPath,  (New-ProgressSvg -Theme $darkTheme  -Stats $phaseStats -InScopeCount $totalInScope -TotalDone $totalCompleted -AllVanillaCount $rows.Count -ExclCiv $exclCiv -ExclNon $exclNon), $utf8NoBom)
 
-Write-Host ("Generated {0} and progress SVGs with {1} aircraft ({2} completed)." -f $outPath, $rows.Count, $totalCompleted) -ForegroundColor Green
+Write-Host ("Generated {0} and progress SVGs with {1} in-scope aircraft ({2} completed; {3} excluded of {4} vanilla)." -f $outPath, $totalInScope, $totalCompleted, $exclTotal, $rows.Count) -ForegroundColor Green
 exit 0

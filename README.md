@@ -6,7 +6,7 @@
 
 Source-verified, historically accurate **vanilla aircraft loadouts** for **Sea Power: Naval Combat in the Missile Age** (v0.9.3+).
 
-- **Scope:** Vanilla loadouts only — audits Sea Power's 143 vanilla aircraft using strictly canonical vanilla loadout keys and vanilla munitions (no custom aircraft, no custom weapons, no custom loadout keys)
+- **Scope:** Vanilla loadouts only — audits all 127 historical military aircraft in Sea Power's 143-aircraft vanilla catalog (leaving 9 civilian airliners and 7 non-historical airframes untouched) using strictly canonical vanilla loadout keys and vanilla munitions (no custom aircraft, no custom weapons, no custom loadout keys)
 - **Type:** Data-only INI mod (zero DLLs / no executable code)
 - **Steam Workshop Author:** `Rubbeldiekatz`
 - **Target Baseline:** Sea Power v0.9.3 (Build 261116)
@@ -18,7 +18,7 @@ Source-verified, historically accurate **vanilla aircraft loadouts** for **Sea P
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/verification-progress-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/verification-progress-light.svg">
-    <img alt="Verification Progress across all 143 vanilla Sea Power aircraft" src="docs/assets/verification-progress-light.svg" width="760">
+    <img alt="Verification Progress across 127 in-scope historical military Sea Power aircraft (16 of 143 vanilla aircraft excluded)" src="docs/assets/verification-progress-light.svg" width="760">
   </picture>
 </p>
 

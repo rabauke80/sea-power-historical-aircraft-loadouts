@@ -96,9 +96,9 @@ Direct file inspection already surfaced minor vanilla inconsistencies that shoul
 
 The canonical four-tier citation hierarchy (Tier 1 Primary Official Manuals/Archives, Tier 2 Primary Visual & Documentary / Official Historical Commands, Tier 3 Corroborated Authoritative Secondary Monographs & Reference Works, Tier 4 Disallowed as Sole Evidence) is maintained in [`docs/SOURCES.md`](docs/SOURCES.md). Every dossier and `docs/ASSET_GAPS.md` entry must cite Tier 1–3 sources only (never Wikipedia, forums, or other game wikis).
 
-### Four-State Classification Framework
+### Verification & Exclusion Classification
 
-Every single loadout on every aircraft receives exactly one classification tag in its research dossier and in-file INI comment header. Whenever primary documentation permits, strict `HISTORICAL_VERIFIED` is prioritized over `AUTHENTIC_FLAGGED`:
+Every in-scope historical military aircraft (127 aircraft across Phases 1–4) moves through three audit states (`PENDING` -> `HISTORICAL_VERIFIED` or `AUTHENTIC_FLAGGED`). Whenever primary documentation permits, strict `HISTORICAL_VERIFIED` is prioritized over `AUTHENTIC_FLAGGED`:
 
 1. **`HISTORICAL_VERIFIED`**
    - Exact aircraft variant, operator, operational period, ordnance types, quantities, and station/pylon positions are confirmed by Tier 1/2 sources (or corroborated Tier 3 sources referencing primary documentation).
@@ -108,11 +108,16 @@ Every single loadout on every aircraft receives exactly one classification tag i
    - Used strictly when (a) historical documentation confirms weapon capability and operational doctrine for that variant/operator, but exact station-by-station symmetry, rack count, or drop-tank pairing for a specific mission slot is ambiguous across sources, OR (b) Sea Power's vanilla asset library or 3D hardpoint model lacks the exact historical weapon/rack/pod and requires a documented closest-vanilla equivalent.
    - **Mandatory disclosure:** Must carry the yellow `AUTHENTIC_FLAGGED` Shields.io badge on line 3, an explicit `- **Status Notes:**` metadata bullet explaining the source boundary or engine constraint, and matching `AUTHENTIC_FLAGGED` entries in `docs/ASSET_GAPS.md` when vanilla munitions or meshes are absent.
 
-3. **`NON_HISTORICAL_AIRFRAME`**
-   - Applies to the 7 cancelled, fictional, or what-if vanilla airframes (`usn_v-19a`, `wp_mig-28`, `wp_p-42`, `wp_p-42_rldn`, `wp_taifun`, `wp_taifun_ew`, `wp_mig-23a`). Never presented as historical fact.
+3. **`PENDING`**
+   - In-scope historical military aircraft not yet researched or implemented.
 
-4. **`NO_VANILLA_LOADOUT`**
-   - Applies to vanilla aircraft with 0 `AvailableLoadouts` entries (9 civilian airliners + 4 zero-loadout military support airframes) pending Phase 5 verification; once audited with a verified dossier, promotes to `HISTORICAL_VERIFIED` or `AUTHENTIC_FLAGGED`.
+Two untouched out-of-scope categories (16 aircraft total, assigned Phase `-` in `docs/VERIFICATION_MATRIX.md` and excluded from progress bars):
+
+4. **`EXCLUDED_CIVILIAN`**
+   - Applies to the 9 civilian airliners and general aviation aircraft (`civ_*`); unarmed and excluded from ordnance changes.
+
+5. **`NON_HISTORICAL_AIRFRAME`**
+   - Applies to the 7 cancelled, fictional, or what-if vanilla airframes (`usn_v-19a`, `wp_mig-28`, `wp_p-42`, `wp_p-42_rldn`, `wp_taifun`, `wp_taifun_ew`, `wp_mig-23a`). Never presented as historical fact and left untouched at vanilla defaults.
 
 ### Per-Aircraft Research Dossier & Approval Gate (Stored in `docs/research/`)
 
@@ -298,11 +303,10 @@ ApproximateVersion=0.9.3
 | Phase | Scope | Aircraft Count | Status | Key Deliverables & Exit Criteria |
 |---|---|---:|---|---|
 | **Phase 0: Technical Spike & Repo Setup** | Engine override test + Git setup | 0 (1 test airframe) | Complete | Empirically locked full-file override architecture (`docs/PHASE0_SPIKE.md`), initialized Git repo at `rabauke80/sea-power-historical-aircraft-loadouts`, and built `validate_mod.ps1` and `sync_to_game.ps1`. |
-| **Phase 1: US Naval, Marine & Air Force** | Armed `usn_*` (21), `usmc_*` (2), `usaf_*` (12) | 35 | In Progress | Full NATOPS and USAF `-1`/`-34-1-1` backed coverage of US carrier air wings, maritime patrol, and tactical/strategic aviation (see `docs/VERIFICATION_MATRIX.md` for live counts). |
-| **Phase 2: South Atlantic 1982 & UK Forces** | Armed `rn_*` (10), `raf_*` (6), `ara_*` (7) | 23 | In Progress | Complete Royal Navy, RAF, and Argentine Navy/Air Force coverage (directly aligned with Sea Power v0.9.0+ Falklands campaigns). |
+| **Phase 1: US Naval, Marine & Air Force** | Historical `usn_*` (21), `usmc_*` (2), `usaf_*` (14, incl. `usaf_kc-10`, `usaf_vc-137c`) | 37 | In Progress | Full NATOPS and USAF `-1`/`-34-1-1` backed coverage of US carrier air wings, maritime patrol, tactical/strategic aviation, and support aircraft (see `docs/VERIFICATION_MATRIX.md` for live counts). |
+| **Phase 2: South Atlantic 1982 & UK Forces** | `rn_*` (10), `raf_*` (7, incl. `raf_sc-7`), `ara_*` (7) | 24 | In Progress | Complete Royal Navy, RAF, and Argentine Navy/Air Force coverage (directly aligned with Sea Power v0.9.0+ Falklands campaigns). |
 | **Phase 3: Warsaw Pact / Soviet Aviation** | Historical `wp_*` (27) | 27 | In Progress | Complete Soviet Naval Aviation (AV-MF), VVS, and PVO coverage with verified Soviet weapon/rack designations. |
-| **Phase 4: Allied, Regional & PLA Forces** | `fr_*` (10), `jasdf_*` (3), armed `jmsdf_*` (2), `raaf_*` (4), `ran_*` (1), `iaf_*` (2), `iriaf_*` (4), `irina_*` (1), `iqaf_*` (1), `fab_*` (1), `pla_*` (8), `plan_*` (1) | 38 | Pending | Complete operator-specific historical loadouts for France, Japan, Australia, Israel, Iran, Iraq, Brazil, and China. |
-| **Phase 5: Edge-Case Audit & Workshop v1.0** | 7 `NON_HISTORICAL_AIRFRAME` + 13 `NO_VANILLA_LOADOUT` audit | 20 | Pending | Final audit table covering all **143/143** vanilla aircraft (`35 + 23 + 27 + 38 + 20 = 143`), full regression pass against vanilla missions/campaigns, Hidden Workshop test, and Public Steam Workshop v1.0 release. |
+| **Phase 4: Allied, Regional & PLA Forces** | `fr_*` (10), `jasdf_*` (3), `jmsdf_*` (3, incl. `jmsdf_us-1`), `raaf_*` (4), `ran_*` (1), `iaf_*` (2), `iriaf_*` (4), `irina_*` (1), `iqaf_*` (1), `fab_*` (1), `pla_*` (8), `plan_*` (1) | 39 | Pending | Complete operator-specific historical loadouts for France, Japan, Australia, Israel, Iran, Iraq, Brazil, and China (`37 + 24 + 27 + 39 = 127` in-scope historical military aircraft; `16` excluded = `143` total vanilla), followed by full vanilla-mission regression pass and Steam Workshop v1.0 release. |
 
 ---
 
