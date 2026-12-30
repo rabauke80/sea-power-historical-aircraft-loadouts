@@ -6,13 +6,13 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 
 | Phase | Scope | Verified / Flagged | Total |
 |---:|---|---:|---:|
-| 1 | US Naval, Marine & Air Force | 12 | 37 |
-| 2 | South Atlantic 1982 & UK Forces | 1 | 24 |
+| 1 | US Naval, Marine & Air Force | 13 | 37 |
+| 2 | South Atlantic 1982 & UK Forces | 3 | 24 |
 | 3 | Warsaw Pact / Soviet Aviation | 8 | 27 |
 | 4 | Allied, Regional & PLA Forces | 4 | 39 |
-| **Total (In Scope)** | **Historical Military Aircraft** | **25** | **127** |
+| **Total (In Scope)** | **Historical Military Aircraft** | **28** | **127** |
 | **Excluded** | **9 Civilian (`civ_*`) + 7 Non-Historical** | **-** | **16** |
-| **All Vanilla** | **Complete Vanilla Catalog** | **25** | **143** |
+| **All Vanilla** | **Complete Vanilla Catalog** | **28** | **143** |
 
 ## Status Taxonomy
 
@@ -83,8 +83,8 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 | `raaf_n22` | N22 Nomad | `raaf` | 3 | - | No | 4 | `PENDING` | - |
 | `raaf_searchmaster_b` | Searchmaster B | `raaf` | 4 | - | No | 4 | `PENDING` | - |
 | `raaf_searchmaster_l` | Searchmaster L | `raaf` | 4 | - | No | 4 | `PENDING` | - |
-| `raf_gr1` | GR.1 | `raf` | 6 | - | No | 2 | `PENDING` | - |
-| `raf_gr3` | GR.3 | `raf` | 8 | - | Yes | 2 | `PENDING` | - |
+| `raf_gr1` | GR.1 | `raf` | 6 | 5 | Yes | 2 | `HISTORICAL_VERIFIED` | [raf_gr1.md](research/raf/raf_gr1.md) |
+| `raf_gr3` | GR.3 | `raf` | 8 | 6 | Yes | 2 | `HISTORICAL_VERIFIED` | [raf_gr3.md](research/raf/raf_gr3.md) |
 | `raf_sc-7` | SC.7 Skyvan | `raf` | 0 | - | No | 2 | `PENDING` | - |
 | `raf_scout_ah1` | Scout AH.1 | `raf` | 2 | - | No | 2 | `PENDING` | - |
 | `raf_victor` | Victor B.2 | `raf` | 1 | - | No | 2 | `PENDING` | - |
@@ -116,7 +116,7 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 | `usaf_kc-10` | KC-10 | `usaf` | 0 | - | No | 1 | `PENDING` | - |
 | `usaf_vc-137c` | VC-137C | `usaf` | 0 | - | No | 1 | `PENDING` | - |
 | `usmc_ah-1t` | AH-1T | `usmc` | 4 | - | Yes | 1 | `PENDING` | - |
-| `usmc_av-8a` | AV-8C | `usmc` | 7 | - | Yes | 1 | `PENDING` | - |
+| `usmc_av-8a` | AV-8C | `usmc` | 7 | 7 | Yes | 1 | `AUTHENTIC_FLAGGED` | [usmc_av-8a.md](research/usmc/usmc_av-8a.md) |
 | `usn_a-3b` | A-3B | `usn` | 1 | - | No | 1 | `PENDING` | - |
 | `usn_a-6e` | A-6E | `usn` | 11 | 11 | Yes | 1 | `HISTORICAL_VERIFIED` | [usn_a-6e.md](research/usn/usn_a-6e.md) |
 | `usn_a-7e` | A-7E | `usn` | 7 | 7 | Yes | 1 | `HISTORICAL_VERIFIED` | [usn_a-7e.md](research/usn/usn_a-7e.md) |
