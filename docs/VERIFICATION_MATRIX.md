@@ -126,7 +126,7 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 | `usn_eka-3b` | EKA-3B | `usn` | 1 | - | No | 1 | `PENDING` | - |
 | `usn_f-14a` | F-14A | `usn` | 3 | 3 | Yes | 1 | `AUTHENTIC_FLAGGED` | [usn_f-14a.md](research/usn/usn_f-14a.md) |
 | `usn_f-4j` | F-4J | `usn` | 7 | 7 | Yes | 1 | `HISTORICAL_VERIFIED` | [usn_f-4j.md](research/usn/usn_f-4j.md) |
-| `usn_fa-18a` | F/A-18A | `usn` | 12 | 12 | Yes | 1 | `HISTORICAL_VERIFIED` | [usn_fa-18a.md](research/usn/usn_fa-18a.md) |
+| `usn_fa-18a` | F/A-18A | `usn` | 12 | 12 | Yes | 1 | `AUTHENTIC_FLAGGED` | [usn_fa-18a.md](research/usn/usn_fa-18a.md) |
 | `usn_ka-3b` | KA-3B | `usn` | 1 | - | No | 1 | `PENDING` | - |
 | `usn_p-2h` | P-2H | `usn` | 4 | - | No | 1 | `PENDING` | - |
 | `usn_p-3c` | P-3C | `usn` | 7 | 7 | Yes | 1 | `HISTORICAL_VERIFIED` | [usn_p-3c.md](research/usn/usn_p-3c.md) |
