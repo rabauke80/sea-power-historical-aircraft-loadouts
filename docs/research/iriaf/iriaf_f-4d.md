@@ -70,5 +70,5 @@ Per T.O. 1F-4C-1 (1 Oct 1970) and T.O. 1F-4C-34-1-1 (Mar 1970 / Chg 9 Jan 1973),
 
 ## In-Game Verification
 
-- **Automated Validation:** Pending `scripts/run_pipeline.ps1 -Stage verify -AircraftId iriaf_f-4d`.
-- **Visual & Session Log Check:** Pending in-game Unit Reference inspection across all loadouts and `DateBased_*` tooltips plus `Player.log` check (2026-12-30).
+- **Automated Validation:** Passed `scripts/validate_mod.ps1` (0 errors) and synced via `scripts/sync_to_game.ps1` on 2026-12-30.
+- **Visual & Session Log Check:** Passed in-game Unit Reference inspection across all 9 loadouts plus `DateBased_*` tooltips on 2026-12-30: confirmed `Source: Historical Aircraft Loadouts`, `usaf_suu-23` 1,200 rounds 20 mm, 25 chaff, `AIM-7E`/`1972: AIM-7E-2` and `AIM-9E`/`1974: AIM-9J`/`1978: AIM-9P` tooltips, `(1972)`/`(1974)`/`(1978)` loadout date tags on `CAS`, `StrikePrecision`, and `SEAD`, standardized `iriaf_tank_*` drop tanks across all tank-bearing loadouts, clean `Empty` and 3-tank `Ferry`, and zero clipping across all angles, and confirmed zero mod or aircraft errors/warnings in `Player.log`.
