@@ -49,5 +49,5 @@ Per [Airwar.ru MiG-25P](https://www.airwar.ru/enc/fighter/mig25.html), [Gordon &
 
 ## In-Game Verification
 
-- **Automated Validation:** Pending `scripts/run_pipeline.ps1 -Stage verify -AircraftId wp_mig-25p`.
-- **Visual & Session Log Check:** Pending in-game Unit Reference inspection across all loadouts (`Empty`, `Default`, `AirToAirIntercept`) plus `Player.log` check (2026-12-30).
+- **Automated Validation:** Passed `scripts/validate_mod.ps1` (0 errors) and synced via `scripts/sync_to_game.ps1` on 2026-12-30.
+- **Visual & Session Log Check:** Passed in-game Unit Reference inspection across all 3 loadouts (`Empty`, `Default`, `AirToAirIntercept`) on 2026-12-30: verified `Source: Historical Aircraft Loadouts`, zero chaff countermeasures, clean empty pylons on `Empty`, flush `2x AA-6B` inboard + `2x AA-6A` outboard on `Default` and `AirToAirIntercept`, and confirmed zero mod or aircraft errors/warnings in `Player.log`.

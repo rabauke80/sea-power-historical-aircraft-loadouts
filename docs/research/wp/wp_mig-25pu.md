@@ -47,5 +47,5 @@ Per [Forecast International Mikoyan MiG-25/31 (ARC_ID 1024)](https://www.forecas
 
 ## In-Game Verification
 
-- **Automated Validation:** Pending `scripts/run_pipeline.ps1 -Stage verify -AircraftId wp_mig-25pu`.
-- **Visual & Session Log Check:** Pending in-game Unit Reference inspection across all loadouts (`Empty`, `Default`) plus `Player.log` check (2026-12-30).
+- **Automated Validation:** Passed `scripts/validate_mod.ps1` (0 errors) and synced via `scripts/sync_to_game.ps1` on 2026-12-30.
+- **Visual & Session Log Check:** Passed in-game Unit Reference inspection across unarmed trainer configurations (`Empty`, `Default`) on 2026-12-30: verified `Source: Historical Aircraft Loadouts`, Armament `None`, zero chaff countermeasures, removal of live `AirToAir` loadout, clean empty wing pylons, and confirmed zero mod or aircraft errors/warnings in `Player.log`.

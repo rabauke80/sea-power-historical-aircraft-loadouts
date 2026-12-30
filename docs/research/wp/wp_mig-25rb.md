@@ -58,5 +58,5 @@ Per [Airwar.ru MiG-25RB](https://www.airwar.ru/enc/spy/mig25rb.html), [Gordon & 
 
 ## In-Game Verification
 
-- **Automated Validation:** Pending `scripts/run_pipeline.ps1 -Stage verify -AircraftId wp_mig-25rb`.
-- **Visual & Session Log Check:** Pending in-game Unit Reference inspection across all loadouts (`Empty`, `Ferry`, `Default`, `Recon`, `Strike`, `StrikeLongRange`) plus `Player.log` check (2026-12-30).
+- **Automated Validation:** Passed `scripts/validate_mod.ps1` (0 errors) and synced via `scripts/sync_to_game.ps1` on 2026-12-30.
+- **Visual & Session Log Check:** Passed in-game Unit Reference inspection across all 6 loadouts (`Empty`, `Ferry`, `Default`, `Recon`, `Strike`, `StrikeLongRange`) on 2026-12-30: verified `Source: Historical Aircraft Loadouts`, zero chaff countermeasures, clean bomb-pylon hiding on `Empty`, `Ferry`, `Default`, and `Recon` with flush ventral `5,280 L` drop tank (`100% Drop Fueltanks`), flush `8x FAB-500 M-62` on `Strike`, clean wing-pylon hiding with flush ventral `4x FAB-500 M-62` and zero drop tank on `StrikeLongRange`, and confirmed zero mod or aircraft errors/warnings in `Player.log`.
