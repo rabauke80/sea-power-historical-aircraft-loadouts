@@ -8,11 +8,11 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 |---:|---|---:|---:|
 | 1 | US Naval, Marine & Air Force | 13 | 37 |
 | 2 | South Atlantic 1982 & UK Forces | 3 | 24 |
-| 3 | Warsaw Pact / Soviet Aviation | 8 | 27 |
+| 3 | Warsaw Pact / Soviet Aviation | 12 | 27 |
 | 4 | Allied, Regional & PLA Forces | 4 | 39 |
-| **Total (In Scope)** | **Historical Military Aircraft** | **28** | **127** |
+| **Total (In Scope)** | **Historical Military Aircraft** | **32** | **127** |
 | **Excluded** | **9 Civilian (`civ_*`) + 7 Non-Historical** | **-** | **16** |
-| **All Vanilla** | **Complete Vanilla Catalog** | **28** | **143** |
+| **All Vanilla** | **Complete Vanilla Catalog** | **32** | **143** |
 
 ## Status Taxonomy
 
@@ -161,14 +161,14 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 | `wp_p-42` | P-42 | `wp` | 1 | - | No | - | `NON_HISTORICAL_AIRFRAME` | - |
 | `wp_p-42_rldn` | P-42RLDN | `wp` | 1 | - | No | - | `NON_HISTORICAL_AIRFRAME` | - |
 | `wp_su-15` | Su-15 | `wp` | 4 | - | No | 3 | `PENDING` | - |
-| `wp_su-24a` | Su-24A | `wp` | 11 | - | No | 3 | `PENDING` | - |
+| `wp_su-24a` | Su-24A | `wp` | 11 | 10 | Yes | 3 | `HISTORICAL_VERIFIED` | [wp_su-24a.md](research/wp/wp_su-24a.md) |
 | `wp_su-24m` | Su-24M | `wp` | 14 | 12 | Yes | 3 | `HISTORICAL_VERIFIED` | [wp_su-24m.md](research/wp/wp_su-24m.md) |
 | `wp_taifun` | Ko-45 | `wp` | 10 | - | Yes | - | `NON_HISTORICAL_AIRFRAME` | - |
 | `wp_taifun_ew` | Ko-45E EW | `wp` | 3 | - | Yes | - | `NON_HISTORICAL_AIRFRAME` | - |
 | `wp_tu-142m` | Tu-142M | `wp` | 1 | - | No | 3 | `PENDING` | - |
 | `wp_tu-16` | Tu-16 | `wp` | 4 | - | No | 3 | `PENDING` | - |
-| `wp_tu-16k` | TU-16K | `wp` | 4 | - | No | 3 | `PENDING` | - |
+| `wp_tu-16k` | TU-16K | `wp` | 4 | 4 | Yes | 3 | `HISTORICAL_VERIFIED` | [wp_tu-16k.md](research/wp/wp_tu-16k.md) |
 | `wp_tu-16p` | TU-16P | `wp` | 1 | - | No | 3 | `PENDING` | - |
-| `wp_tu-22m2` | TU-22M2 | `wp` | 5 | - | No | 3 | `PENDING` | - |
+| `wp_tu-22m2` | TU-22M2 | `wp` | 5 | 5 | No | 3 | `HISTORICAL_VERIFIED` | [wp_tu-22m2.md](research/wp/wp_tu-22m2.md) |
 | `wp_tu-95rt` | Tu-95RT | `wp` | 1 | - | No | 3 | `PENDING` | - |
-| `wp_yak-38` | Yak-38 | `wp` | 10 | - | No | 3 | `PENDING` | - |
+| `wp_yak-38` | Yak-38 | `wp` | 10 | 10 | No | 3 | `HISTORICAL_VERIFIED` | [wp_yak-38.md](research/wp/wp_yak-38.md) |
