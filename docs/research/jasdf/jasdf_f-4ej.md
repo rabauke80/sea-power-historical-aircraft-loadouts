@@ -59,5 +59,5 @@ Per T.O. 1F-4E-1 (1 Feb 1979) and Japan MOD JDF No. 110 / No. 131, the baseline 
 
 ## In-Game Verification
 
-- **Automated Validation:** Pending `scripts/run_pipeline.ps1 -Stage verify -AircraftId jasdf_f-4ej`.
-- **Visual & Session Log Check:** Pending in-game Unit Reference inspection across all loadouts and `DateBased_*` tooltips plus `Player.log` check (2026-12-30).
+- **Automated Validation:** Passed `scripts/validate_mod.ps1` (0 errors) and synced via `scripts/sync_to_game.ps1` on 2026-12-30.
+- **Visual & Session Log Check:** Passed in-game Unit Reference inspection across all 5 loadouts plus `DateBased_*` tooltips on 2026-12-30: confirmed `Source: Historical Aircraft Loadouts`, 639 rounds 20 mm, 20 chaff, `AIM-7E` and `AIM-9E`/`1978: AIM-9P` tooltips, gull-gray `usn_tank_600_f-4j`/`usn_tank_370_f-4j` fit across `Default`/`AirToAir`/`AirToAirLongRange`/`Ferry`, clean `Empty`, and zero clipping across all angles, and confirmed zero mod or aircraft errors/warnings in `Player.log`.
