@@ -75,5 +75,5 @@ Per T.O. 1F-4E-1 (1 Feb 1979) and T.O. 1F-4C-1 (1 Oct 1970), the F-4E carries 63
 
 ## In-Game Verification
 
-- **Automated Validation:** Pending `scripts/run_pipeline.ps1 -Stage verify -AircraftId iriaf_f-4e`.
-- **Visual & Session Log Check:** Pending in-game Unit Reference inspection across all loadouts and `DateBased_*` tooltips plus `Player.log` check (2026-12-30).
+- **Automated Validation:** Passed `scripts/validate_mod.ps1` (0 errors) and synced via `scripts/sync_to_game.ps1` on 2026-12-30.
+- **Visual & Session Log Check:** Passed in-game Unit Reference inspection across all 10 loadouts plus `DateBased_*` indicators/tooltips on 2026-12-30: confirmed `Source: Historical Aircraft Loadouts`, 639 rounds 20 mm, 20 chaff, `AIM-7E`/`1972: AIM-7E-2` tooltip, active `AIM-9P*` chain, `(1972)`/`(1974)`/`(1975)`/`(1978)` loadout date tags on `CAS`, `StrikePrecision`, `AntiArmor`, and `SEAD`, removal of `SEADAdvanced`/`AGM-78D`, hidden `LAU-88_*` on `CAS`, hidden `TER_Rack_Outer_*` on `AirToAirLongRange` and `AntiArmor` (with `iriaf_tank_370_f-4e`), hidden `Pave_Spike_Adapter` on `SEAD`, clean `Empty` and 3-tank `Ferry`, and zero clipping across all angles, and confirmed zero mod or aircraft errors/warnings in `Player.log`.
