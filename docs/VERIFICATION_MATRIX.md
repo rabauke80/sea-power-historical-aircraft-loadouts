@@ -9,10 +9,10 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 | 1 | Pilot Batch (5 Flagships) | 5 | 5 |
 | 2 | US Naval, Marine & Air Force | 7 | 32 |
 | 3 | South Atlantic 1982 & UK Forces | 0 | 22 |
-| 4 | Warsaw Pact / Soviet Aviation | 2 | 26 |
+| 4 | Warsaw Pact / Soviet Aviation | 7 | 26 |
 | 5 | Allied, Regional & PLA Forces | 0 | 38 |
 | 6 | 7 Non-Historical (Untouched) + 13 Unarmed Audit | 0 | 20 |
-| **Total** | **All Vanilla Aircraft** | **14** | **143** |
+| **Total** | **All Vanilla Aircraft** | **19** | **143** |
 
 ## Status Taxonomy
 
@@ -148,11 +148,11 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 | `wp_mig-23a` | MiG-23A | `wp` | 10 | - | Yes | 6 | `NON_HISTORICAL_AIRFRAME` | - |
 | `wp_mig-23mld` | MiG-23MLD | `wp` | 9 | 9 | Yes | 4 | `AUTHENTIC_FLAGGED` | [wp_mig-23mld.md](research/wp/wp_mig-23mld.md) |
 | `wp_mig-23ms` | MiG-23MS | `wp` | 6 | 6 | Yes | 4 | `HISTORICAL_VERIFIED` | [wp_mig-23ms.md](research/wp/wp_mig-23ms.md) |
-| `wp_mig-25bm` | MiG-25BM | `wp` | 1 | - | No | 4 | `PENDING` | - |
-| `wp_mig-25p` | MiG-25P | `wp` | 1 | - | No | 4 | `PENDING` | - |
-| `wp_mig-25pd` | MiG-25PD | `wp` | 2 | - | No | 4 | `PENDING` | - |
-| `wp_mig-25pu` | MiG-25PU | `wp` | 1 | - | No | 4 | `PENDING` | - |
-| `wp_mig-25rb` | MiG-25RB | `wp` | 3 | - | No | 4 | `PENDING` | - |
+| `wp_mig-25bm` | MiG-25BM | `wp` | 1 | 1 | No | 4 | `HISTORICAL_VERIFIED` | [wp_mig-25bm.md](research/wp/wp_mig-25bm.md) |
+| `wp_mig-25p` | MiG-25P | `wp` | 1 | 1 | No | 4 | `HISTORICAL_VERIFIED` | [wp_mig-25p.md](research/wp/wp_mig-25p.md) |
+| `wp_mig-25pd` | MiG-25PD | `wp` | 2 | 2 | No | 4 | `HISTORICAL_VERIFIED` | [wp_mig-25pd.md](research/wp/wp_mig-25pd.md) |
+| `wp_mig-25pu` | MiG-25PU | `wp` | 1 | 1 | No | 4 | `HISTORICAL_VERIFIED` | [wp_mig-25pu.md](research/wp/wp_mig-25pu.md) |
+| `wp_mig-25rb` | MiG-25RB | `wp` | 3 | 3 | No | 4 | `HISTORICAL_VERIFIED` | [wp_mig-25rb.md](research/wp/wp_mig-25rb.md) |
 | `wp_mig-27` | MiG-27 | `wp` | 9 | - | No | 4 | `PENDING` | - |
 | `wp_mig-28` | MiG-28 | `wp` | 9 | - | Yes | 6 | `NON_HISTORICAL_AIRFRAME` | - |
 | `wp_p-42` | P-42 | `wp` | 1 | - | No | 6 | `NON_HISTORICAL_AIRFRAME` | - |
