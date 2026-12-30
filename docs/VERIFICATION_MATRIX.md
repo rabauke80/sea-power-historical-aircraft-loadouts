@@ -6,13 +6,13 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 
 | Phase | Scope | Verified / Flagged | Total |
 |---:|---|---:|---:|
-| 1 | US Naval, Marine & Air Force | 10 | 37 |
+| 1 | US Naval, Marine & Air Force | 12 | 37 |
 | 2 | South Atlantic 1982 & UK Forces | 1 | 24 |
 | 3 | Warsaw Pact / Soviet Aviation | 8 | 27 |
 | 4 | Allied, Regional & PLA Forces | 0 | 39 |
-| **Total (In Scope)** | **Historical Military Aircraft** | **19** | **127** |
+| **Total (In Scope)** | **Historical Military Aircraft** | **21** | **127** |
 | **Excluded** | **9 Civilian (`civ_*`) + 7 Non-Historical** | **-** | **16** |
-| **All Vanilla** | **Complete Vanilla Catalog** | **19** | **143** |
+| **All Vanilla** | **Complete Vanilla Catalog** | **21** | **143** |
 
 ## Status Taxonomy
 
@@ -108,8 +108,8 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 | `usaf_e-3a` | E-3A | `usaf` | 1 | - | No | 1 | `PENDING` | - |
 | `usaf_f-15a` | F-15A | `usaf` | 2 | - | Yes | 1 | `PENDING` | - |
 | `usaf_f-15c` | F-15C | `usaf` | 2 | - | Yes | 1 | `PENDING` | - |
-| `usaf_f-4d` | F-4D | `usaf` | 6 | - | Yes | 1 | `PENDING` | - |
-| `usaf_f-4e` | F-4E | `usaf` | 9 | - | Yes | 1 | `PENDING` | - |
+| `usaf_f-4d` | F-4D | `usaf` | 6 | 6 | Yes | 1 | `HISTORICAL_VERIFIED` | [usaf_f-4d.md](research/usaf/usaf_f-4d.md) |
+| `usaf_f-4e` | F-4E | `usaf` | 9 | 9 | Yes | 1 | `HISTORICAL_VERIFIED` | [usaf_f-4e.md](research/usaf/usaf_f-4e.md) |
 | `usaf_f-5a` | F-5A | `usaf` | 6 | - | Yes | 1 | `PENDING` | - |
 | `usaf_f-5e` | F-5E | `usaf` | 5 | - | Yes | 1 | `PENDING` | - |
 | `usaf_hh-3` | HH-3E | `usaf` | 1 | - | No | 1 | `PENDING` | - |
