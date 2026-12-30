@@ -64,7 +64,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\run_pipeline.ps1 -Stage verif
 
 Chains fail-fast in strict order:
 1. Enforces zero `TODO` / `example.invalid` placeholders in the target dossier.
-2. Runs `scripts/update_verification_matrix.ps1` (regenerates `docs/VERIFICATION_MATRIX.md`).
+2. Runs `scripts/update_verification_matrix.ps1` (regenerates `docs/VERIFICATION_MATRIX.md` and `docs/assets/verification-progress-{light,dark}.svg` — always commit the updated SVGs alongside the matrix).
 3. Runs `scripts/check_source_links.ps1` (live-verifies every URL in the target dossier and shared registries using a 30-minute session cache in `tmp/link_cache.json` for PASS/WARN hits; pass `-NoCache` to force live requests or `-FullLinkCheck` for a full-repo sweep).
 4. Runs `scripts/validate_mod.ps1` (validates INI syntax, vanilla ammo/loadout/mission contracts, clean `Empty` hygiene, `SubModelsToHide` rack parity warnings, `Type=Container` `SalvoFireAmount`, `IOCDate`/`FOCDate` alignment, dossier schema, `docs/GAME_BUGS.md` registry schema, and matrix parity).
 

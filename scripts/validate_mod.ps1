@@ -148,6 +148,25 @@ if (-not (Test-Path $matrixPath)) {
       }
     }
   }
+  $mVer = @($matrixRows.Values | Where-Object { $_.Status -eq "HISTORICAL_VERIFIED" }).Count
+  $mFlg = @($matrixRows.Values | Where-Object { $_.Status -eq "AUTHENTIC_FLAGGED" }).Count
+  $mUna = @($matrixRows.Values | Where-Object { $_.Status -eq "UNARMED_NO_LOADOUT" }).Count
+  $mNon = @($matrixRows.Values | Where-Object { $_.Status -eq "NON_HISTORICAL_AIRFRAME" }).Count
+  $mPen = $matrixRows.Count - ($mVer + $mFlg + $mUna + $mNon)
+  $matrixCompleted = $mVer + $mFlg
+  $expectedSvgTitle = "Verification Progress: $matrixCompleted / $($matrixRows.Count) vanilla aircraft"
+  $expectedSvgDesc  = "$mVer Historical Verified, $mFlg Authentic Flagged, $mPen Pending, $mUna Unarmed, and $mNon Non-Historical."
+  foreach ($svgRel in @("docs\assets\verification-progress-light.svg", "docs\assets\verification-progress-dark.svg")) {
+    $svgFull = Join-Path $RepoRoot $svgRel
+    if (-not (Test-Path $svgFull)) {
+      $errors.Add("Missing $svgRel (run scripts/update_verification_matrix.ps1)")
+    } else {
+      $svgRaw = Get-Content $svgFull -Raw -Encoding UTF8
+      if ($svgRaw -notmatch [regex]::Escape($expectedSvgTitle) -or $svgRaw -notmatch [regex]::Escape($expectedSvgDesc)) {
+        $errors.Add("Progress SVG out of sync: $svgRel does not match current matrix counts ($expectedSvgTitle; $expectedSvgDesc) (run scripts/update_verification_matrix.ps1)")
+      }
+    }
+  }
 }
 
 # 5. Validate every aircraft .ini in mod/aircraft/ and every research dossier in docs/research/

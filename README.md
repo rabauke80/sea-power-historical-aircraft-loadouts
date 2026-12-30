@@ -14,6 +14,14 @@ Source-verified, historically accurate **vanilla aircraft loadouts** for **Sea P
 
 ## Verification Progress
 
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/verification-progress-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/verification-progress-light.svg">
+    <img alt="Verification Progress across all 143 vanilla Sea Power aircraft" src="docs/assets/verification-progress-light.svg" width="760">
+  </picture>
+</p>
+
 All completed aircraft are researched against primary sources, validated against vanilla mission contracts, visually inspected in-game across underside and front-quarter angles, and indexed automatically in the [Verification Matrix](docs/VERIFICATION_MATRIX.md) with links to each aircraft's dossier under [`docs/research/`](docs/research/).
 
 ## Core Principles

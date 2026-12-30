@@ -183,8 +183,8 @@ Sea Power supports INI meta-commands (`#!alias`, `#!copy`, `#!prepend`, `#!exten
 
 - **Locked architecture (`docs/PHASE0_SPIKE.md`):** Each modified aircraft ships as a **full-file override** copied verbatim from vanilla v0.9.3 `original\aircraft\<id>.ini`, with edits strictly confined to `[WeaponSystems]` and `[WeaponSystem*]` blocks. Full-file overrides guarantee clean station removal, loadout-key deletion, and deterministic parsing across vanilla Sea Power and third-party campaign tools without `#!extend` key-merge leftovers. Patch maintenance across future game builds uses `git diff --no-index` against updated `original\aircraft\*.ini`.
 
-### Empirical Engine & 3D Asset Guardrails (Phase 1 Learnings)
-Direct in-game verification across the five Phase 1 pilot airframes established four mandatory engineering rules for all subsequent phases:
+### Empirical Engine & 3D Asset Guardrails (Initial Pilot Learnings)
+Direct in-game verification across the initial five flagship pilot airframes (`usn_f-14a`, `usn_a-6e`, `rn_frs1`, `wp_su-24m`, `usn_sh-3h` — now integrated into their respective faction phases) established four mandatory engineering rules for all phases:
 
 1. **`Default` vs. `AvailableLoadouts=` UI visibility:** Sea Power's Unit Reference, Flight Deck UI, and Dynamic Campaign Mod only expose keys listed in `AvailableLoadouts=` (0/143 vanilla aircraft include `Default` in `AvailableLoadouts`). Any signature loadout assigned to `Default` (such as `usn_f-14a` 2-3-2 Fleet CAP) must also be mapped to an explicit `AvailableLoadouts=` key (e.g., `AirToAirLongRange`) so players can select it.
 2. **Per-munition `IOCDate` / `FOCDate` reconciliation:** Every `DateBased_*` transition year and `LoadoutDate_*` gate must be cross-checked against Sea Power's `IOCDate` and `FOCDate` fields in `original\ammunition\*.ini` alongside primary historical sources.
@@ -233,6 +233,7 @@ Remote repository: [https://github.com/rabauke80/sea-power-historical-aircraft-l
 ├── docs/
 │   ├── PHASE0_SPIKE.md                  # Empirical Phase 0 override architecture decision record
 │   ├── VERIFICATION_MATRIX.md           # Deterministic 143-aircraft status tracker (generated via scripts/update_verification_matrix.ps1)
+│   ├── assets/                          # Auto-generated light/dark verification-progress SVGs for README.md
 │   ├── ASSET_GAPS.md                    # Documented historical weapons absent from vanilla 471 munitions
 │   ├── WEAPON_SOURCES.md                # Canonical shared weapon IOC/FOC timelines and live-verified primary source links
 │   ├── GAME_BUGS.md                     # Tested and validated Sea Power engine, UI, localization, base-asset, and vanilla-INI bugs
@@ -255,7 +256,7 @@ Remote repository: [https://github.com/rabauke80/sea-power-historical-aircraft-l
 │   └── changenote.txt                   # Concise plain-ASCII note for in-game Create Mod uploader
 └── scripts/
     ├── validate_mod.ps1                 # Automated INI, ammo-ref, dossier schema, Tier 4 link & matrix sync checks
-    ├── update_verification_matrix.ps1   # Deterministic generator for docs/VERIFICATION_MATRIX.md from vanilla + mod files
+    ├── update_verification_matrix.ps1   # Deterministic generator for docs/VERIFICATION_MATRIX.md and docs/assets/verification-progress-*.svg
     └── sync_to_game.ps1                 # Copies ONLY mod/ to StreamingAssets/rubbeldiekatz_historical_aircraft_loadouts/ (never touches original/)
 ```
 
@@ -297,12 +298,11 @@ ApproximateVersion=0.9.3
 | Phase | Scope | Aircraft Count | Status | Key Deliverables & Exit Criteria |
 |---|---|---:|---|---|
 | **Phase 0: Technical Spike & Repo Setup** | Engine override test + Git setup | 0 (1 test airframe) | Complete | Empirically locked full-file override architecture (`docs/PHASE0_SPIKE.md`), initialized Git repo at `rabauke80/sea-power-historical-aircraft-loadouts`, and built `validate_mod.ps1` and `sync_to_game.ps1`. |
-| **Phase 1: Pilot Batch (5 Flagships)** | `usn_f-14a`, `usn_a-6e`, `rn_frs1`, `wp_su-24m`, `usn_sh-3h` | 5 | Complete (5/5 verified) | Validated research dossier rigor across fighter, carrier strike, V/STOL, Soviet strike, and ASW helicopter roles; visually verified `DateBased_*`/`LoadoutDate_*`, 3D pylons (underside + front-quarter), and clean session logs in v0.9.3. |
-| **Phase 2: US Naval, Marine & Air Force** | Remaining armed `usn_*` (18), `usmc_*` (2), `usaf_*` (12) | 32 | Next | Full NATOPS and USAF `-1`/`-34-1-1` backed coverage of US carrier air wings, maritime patrol, and tactical/strategic aviation. |
-| **Phase 3: South Atlantic 1982 & UK Forces** | Remaining armed `rn_*` (9), `raf_*` (6), `ara_*` (7) | 22 | Pending | Complete Royal Navy, RAF, and Argentine Navy/Air Force coverage (directly aligned with Sea Power v0.9.0+ Falklands campaigns). |
-| **Phase 4: Warsaw Pact / Soviet Aviation** | Remaining historical `wp_*` (26) | 26 | Pending | Complete Soviet Naval Aviation (AV-MF), VVS, and PVO coverage with verified Soviet weapon/rack designations. |
-| **Phase 5: Allied, Regional & PLA Forces** | `fr_*` (10), `jasdf_*` (3), armed `jmsdf_*` (2), `raaf_*` (4), `ran_*` (1), `iaf_*` (2), `iriaf_*` (4), `irina_*` (1), `iqaf_*` (1), `fab_*` (1), `pla_*` (8), `plan_*` (1) | 38 | Pending | Complete operator-specific historical loadouts for France, Japan, Australia, Israel, Iran, Iraq, Brazil, and China. |
-| **Phase 6: Edge-Case Audit & Workshop v1.0** | 7 `NON_HISTORICAL_AIRFRAME` + 13 `UNARMED_NO_LOADOUT` audit | 20 | Pending | Final audit table covering all **143/143** vanilla aircraft (`5 + 32 + 22 + 26 + 38 + 20 = 143`), full regression pass against vanilla missions/campaigns, Hidden Workshop test, and Public Steam Workshop v1.0 release. |
+| **Phase 1: US Naval, Marine & Air Force** | Armed `usn_*` (21), `usmc_*` (2), `usaf_*` (12) | 35 | In Progress | Full NATOPS and USAF `-1`/`-34-1-1` backed coverage of US carrier air wings, maritime patrol, and tactical/strategic aviation (see `docs/VERIFICATION_MATRIX.md` for live counts). |
+| **Phase 2: South Atlantic 1982 & UK Forces** | Armed `rn_*` (10), `raf_*` (6), `ara_*` (7) | 23 | In Progress | Complete Royal Navy, RAF, and Argentine Navy/Air Force coverage (directly aligned with Sea Power v0.9.0+ Falklands campaigns). |
+| **Phase 3: Warsaw Pact / Soviet Aviation** | Historical `wp_*` (27) | 27 | In Progress | Complete Soviet Naval Aviation (AV-MF), VVS, and PVO coverage with verified Soviet weapon/rack designations. |
+| **Phase 4: Allied, Regional & PLA Forces** | `fr_*` (10), `jasdf_*` (3), armed `jmsdf_*` (2), `raaf_*` (4), `ran_*` (1), `iaf_*` (2), `iriaf_*` (4), `irina_*` (1), `iqaf_*` (1), `fab_*` (1), `pla_*` (8), `plan_*` (1) | 38 | Pending | Complete operator-specific historical loadouts for France, Japan, Australia, Israel, Iran, Iraq, Brazil, and China. |
+| **Phase 5: Edge-Case Audit & Workshop v1.0** | 7 `NON_HISTORICAL_AIRFRAME` + 13 `UNARMED_NO_LOADOUT` audit | 20 | Pending | Final audit table covering all **143/143** vanilla aircraft (`35 + 23 + 27 + 38 + 20 = 143`), full regression pass against vanilla missions/campaigns, Hidden Workshop test, and Public Steam Workshop v1.0 release. |
 
 ---
 

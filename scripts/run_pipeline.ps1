@@ -88,7 +88,7 @@ function Invoke-VerifyChain {
         }
     }
 
-    Invoke-Step "Step 1/3: Regenerate docs/VERIFICATION_MATRIX.md" {
+    Invoke-Step "Step 1/3: Regenerate docs/VERIFICATION_MATRIX.md & README progress SVGs" {
         & (Join-Path $PSScriptRoot "update_verification_matrix.ps1") -RepoRoot $RepoRoot -SeaPowerOriginal $seaPowerOriginal
     }
 
