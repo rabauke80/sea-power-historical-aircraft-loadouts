@@ -70,6 +70,7 @@ $origAmmoIoc = @{}
 $origAmmoChildren = @{}
 $origLoadoutKeys = @{}
 $missionContracts = @{}
+$origSquadronService = @{}
 
 if (Test-Path $SeaPowerOriginal) {
   Get-ChildItem (Join-Path $SeaPowerOriginal "aircraft") -Filter "*.ini" |
@@ -128,6 +129,139 @@ if (Test-Path $SeaPowerOriginal) {
           }
         }
       }
+    }
+  }
+  # Scan original/aircraft/*_squadrons.ini for aircraft/nation ServiceDate windows
+  $origSquadronService = @{}
+  Get-ChildItem (Join-Path $SeaPowerOriginal "aircraft") -Filter "*_squadrons.ini" | ForEach-Object {
+    $sqAcId = ($_.BaseName -replace '_squadrons$', '').ToLower()
+    $defYear = $null
+    $byNation = @{}
+    $curSqSec = ""
+    $curSqNation = ""
+    $curSqYear = $null
+    $sqSections = New-Object System.Collections.Generic.List[object]
+    foreach ($sl in (Get-Content $_.FullName -Encoding UTF8)) {
+      $sc = ($sl -split '//|#')[0].Trim()
+      if ($sc -eq "") { continue }
+      if ($sc -match '^\[([^\]]+)\]$') {
+        if ($curSqSec -ne "") {
+          $sqSections.Add([PSCustomObject]@{ Sec = $curSqSec; Nation = $curSqNation; Year = $curSqYear })
+        }
+        $curSqSec = $Matches[1].Trim().ToLower()
+        $curSqNation = ""
+        $curSqYear = $null
+        continue
+      }
+      if ($sc -match '^Nation\s*=\s*(.+)$') { $curSqNation = $Matches[1].Trim().ToLower(); continue }
+      if ($sc -match '^ServiceDate\s*=\s*(\d{4})') { $curSqYear = [int]$Matches[1]; continue }
+    }
+    if ($curSqSec -ne "") {
+      $sqSections.Add([PSCustomObject]@{ Sec = $curSqSec; Nation = $curSqNation; Year = $curSqYear })
+    }
+    foreach ($ss in $sqSections) {
+      if ($ss.Sec -eq "default" -and $null -ne $ss.Year) { $defYear = $ss.Year }
+    }
+    $minActiveYear = $null
+    $sqOnlySections = @($sqSections | Where-Object { $_.Sec -ne "general" -and $_.Sec -ne "default" })
+    $activeSections = if ($sqOnlySections.Count -gt 0) { $sqOnlySections } else { @($sqSections | Where-Object { $_.Sec -eq "default" }) }
+    foreach ($ss in $activeSections) {
+      $effSqYr = if ($null -ne $ss.Year) { $ss.Year } else { $defYear }
+      if ($null -ne $effSqYr) {
+        if ($null -eq $minActiveYear -or $effSqYr -lt $minActiveYear) { $minActiveYear = $effSqYr }
+        if ($ss.Nation -ne "") {
+          if (-not $byNation.ContainsKey($ss.Nation) -or $effSqYr -lt $byNation[$ss.Nation]) {
+            $byNation[$ss.Nation] = $effSqYr
+          }
+        }
+      }
+    }
+    $origSquadronService[$sqAcId] = [PSCustomObject]@{ DefaultYear = $(if ($null -ne $minActiveYear) { $minActiveYear } else { $defYear }); ByNation = $byNation }
+  }
+}
+
+# 4b. Validate & parse shared Weapon IOC & Primary Source Registry (docs/WEAPON_SOURCES.md)
+#     Pre-loaded here so Section 5 can run a local reverse IOC cross-check across all audited aircraft.
+function Get-HistoricalIocYear([string]$text) {
+  if ([string]::IsNullOrWhiteSpace($text)) { return $null }
+  $clauses = $text -split ';'
+  $first = $clauses[0].Trim()
+  if ($first -match '(?i)\b(WWII|Cold War)\b' -and $first -notmatch '(?<!\d)(19[4-9]\d|20[0-2]\d)') {
+    return $null
+  }
+  $candidateYears = New-Object System.Collections.Generic.List[int]
+  foreach ($rawClause in $clauses) {
+    $c = $rawClause.Trim()
+    if ($c -eq "") { continue }
+    if ($c -match '(?i)^(Developed|Developmental trials|Trials completed)\b' -and
+        $c -notmatch '(?i)\b(adopted|IOC|service|production|entry|introduced|accepted)\b' -and
+        $clauses.Count -gt 1) {
+      continue
+    }
+    $cClean = [regex]::Replace($c, '\([^\)]*(?:vanilla|Fuel=|BUG-|kg|lb|US gal|mm|km/h)[^\)]*\)', '')
+    $cClean = [regex]::Replace($cClean, '\b\d[\d,\.]*\s*(?:kg|lb|L|mm|km/h|gal|rds|rounds)\b', '')
+    $cClean = [regex]::Replace($cClean, 'Fuel=\d+', '')
+    $cClean = [regex]::Replace($cClean, 'BUG-\d+', '')
+    $cClean = [regex]::Replace($cClean, '(?i)(?:No\.|Decree|Order|MIL-[A-Z]-|DoD|ADA|AD0|OSIP)\s*[\d\-]+', '')
+    foreach ($m in [regex]::Matches($cClean, '(?<!\d)(19[4-9]\d|20[0-2]\d)(?:s)?(?!\d)')) {
+      $candidateYears.Add([int]$m.Groups[1].Value)
+    }
+    foreach ($m in [regex]::Matches($cClean, '\bFY([5-9]\d)\b')) {
+      $candidateYears.Add(1900 + [int]$m.Groups[1].Value)
+    }
+    if ($candidateYears.Count -gt 0) { break }
+  }
+  if ($candidateYears.Count -eq 0) { return $null }
+  return ($candidateYears | Measure-Object -Minimum).Minimum
+}
+
+$weaponSourcesPath = Join-Path $RepoRoot "docs\WEAPON_SOURCES.md"
+$weaponSourceRows = 0
+$wsHistoricalIoc = @{}
+if (-not (Test-Path $weaponSourcesPath)) {
+  $errors.Add("Missing required file: docs/WEAPON_SOURCES.md")
+} else {
+  $wsRaw = Get-Content $weaponSourcesPath -Raw -Encoding UTF8
+  if ($wsRaw -match 'https?://([a-z]+\.)?wikipedia\.org/') {
+    $errors.Add("Tier 4 source policy violation: wikipedia.org URL found in docs/WEAPON_SOURCES.md")
+  }
+  if ($wsRaw -match '(?<!\()https?://') {
+    $errors.Add("docs/WEAPON_SOURCES.md has bare URL(s) (wrap all URLs in Markdown links [Title](https://...))")
+  }
+  $expectedWsHeader = '| Vanilla Munition ID | Real Designation | Vanilla IOC / FOC | Verified Historical IOC / FOC | Canonical Live Primary Sources |'
+  if ($wsRaw -notmatch ('(?m)^' + [regex]::Escape($expectedWsHeader) + '\r?$')) {
+    $errors.Add("docs/WEAPON_SOURCES.md missing canonical 5-column table header: $expectedWsHeader")
+  }
+  $wsSeen = @{}
+  $wsLineNo = 0
+  foreach ($wl in (Get-Content $weaponSourcesPath -Encoding UTF8)) {
+    $wsLineNo++
+    if ($wl -notmatch '^\|') { continue }
+    if ($wl -match '^\|\s*Vanilla Munition ID\s*\|' -or $wl -match '^\|\s*---') { continue }
+    $wt = $wl.Trim()
+    if ($wt.StartsWith('|')) { $wt = $wt.Substring(1) }
+    if ($wt.EndsWith('|')) { $wt = $wt.Substring(0, $wt.Length - 1) }
+    $wCols = [regex]::Split($wt, '(?<!\\)\|') | ForEach-Object { $_.Trim() }
+    if ($wCols.Count -ne 5) {
+      $errors.Add("docs/WEAPON_SOURCES.md:$wsLineNo expected 5 table columns, found $($wCols.Count)")
+      continue
+    }
+    $weaponSourceRows++
+    $wsMun = $wCols[0].Trim('`').Trim().ToLower()
+    if ($wsSeen.ContainsKey($wsMun)) {
+      $errors.Add("docs/WEAPON_SOURCES.md:$wsLineNo duplicate Vanilla Munition ID '$wsMun'")
+    } else {
+      $wsSeen[$wsMun] = $true
+    }
+    if ($origAmmoSet.Count -gt 0 -and -not $origAmmoSet.ContainsKey($wsMun)) {
+      $errors.Add("docs/WEAPON_SOURCES.md:$wsLineNo unknown Vanilla Munition ID '$wsMun' (not in vanilla 471 ammunition/*.ini)")
+    }
+    if ($wCols[4] -notmatch '\[[^\]]+\]\(https?://[^\)]+\)') {
+      $errors.Add("docs/WEAPON_SOURCES.md:$wsLineNo Canonical Live Primary Sources must include at least one Markdown URL [Title](https://...)")
+    }
+    $parsedIoc = Get-HistoricalIocYear $wCols[3]
+    if ($null -ne $parsedIoc) {
+      $wsHistoricalIoc[$wsMun] = $parsedIoc
     }
   }
 }
@@ -275,6 +409,8 @@ foreach ($acId in $auditIds) {
   $modDateGated = $false
   $modSectionStations = @{}
   $modSectionMuns = @{}
+  $modSectionDirectMuns = @{}
+  $modSectionDbRefs = @{}
   $modSectionSalvos = @{}
   $modSectionHides = @{}
   $modLoadoutRackTags = @{}
@@ -351,6 +487,16 @@ foreach ($acId in $auditIds) {
             $modSectionStations[$curSec] = $true
             if (-not $modSectionMuns.ContainsKey($curSec)) { $modSectionMuns[$curSec] = New-Object System.Collections.Generic.HashSet[string] }
             [void]$modSectionMuns[$curSec].Add($sLower)
+            if ($sLower -match '^datebased_') {
+              if (-not $modSectionDbRefs.ContainsKey($curSec)) { $modSectionDbRefs[$curSec] = New-Object System.Collections.Generic.HashSet[string] }
+              [void]$modSectionDbRefs[$curSec].Add($sLower)
+            } else {
+              if (-not $modSectionDirectMuns.ContainsKey($curSec)) { $modSectionDirectMuns[$curSec] = New-Object System.Collections.Generic.HashSet[string] }
+              [void]$modSectionDirectMuns[$curSec].Add($sLower)
+              if ($origAmmoChildren.ContainsKey($sLower)) {
+                [void]$modSectionDirectMuns[$curSec].Add($origAmmoChildren[$sLower])
+              }
+            }
             if ($hasModIni -and $curLoadoutKey -eq "empty" -and $sLower -match '(tank|droptank|fueltank|^ft_|_ft_|_ptb|_ptb\d|drop_tank|ext_tank)') {
               $errors.Add("$activeIniLabel`:$lineNo [$curSec] mounts external tank '$store' in Empty loadout (violates loadout_names.ini clean Empty contract)")
             }
@@ -428,6 +574,9 @@ foreach ($acId in $auditIds) {
             $mStr = $sp[1].Trim().ToLower()
             if ($yrStr -match '^\d{4}$' -and $origAmmoIoc.ContainsKey($mStr) -and [int]$yrStr -lt $origAmmoIoc[$mStr]) {
               $warnings.Add("$activeIniLabel`:$lineNo $key year $yrStr is earlier than vanilla IOCDate $($origAmmoIoc[$mStr]) for '$mStr'")
+            }
+            if ($yrStr -match '^\d{4}$' -and $wsHistoricalIoc.ContainsKey($mStr) -and [int]$yrStr -lt $wsHistoricalIoc[$mStr]) {
+              $warnings.Add("$activeIniLabel`:$lineNo $key year $yrStr predates WEAPON_SOURCES.md historical IOC $($wsHistoricalIoc[$mStr]) for '$mStr'")
             }
           }
         }
@@ -518,6 +667,78 @@ foreach ($acId in $auditIds) {
           $unhidden = @($terMerSubmodels | Where-Object { $null -eq $lkHideSet -or -not $lkHideSet.Contains($_) })
           if ($unhidden.Count -gt 0) {
             $warnings.Add("$activeIniLabel loadout '$lkH' mounts no TER/MER rack tag yet leaves submodel(s) '$($unhidden -join ', ')' unhidden")
+          }
+        }
+      }
+    }
+  }
+
+  # 5a-reverse-ioc. Reverse IOC cross-check against docs/WEAPON_SOURCES.md across all audited aircraft
+  if ($wsHistoricalIoc.Count -gt 0 -and $origSquadronService.ContainsKey($acId)) {
+    $sqInfo = $origSquadronService[$acId]
+    $iocWarned = @{}
+    foreach ($secKey in ($sectionNames.Keys | Sort-Object)) {
+      if ($secKey -notmatch '^weaponsystem\d+([a-z0-9_\-]+)$') { continue }
+      $lkRaw = $Matches[1]
+      if ($lkRaw -eq "empty") { continue }
+
+      # Determine effective earliest availability year for this loadout section
+      $effYear = $null
+      $effSource = ""
+      if ($loadoutDates.ContainsKey($lkRaw)) {
+        $effYear = [int]$loadoutDates[$lkRaw]
+        $effSource = "LoadoutDate_$lkRaw=$effYear"
+      } elseif ($lkRaw -match '^([a-z0-9\-]+)_([a-z0-9\-]+)$') {
+        $baseLk = $Matches[1]
+        $natLk = $Matches[2]
+        if ($loadoutDates.ContainsKey($baseLk)) {
+          $effYear = [int]$loadoutDates[$baseLk]
+          $effSource = "LoadoutDate_$baseLk=$effYear"
+        } elseif ($sqInfo.ByNation.ContainsKey($natLk)) {
+          $effYear = $sqInfo.ByNation[$natLk]
+          $effSource = "ServiceDate($natLk)=$effYear"
+        } elseif ($null -ne $sqInfo.DefaultYear) {
+          $effYear = $sqInfo.DefaultYear
+          $effSource = "ServiceDate=$effYear"
+        }
+      } elseif ($null -ne $sqInfo.DefaultYear) {
+        $effYear = $sqInfo.DefaultYear
+        $effSource = "ServiceDate=$effYear"
+      }
+      if ($null -eq $effYear) { continue }
+
+      # Check direct station mounts + container children
+      if ($modSectionDirectMuns.ContainsKey($secKey)) {
+        foreach ($dm in ($modSectionDirectMuns[$secKey] | Sort-Object)) {
+          if ($wsHistoricalIoc.ContainsKey($dm) -and $effYear -lt $wsHistoricalIoc[$dm]) {
+            $wk = "$lkRaw|$dm"
+            if (-not $iocWarned.ContainsKey($wk)) {
+              $iocWarned[$wk] = $true
+              $warnings.Add("Reverse IOC ($activeIniLabel): loadout '$lkRaw' ($effSource) mounts '$dm' before WEAPON_SOURCES.md historical IOC $($wsHistoricalIoc[$dm])")
+            }
+          }
+        }
+      }
+      # Check DateBased_* baseline (0,<mun>) entries referenced by this loadout
+      if ($modSectionDbRefs.ContainsKey($secKey)) {
+        foreach ($dbr in ($modSectionDbRefs[$secKey] | Sort-Object)) {
+          if (-not $dateBasedMap.ContainsKey($dbr)) { continue }
+          foreach ($seg in ($dateBasedMap[$dbr] -split '\|')) {
+            $sp = $seg -split ','
+            if ($sp.Count -ge 2 -and $sp[0].Trim() -eq "0") {
+              $baseM = $sp[1].Trim().ToLower()
+              $checkList = @($baseM)
+              if ($origAmmoChildren.ContainsKey($baseM)) { $checkList += $origAmmoChildren[$baseM] }
+              foreach ($cm in $checkList) {
+                if ($wsHistoricalIoc.ContainsKey($cm) -and $effYear -lt $wsHistoricalIoc[$cm]) {
+                  $wk = "$lkRaw|$cm"
+                  if (-not $iocWarned.ContainsKey($wk)) {
+                    $iocWarned[$wk] = $true
+                    $warnings.Add("Reverse IOC ($activeIniLabel): loadout '$lkRaw' ($effSource) uses $dbr baseline '$cm' before WEAPON_SOURCES.md historical IOC $($wsHistoricalIoc[$cm])")
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -857,52 +1078,7 @@ if (-not (Test-Path $assetGapsPath)) {
   }
 }
 
-# 6b. Validate shared Weapon IOC & Primary Source Registry (docs/WEAPON_SOURCES.md)
-$weaponSourcesPath = Join-Path $RepoRoot "docs\WEAPON_SOURCES.md"
-$weaponSourceRows = 0
-if (-not (Test-Path $weaponSourcesPath)) {
-  $errors.Add("Missing required file: docs/WEAPON_SOURCES.md")
-} else {
-  $wsRaw = Get-Content $weaponSourcesPath -Raw -Encoding UTF8
-  if ($wsRaw -match 'https?://([a-z]+\.)?wikipedia\.org/') {
-    $errors.Add("Tier 4 source policy violation: wikipedia.org URL found in docs/WEAPON_SOURCES.md")
-  }
-  if ($wsRaw -match '(?<!\()https?://') {
-    $errors.Add("docs/WEAPON_SOURCES.md has bare URL(s) (wrap all URLs in Markdown links [Title](https://...))")
-  }
-  $expectedWsHeader = '| Vanilla Munition ID | Real Designation | Vanilla IOC / FOC | Verified Historical IOC / FOC | Canonical Live Primary Sources |'
-  if ($wsRaw -notmatch ('(?m)^' + [regex]::Escape($expectedWsHeader) + '\r?$')) {
-    $errors.Add("docs/WEAPON_SOURCES.md missing canonical 5-column table header: $expectedWsHeader")
-  }
-  $wsSeen = @{}
-  $wsLineNo = 0
-  foreach ($wl in (Get-Content $weaponSourcesPath -Encoding UTF8)) {
-    $wsLineNo++
-    if ($wl -notmatch '^\|') { continue }
-    if ($wl -match '^\|\s*Vanilla Munition ID\s*\|' -or $wl -match '^\|\s*---') { continue }
-    $wt = $wl.Trim()
-    if ($wt.StartsWith('|')) { $wt = $wt.Substring(1) }
-    if ($wt.EndsWith('|')) { $wt = $wt.Substring(0, $wt.Length - 1) }
-    $wCols = [regex]::Split($wt, '(?<!\\)\|') | ForEach-Object { $_.Trim() }
-    if ($wCols.Count -ne 5) {
-      $errors.Add("docs/WEAPON_SOURCES.md:$wsLineNo expected 5 table columns, found $($wCols.Count)")
-      continue
-    }
-    $weaponSourceRows++
-    $wsMun = $wCols[0].Trim('`').Trim().ToLower()
-    if ($wsSeen.ContainsKey($wsMun)) {
-      $errors.Add("docs/WEAPON_SOURCES.md:$wsLineNo duplicate Vanilla Munition ID '$wsMun'")
-    } else {
-      $wsSeen[$wsMun] = $true
-    }
-    if ($origAmmoSet.Count -gt 0 -and -not $origAmmoSet.ContainsKey($wsMun)) {
-      $errors.Add("docs/WEAPON_SOURCES.md:$wsLineNo unknown Vanilla Munition ID '$wsMun' (not in vanilla 471 ammunition/*.ini)")
-    }
-    if ($wCols[4] -notmatch '\[[^\]]+\]\(https?://[^\)]+\)') {
-      $errors.Add("docs/WEAPON_SOURCES.md:$wsLineNo Canonical Live Primary Sources must include at least one Markdown URL [Title](https://...)")
-    }
-  }
-}
+# 6b. Shared Weapon IOC & Primary Source Registry already validated & pre-loaded in Section 4b ($weaponSourceRows rows, $($wsHistoricalIoc.Count) parsed IOC years).
 
 # 6c. Validate Validated Game & Vanilla Bugs registry (docs/GAME_BUGS.md)
 $gameBugsPath = Join-Path $RepoRoot "docs\GAME_BUGS.md"
@@ -988,7 +1164,7 @@ Write-Host ("Vanilla loadout keys       : {0}" -f $origLoadoutKeys.Count)
 Write-Host ("Vanilla mission contracts  : {0} aircraft" -f $missionContracts.Count)
 Write-Host ("Verification matrix rows   : {0}" -f $matrixRows.Count)
 Write-Host ("Asset gap catalog rows     : {0}" -f $assetGapRows)
-Write-Host ("Weapon source registry     : {0}" -f $weaponSourceRows)
+Write-Host ("Weapon source registry     : {0} ({1} parsed IOC years)" -f $weaponSourceRows, $wsHistoricalIoc.Count)
 Write-Host ("Game bug registry rows     : {0}" -f $gameBugRows)
 
 foreach ($w in $warnings) {
