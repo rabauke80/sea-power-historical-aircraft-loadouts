@@ -59,5 +59,5 @@ Per the official [MiG-25PD / MiG-25PDS Flight and Combat Employment Training Man
 
 ## In-Game Verification
 
-- **Automated Validation:** Pending `scripts/run_pipeline.ps1 -Stage verify -AircraftId wp_mig-25pd`.
-- **Visual & Session Log Check:** Pending in-game Unit Reference inspection across all loadouts (`Empty`, `Ferry`, `Default`, `AirToAirIntercept`, `AirToAirLongRange`) plus `Player.log` check (2026-12-30).
+- **Automated Validation:** Passed `scripts/validate_mod.ps1` (0 errors) and synced via `scripts/sync_to_game.ps1` on 2026-12-30.
+- **Visual & Session Log Check:** Passed in-game Unit Reference inspection across all 5 loadouts (`Empty`, `Ferry`, `Default`, `AirToAirIntercept`, `AirToAirLongRange`) on 2026-12-30: verified `Source: Historical Aircraft Loadouts`, zero chaff countermeasures, clean empty pylons on `Empty`, flush ventral `5,280 L` drop tank (`100% Drop Fueltanks`) on `Ferry`, clean belly with flush `2x AA-6D` + `2x AA-6C` (zero drop tank) on `Default` and `AirToAirIntercept`, symmetric `2x AA-6C` inboard + `4x AA-8` outboard on twin rails + flush ventral drop tank on `AirToAirLongRange`, and confirmed zero mod or aircraft errors/warnings in `Player.log`.
