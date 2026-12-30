@@ -116,6 +116,21 @@ foreach ($f in $origFiles) {
     }
   }
 
+  # Resolve dossier/mod completion status (applies to Phases 1-4 and Phase 5 0-loadout audits)
+  $resolvedAuditStatus = ""
+  if ($hasMod -and $dossierStatus -ne "") {
+    $resolvedAuditStatus = $dossierStatus
+  } elseif (-not $hasMod -and $dossierStatus -ne "") {
+    $dRaw = Get-Content $dossierFull -Raw -Encoding UTF8
+    if ($dRaw -match '(?m)^-\s+\*\*Mod Override File:\*\*\s+None\s*\(vanilla loadouts verified accurate\)') {
+      $resolvedAuditStatus = $dossierStatus
+    } else {
+      $resolvedAuditStatus = "IN_PROGRESS"
+    }
+  } elseif ($hasMod) {
+    $resolvedAuditStatus = "IN_PROGRESS"
+  }
+
   # Deterministic phase & status assignment
   $phase = ""
   $status = ""
@@ -125,7 +140,7 @@ foreach ($f in $origFiles) {
     $status = "NON_HISTORICAL_AIRFRAME"
   } elseif ($origInfo.Count -eq 0) {
     $phase = "5"
-    $status = "UNARMED_NO_LOADOUT"
+    $status = if ($resolvedAuditStatus -ne "") { $resolvedAuditStatus } else { "NO_VANILLA_LOADOUT" }
   } else {
     if ($prefix -in @("usn", "usmc", "usaf")) {
       $phase = "1"
@@ -136,21 +151,7 @@ foreach ($f in $origFiles) {
     } else {
       $phase = "4"
     }
-
-    if ($hasMod -and $dossierStatus -ne "") {
-      $status = $dossierStatus
-    } elseif (-not $hasMod -and $dossierStatus -ne "") {
-      $dRaw = Get-Content $dossierFull -Raw -Encoding UTF8
-      if ($dRaw -match '(?m)^-\s+\*\*Mod Override File:\*\*\s+None\s*\(vanilla loadouts verified accurate\)') {
-        $status = $dossierStatus
-      } else {
-        $status = "IN_PROGRESS"
-      }
-    } elseif ($hasMod) {
-      $status = "IN_PROGRESS"
-    } else {
-      $status = "PENDING"
-    }
+    $status = if ($resolvedAuditStatus -ne "") { $resolvedAuditStatus } else { "PENDING" }
   }
 
   $rows.Add([PSCustomObject]@{
@@ -171,7 +172,7 @@ $phaseMeta = @(
   @{ Name = "2"; Scope = "South Atlantic 1982 & UK Forces"; ShortLabel = "South Atlantic 1982 & UK Forces" },
   @{ Name = "3"; Scope = "Warsaw Pact / Soviet Aviation"; ShortLabel = "Warsaw Pact / Soviet Aviation" },
   @{ Name = "4"; Scope = "Allied, Regional & PLA Forces"; ShortLabel = "Allied, Regional & PLA Forces" },
-  @{ Name = "5"; Scope = "7 Non-Historical (Untouched) + 13 Unarmed Audit"; ShortLabel = "Non-Historical & Unarmed Audit" }
+  @{ Name = "5"; Scope = "7 Non-Historical (Untouched) + 13 No-Loadout Audit"; ShortLabel = "Non-Historical & No Loadouts" }
 )
 
 $sb = New-Object System.Text.StringBuilder
@@ -190,9 +191,9 @@ foreach ($pm in $phaseMeta) {
   $pRows = @($rows | Where-Object { $_.Phase -eq $pm.Name })
   $pVer = @($pRows | Where-Object { $_.Status -eq "HISTORICAL_VERIFIED" }).Count
   $pFlg = @($pRows | Where-Object { $_.Status -eq "AUTHENTIC_FLAGGED" }).Count
-  $pUna = @($pRows | Where-Object { $_.Status -eq "UNARMED_NO_LOADOUT" }).Count
+  $pNoL = @($pRows | Where-Object { $_.Status -eq "NO_VANILLA_LOADOUT" }).Count
   $pNon = @($pRows | Where-Object { $_.Status -eq "NON_HISTORICAL_AIRFRAME" }).Count
-  $pPen = $pRows.Count - ($pVer + $pFlg + $pUna + $pNon)
+  $pPen = $pRows.Count - ($pVer + $pFlg + $pNoL + $pNon)
   $pDone = $pVer + $pFlg
   $totalCompleted += $pDone
   [void]$sb.AppendLine("| $($pm.Name) | $($pm.Scope) | $pDone | $($pRows.Count) |")
@@ -205,7 +206,7 @@ foreach ($pm in $phaseMeta) {
     Verified   = $pVer
     Flagged    = $pFlg
     Pending    = $pPen
-    Unarmed    = $pUna
+    NoLoadout  = $pNoL
     NonHist    = $pNon
   })
 }
@@ -213,11 +214,11 @@ foreach ($pm in $phaseMeta) {
 [void]$sb.AppendLine("")
 [void]$sb.AppendLine("## Status Taxonomy")
 [void]$sb.AppendLine("")
-[void]$sb.AppendLine('- `PENDING`: Not yet researched or implemented.')
-[void]$sb.AppendLine('- `HISTORICAL_VERIFIED`: Implemented and backed by Tier 1/2 primary sources with full citations.')
+[void]$sb.AppendLine('- `HISTORICAL_VERIFIED`: Implemented (or verified clean at vanilla defaults) and backed by Tier 1/2 primary sources with full citations.')
 [void]$sb.AppendLine('- `AUTHENTIC_FLAGGED`: Implemented with explicit disclosure where primary documentation is ambiguous or vanilla munitions require an authentic substitute under the vanilla-munitions-only policy.')
+[void]$sb.AppendLine('- `PENDING`: Not yet researched or implemented.')
+[void]$sb.AppendLine('- `NO_VANILLA_LOADOUT`: Vanilla aircraft with 0 `AvailableLoadouts` entries (9 civilian airliners + 4 zero-loadout support airframes); audited in Phase 5.')
 [void]$sb.AppendLine('- `NON_HISTORICAL_AIRFRAME`: Left untouched at vanilla defaults.')
-[void]$sb.AppendLine('- `UNARMED_NO_LOADOUT`: Vanilla aircraft with 0 `AvailableLoadouts` entries; audited in Phase 5.')
 [void]$sb.AppendLine("")
 [void]$sb.AppendLine("## Master Aircraft Table")
 [void]$sb.AppendLine("")
@@ -250,7 +251,7 @@ function New-ProgressSvg {
   $totVer = ($Stats | Measure-Object -Property Verified -Sum).Sum
   $totFlg = ($Stats | Measure-Object -Property Flagged -Sum).Sum
   $totPen = ($Stats | Measure-Object -Property Pending -Sum).Sum
-  $totUna = ($Stats | Measure-Object -Property Unarmed -Sum).Sum
+  $totNoL = ($Stats | Measure-Object -Property NoLoadout -Sum).Sum
   $totNon = ($Stats | Measure-Object -Property NonHist -Sum).Sum
   $pctStr = if ($TotalCount -gt 0) { ([math]::Round(($TotalDone * 100.0) / $TotalCount, 1)).ToString("0.0", $inv) } else { "0.0" }
 
@@ -261,7 +262,7 @@ function New-ProgressSvg {
   $svg = New-Object System.Text.StringBuilder
   [void]$svg.AppendLine('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 282" width="760" height="282" role="img" aria-labelledby="vp-title vp-desc">')
   [void]$svg.AppendLine("  <title id=""vp-title"">Verification Progress: $TotalDone / $TotalCount vanilla aircraft ($pctStr%)</title>")
-  [void]$svg.AppendLine("  <desc id=""vp-desc"">Horizontal stacked bar breakdown across all $TotalCount vanilla Sea Power aircraft: $totVer Historical Verified, $totFlg Authentic Flagged, $totPen Pending, $totUna Unarmed, and $totNon Non-Historical.</desc>")
+  [void]$svg.AppendLine("  <desc id=""vp-desc"">Horizontal stacked bar breakdown across all $TotalCount vanilla Sea Power aircraft: $totVer Historical Verified, $totFlg Authentic Flagged, $totPen Pending, $totNoL No Loadouts, and $totNon Non-Historical.</desc>")
   [void]$svg.AppendLine('  <defs>')
   [void]$svg.AppendLine('    <pattern id="nonHistHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">')
   [void]$svg.AppendLine("      <rect width=""6"" height=""6"" fill=""$($Theme.NonHist)""/>")
@@ -284,14 +285,14 @@ function New-ProgressSvg {
       [int]$Ver,
       [int]$Flg,
       [int]$Pen,
-      [int]$Una,
+      [int]$NoL,
       [int]$Non
     )
     $segs = @(
-      @{ Count = $Ver; Fill = $Theme.Verified; Label = "Historical Verified" },
-      @{ Count = $Flg; Fill = $Theme.Flagged;  Label = "Authentic Flagged" },
-      @{ Count = $Pen; Fill = $Theme.Pending;  Label = "Pending" },
-      @{ Count = $Una; Fill = $Theme.Unarmed;  Label = "Unarmed" },
+      @{ Count = $Ver; Fill = $Theme.Verified;  Label = "Historical Verified" },
+      @{ Count = $Flg; Fill = $Theme.Flagged;   Label = "Authentic Flagged" },
+      @{ Count = $Pen; Fill = $Theme.Pending;   Label = "Pending" },
+      @{ Count = $NoL; Fill = $Theme.NoLoadout; Label = "No Loadouts" },
       @{ Count = $Non; Fill = "url(#nonHistHatch)"; Label = "Non-Historical" }
     )
     [void]$svg.AppendLine("  <g clip-path=""url(#$ClipId)"">")
@@ -322,7 +323,7 @@ function New-ProgressSvg {
 
   # Total row
   [void]$svg.AppendLine("  <text x=""20"" y=""36.5"" font-family=""$fontStack"" font-size=""13"" font-weight=""600"" fill=""$($Theme.Text)"">Total <tspan font-weight=""400"" fill=""$($Theme.Muted)"">($TotalCount aircraft &#183; $pctStr%)</tspan></text>")
-  & $addStackedBar "clip-total" 24 16 $TotalCount $totVer $totFlg $totPen $totUna $totNon
+  & $addStackedBar "clip-total" 24 16 $TotalCount $totVer $totFlg $totPen $totNoL $totNon
   [void]$svg.AppendLine("  <text x=""740"" y=""36.5"" text-anchor=""end"" font-family=""$fontStack"" font-size=""13"" font-weight=""700"" fill=""$($Theme.Text)"">$TotalDone / $TotalCount</text>")
   [void]$svg.AppendLine("  <line x1=""20"" y1=""53"" x2=""740"" y2=""53"" stroke=""$($Theme.Divider)"" stroke-width=""1""/>")
 
@@ -334,7 +335,7 @@ function New-ProgressSvg {
     $escLabel = Escape-Xml $st.ShortLabel
     $cntColor = if ($st.Total -gt 0 -and $st.Done -eq $st.Total) { $Theme.Verified } else { $Theme.Muted }
     [void]$svg.AppendLine("  <text x=""20"" y=""$($ty.ToString('0.#', $inv))"" font-family=""$fontStack"" font-size=""12.5"" font-weight=""600"" fill=""$($Theme.Text)"">P$($st.Name) <tspan font-weight=""400"" fill=""$($Theme.Muted)"">$escLabel</tspan></text>")
-    & $addStackedBar "clip-p$($i + 1)" $ry 12 $st.Total $st.Verified $st.Flagged $st.Pending $st.Unarmed $st.NonHist
+    & $addStackedBar "clip-p$($i + 1)" $ry 12 $st.Total $st.Verified $st.Flagged $st.Pending $st.NoLoadout $st.NonHist
     [void]$svg.AppendLine("  <text x=""740"" y=""$($ty.ToString('0.#', $inv))"" text-anchor=""end"" font-family=""$fontStack"" font-size=""12.5"" font-weight=""600"" fill=""$cntColor"">$($st.Done) / $($st.Total)</text>")
   }
 
@@ -342,10 +343,10 @@ function New-ProgressSvg {
   [void]$svg.AppendLine("  <line x1=""20"" y1=""228"" x2=""740"" y2=""228"" stroke=""$($Theme.Divider)"" stroke-width=""1""/>")
   $legendItems = @(
     @{ X = 20;  Fill = $Theme.Verified;     Text = "Historical Verified ($totVer)" },
-    @{ X = 194; Fill = $Theme.Flagged;      Text = "Authentic Flagged ($totFlg)" },
-    @{ X = 362; Fill = $Theme.Pending;      Text = "Pending ($totPen)" },
-    @{ X = 482; Fill = $Theme.Unarmed;      Text = "Unarmed ($totUna)" },
-    @{ X = 600; Fill = "url(#nonHistHatch)"; Text = "Non-Historical ($totNon)" }
+    @{ X = 190; Fill = $Theme.Flagged;      Text = "Authentic Flagged ($totFlg)" },
+    @{ X = 354; Fill = $Theme.Pending;      Text = "Pending ($totPen)" },
+    @{ X = 472; Fill = $Theme.NoLoadout;    Text = "No Loadouts ($totNoL)" },
+    @{ X = 604; Fill = "url(#nonHistHatch)"; Text = "Non-Historical ($totNon)" }
   )
   foreach ($li in $legendItems) {
     $lx = $li.X
@@ -367,7 +368,7 @@ $lightTheme = @{
   Verified  = "#2da44e"
   Flagged   = "#d29922"
   Pending   = "#d8dee4"
-  Unarmed   = "#54aeff"
+  NoLoadout = "#54aeff"
   NonHist   = "#8c959f"
   HatchLine = "#d9dfe5"
 }
@@ -381,7 +382,7 @@ $darkTheme = @{
   Verified  = "#3fb950"
   Flagged   = "#d29922"
   Pending   = "#30363d"
-  Unarmed   = "#58a6ff"
+  NoLoadout = "#58a6ff"
   NonHist   = "#6e7681"
   HatchLine = "#3b434b"
 }

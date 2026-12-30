@@ -10,16 +10,16 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 | 2 | South Atlantic 1982 & UK Forces | 1 | 23 |
 | 3 | Warsaw Pact / Soviet Aviation | 8 | 27 |
 | 4 | Allied, Regional & PLA Forces | 0 | 38 |
-| 5 | 7 Non-Historical (Untouched) + 13 Unarmed Audit | 0 | 20 |
+| 5 | 7 Non-Historical (Untouched) + 13 No-Loadout Audit | 0 | 20 |
 | **Total** | **All Vanilla Aircraft** | **19** | **143** |
 
 ## Status Taxonomy
 
-- `PENDING`: Not yet researched or implemented.
-- `HISTORICAL_VERIFIED`: Implemented and backed by Tier 1/2 primary sources with full citations.
+- `HISTORICAL_VERIFIED`: Implemented (or verified clean at vanilla defaults) and backed by Tier 1/2 primary sources with full citations.
 - `AUTHENTIC_FLAGGED`: Implemented with explicit disclosure where primary documentation is ambiguous or vanilla munitions require an authentic substitute under the vanilla-munitions-only policy.
+- `PENDING`: Not yet researched or implemented.
+- `NO_VANILLA_LOADOUT`: Vanilla aircraft with 0 `AvailableLoadouts` entries (9 civilian airliners + 4 zero-loadout support airframes); audited in Phase 5.
 - `NON_HISTORICAL_AIRFRAME`: Left untouched at vanilla defaults.
-- `UNARMED_NO_LOADOUT`: Vanilla aircraft with 0 `AvailableLoadouts` entries; audited in Phase 5.
 
 ## Master Aircraft Table
 
@@ -32,15 +32,15 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 | `ara_p-95` | EMB-111A | `ara` | 3 | - | No | 2 | `PENDING` | - |
 | `ara_pucara` | IA-58A Pucará | `ara` | 4 | - | No | 2 | `PENDING` | - |
 | `ara_s-61d` | S-61D | `ara` | 5 | - | Yes | 2 | `PENDING` | - |
-| `civ_707` | 707 Airliner | `civ` | 0 | - | No | 5 | `UNARMED_NO_LOADOUT` | - |
-| `civ_c340` | Light Twin | `civ` | 0 | - | No | 5 | `UNARMED_NO_LOADOUT` | - |
-| `civ_dc-10` | DC-10 Airliner | `civ` | 0 | - | No | 5 | `UNARMED_NO_LOADOUT` | - |
-| `civ_e100` | E100 | `civ` | 0 | - | No | 5 | `UNARMED_NO_LOADOUT` | - |
-| `civ_h700` | Small Bizjet | `civ` | 0 | - | No | 5 | `UNARMED_NO_LOADOUT` | - |
-| `civ_il-18` | Il-18 Airliner | `civ` | 0 | - | No | 5 | `UNARMED_NO_LOADOUT` | - |
-| `civ_il-62` | Il-62 Airliner | `civ` | 0 | - | No | 5 | `UNARMED_NO_LOADOUT` | - |
-| `civ_tu-154` | Tu-154 Airliner | `civ` | 0 | - | No | 5 | `UNARMED_NO_LOADOUT` | - |
-| `civ_v35` | Light Single | `civ` | 0 | - | No | 5 | `UNARMED_NO_LOADOUT` | - |
+| `civ_707` | 707 Airliner | `civ` | 0 | - | No | 5 | `NO_VANILLA_LOADOUT` | - |
+| `civ_c340` | Light Twin | `civ` | 0 | - | No | 5 | `NO_VANILLA_LOADOUT` | - |
+| `civ_dc-10` | DC-10 Airliner | `civ` | 0 | - | No | 5 | `NO_VANILLA_LOADOUT` | - |
+| `civ_e100` | E100 | `civ` | 0 | - | No | 5 | `NO_VANILLA_LOADOUT` | - |
+| `civ_h700` | Small Bizjet | `civ` | 0 | - | No | 5 | `NO_VANILLA_LOADOUT` | - |
+| `civ_il-18` | Il-18 Airliner | `civ` | 0 | - | No | 5 | `NO_VANILLA_LOADOUT` | - |
+| `civ_il-62` | Il-62 Airliner | `civ` | 0 | - | No | 5 | `NO_VANILLA_LOADOUT` | - |
+| `civ_tu-154` | Tu-154 Airliner | `civ` | 0 | - | No | 5 | `NO_VANILLA_LOADOUT` | - |
+| `civ_v35` | Light Single | `civ` | 0 | - | No | 5 | `NO_VANILLA_LOADOUT` | - |
 | `fab_c-95` | C-95 | `fab` | 3 | - | No | 4 | `PENDING` | - |
 | `fr_alouette_ii` | SA.313 | `fr` | 3 | - | No | 4 | `PENDING` | - |
 | `fr_alouette_iii` | SA.316 | `fr` | 5 | - | No | 4 | `PENDING` | - |
@@ -65,7 +65,7 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 | `jasdf_t-2` | T-2 | `jasdf` | 2 | - | Yes | 4 | `PENDING` | - |
 | `jmsdf_hss-2` | HSS-2 | `jmsdf` | 4 | - | No | 4 | `PENDING` | - |
 | `jmsdf_ps-1` | PS-1 | `jmsdf` | 2 | - | No | 4 | `PENDING` | - |
-| `jmsdf_us-1` | US-1A | `jmsdf` | 0 | - | No | 5 | `UNARMED_NO_LOADOUT` | - |
+| `jmsdf_us-1` | US-1A | `jmsdf` | 0 | - | No | 5 | `NO_VANILLA_LOADOUT` | - |
 | `pla_f-5` | F-5 Fresco | `pla` | 5 | - | No | 4 | `PENDING` | - |
 | `pla_h-6a` | H-6A | `pla` | 3 | - | No | 4 | `PENDING` | - |
 | `pla_h-6d` | H-6D | `pla` | 3 | - | No | 4 | `PENDING` | - |
@@ -81,7 +81,7 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 | `raaf_searchmaster_l` | Searchmaster L | `raaf` | 4 | - | No | 4 | `PENDING` | - |
 | `raf_gr1` | GR.1 | `raf` | 6 | - | No | 2 | `PENDING` | - |
 | `raf_gr3` | GR.3 | `raf` | 8 | - | Yes | 2 | `PENDING` | - |
-| `raf_sc-7` | SC.7 Skyvan | `raf` | 0 | - | No | 5 | `UNARMED_NO_LOADOUT` | - |
+| `raf_sc-7` | SC.7 Skyvan | `raf` | 0 | - | No | 5 | `NO_VANILLA_LOADOUT` | - |
 | `raf_scout_ah1` | Scout AH.1 | `raf` | 2 | - | No | 2 | `PENDING` | - |
 | `raf_victor` | Victor B.2 | `raf` | 1 | - | No | 2 | `PENDING` | - |
 | `raf_victor_k2` | Victor K.2 | `raf` | 1 | - | No | 2 | `PENDING` | - |
@@ -109,8 +109,8 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 | `usaf_f-5a` | F-5A | `usaf` | 6 | - | Yes | 1 | `PENDING` | - |
 | `usaf_f-5e` | F-5E | `usaf` | 5 | - | Yes | 1 | `PENDING` | - |
 | `usaf_hh-3` | HH-3E | `usaf` | 1 | - | No | 1 | `PENDING` | - |
-| `usaf_kc-10` | KC-10 | `usaf` | 0 | - | No | 5 | `UNARMED_NO_LOADOUT` | - |
-| `usaf_vc-137c` | VC-137C | `usaf` | 0 | - | No | 5 | `UNARMED_NO_LOADOUT` | - |
+| `usaf_kc-10` | KC-10 | `usaf` | 0 | - | No | 5 | `NO_VANILLA_LOADOUT` | - |
+| `usaf_vc-137c` | VC-137C | `usaf` | 0 | - | No | 5 | `NO_VANILLA_LOADOUT` | - |
 | `usmc_ah-1t` | AH-1T | `usmc` | 4 | - | Yes | 1 | `PENDING` | - |
 | `usmc_av-8a` | AV-8C | `usmc` | 7 | - | Yes | 1 | `PENDING` | - |
 | `usn_a-3b` | A-3B | `usn` | 1 | - | No | 1 | `PENDING` | - |

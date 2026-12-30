@@ -150,12 +150,12 @@ if (-not (Test-Path $matrixPath)) {
   }
   $mVer = @($matrixRows.Values | Where-Object { $_.Status -eq "HISTORICAL_VERIFIED" }).Count
   $mFlg = @($matrixRows.Values | Where-Object { $_.Status -eq "AUTHENTIC_FLAGGED" }).Count
-  $mUna = @($matrixRows.Values | Where-Object { $_.Status -eq "UNARMED_NO_LOADOUT" }).Count
+  $mNoL = @($matrixRows.Values | Where-Object { $_.Status -eq "NO_VANILLA_LOADOUT" }).Count
   $mNon = @($matrixRows.Values | Where-Object { $_.Status -eq "NON_HISTORICAL_AIRFRAME" }).Count
-  $mPen = $matrixRows.Count - ($mVer + $mFlg + $mUna + $mNon)
+  $mPen = $matrixRows.Count - ($mVer + $mFlg + $mNoL + $mNon)
   $matrixCompleted = $mVer + $mFlg
   $expectedSvgTitle = "Verification Progress: $matrixCompleted / $($matrixRows.Count) vanilla aircraft"
-  $expectedSvgDesc  = "$mVer Historical Verified, $mFlg Authentic Flagged, $mPen Pending, $mUna Unarmed, and $mNon Non-Historical."
+  $expectedSvgDesc  = "$mVer Historical Verified, $mFlg Authentic Flagged, $mPen Pending, $mNoL No Loadouts, and $mNon Non-Historical."
   foreach ($svgRel in @("docs\assets\verification-progress-light.svg", "docs\assets\verification-progress-dark.svg")) {
     $svgFull = Join-Path $RepoRoot $svgRel
     if (-not (Test-Path $svgFull)) {

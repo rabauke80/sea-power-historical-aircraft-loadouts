@@ -111,8 +111,8 @@ Every single loadout on every aircraft receives exactly one classification tag i
 3. **`NON_HISTORICAL_AIRFRAME`**
    - Applies to the 7 cancelled, fictional, or what-if vanilla airframes (`usn_v-19a`, `wp_mig-28`, `wp_p-42`, `wp_p-42_rldn`, `wp_taifun`, `wp_taifun_ew`, `wp_mig-23a`). Never presented as historical fact.
 
-4. **`UNARMED_NO_LOADOUT`**
-   - Applies to verified unarmed civilian or non-combat military airframes where zero offensive ordnance loadouts is historically correct.
+4. **`NO_VANILLA_LOADOUT`**
+   - Applies to vanilla aircraft with 0 `AvailableLoadouts` entries (9 civilian airliners + 4 zero-loadout military support airframes) pending Phase 5 verification; once audited with a verified dossier, promotes to `HISTORICAL_VERIFIED` or `AUTHENTIC_FLAGGED`.
 
 ### Per-Aircraft Research Dossier & Approval Gate (Stored in `docs/research/`)
 
@@ -302,7 +302,7 @@ ApproximateVersion=0.9.3
 | **Phase 2: South Atlantic 1982 & UK Forces** | Armed `rn_*` (10), `raf_*` (6), `ara_*` (7) | 23 | In Progress | Complete Royal Navy, RAF, and Argentine Navy/Air Force coverage (directly aligned with Sea Power v0.9.0+ Falklands campaigns). |
 | **Phase 3: Warsaw Pact / Soviet Aviation** | Historical `wp_*` (27) | 27 | In Progress | Complete Soviet Naval Aviation (AV-MF), VVS, and PVO coverage with verified Soviet weapon/rack designations. |
 | **Phase 4: Allied, Regional & PLA Forces** | `fr_*` (10), `jasdf_*` (3), armed `jmsdf_*` (2), `raaf_*` (4), `ran_*` (1), `iaf_*` (2), `iriaf_*` (4), `irina_*` (1), `iqaf_*` (1), `fab_*` (1), `pla_*` (8), `plan_*` (1) | 38 | Pending | Complete operator-specific historical loadouts for France, Japan, Australia, Israel, Iran, Iraq, Brazil, and China. |
-| **Phase 5: Edge-Case Audit & Workshop v1.0** | 7 `NON_HISTORICAL_AIRFRAME` + 13 `UNARMED_NO_LOADOUT` audit | 20 | Pending | Final audit table covering all **143/143** vanilla aircraft (`35 + 23 + 27 + 38 + 20 = 143`), full regression pass against vanilla missions/campaigns, Hidden Workshop test, and Public Steam Workshop v1.0 release. |
+| **Phase 5: Edge-Case Audit & Workshop v1.0** | 7 `NON_HISTORICAL_AIRFRAME` + 13 `NO_VANILLA_LOADOUT` audit | 20 | Pending | Final audit table covering all **143/143** vanilla aircraft (`35 + 23 + 27 + 38 + 20 = 143`), full regression pass against vanilla missions/campaigns, Hidden Workshop test, and Public Steam Workshop v1.0 release. |
 
 ---
 
