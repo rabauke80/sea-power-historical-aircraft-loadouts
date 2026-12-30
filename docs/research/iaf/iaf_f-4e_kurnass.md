@@ -66,5 +66,5 @@ Per T.O. 1F-4E-1 (1 Feb 1979) and T.O. 1F-4C-1 (1 Oct 1970), F-4E operating weig
 
 ## In-Game Verification
 
-- **Automated Validation:** Pending `scripts/run_pipeline.ps1 -Stage verify -AircraftId iaf_f-4e_kurnass`.
-- **Visual & Session Log Check:** Pending in-game Unit Reference inspection across all loadouts and `DateBased_*` tooltips plus `Player.log` check (2026-12-30).
+- **Automated Validation:** Passed `scripts/validate_mod.ps1` (0 errors) and synced via `scripts/sync_to_game.ps1` on 2026-12-30.
+- **Visual & Session Log Check:** Passed in-game Unit Reference inspection across all 10 loadouts plus `DateBased_*` tooltips on 2026-12-30: confirmed `Source: Historical Aircraft Loadouts`, 639 rounds 20 mm, 25 chaff, `AIM-9B`/`1970: AIM-9D`/`1973: AIM-9G`/`1980: AIM-9L` and `AIM-7E`/`1972: AIM-7E-2`/`1980: AIM-7F` tooltips, `(1975)`/`(1982)` loadout date tags on `StrikePrecision`, `SEADAdvanced`, and `AntiShip`, clean tank-free `Empty`, clean 3-tank `Ferry`, restored `MAU-12_LAU-7` rails on `Default`/`Strike`/`StrikeLongRange`, hidden `MAU-12_LAU-7` on `SEADAdvanced`, and zero clipping across all angles, and confirmed zero mod or aircraft errors/warnings in `Player.log`.
