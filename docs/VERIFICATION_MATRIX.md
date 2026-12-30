@@ -9,10 +9,10 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 | 1 | US Naval, Marine & Air Force | 12 | 37 |
 | 2 | South Atlantic 1982 & UK Forces | 1 | 24 |
 | 3 | Warsaw Pact / Soviet Aviation | 8 | 27 |
-| 4 | Allied, Regional & PLA Forces | 0 | 39 |
-| **Total (In Scope)** | **Historical Military Aircraft** | **21** | **127** |
+| 4 | Allied, Regional & PLA Forces | 4 | 39 |
+| **Total (In Scope)** | **Historical Military Aircraft** | **25** | **127** |
 | **Excluded** | **9 Civilian (`civ_*`) + 7 Non-Historical** | **-** | **16** |
-| **All Vanilla** | **Complete Vanilla Catalog** | **21** | **143** |
+| **All Vanilla** | **Complete Vanilla Catalog** | **25** | **143** |
 
 ## Status Taxonomy
 
@@ -56,16 +56,16 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 | `fr_mirage_iii` | Mirage III | `fr` | 4 | - | No | 4 | `PENDING` | - |
 | `fr_sa-321` | SA.321 | `fr` | 3 | - | No | 4 | `PENDING` | - |
 | `fr_super_etendard` | Super Etendard | `fr` | 9 | - | No | 4 | `PENDING` | - |
-| `iaf_f-4e_kurnass` | F-4E Kurnass | `iaf` | 7 | - | Yes | 4 | `PENDING` | - |
+| `iaf_f-4e_kurnass` | F-4E Kurnass | `iaf` | 7 | 7 | Yes | 4 | `HISTORICAL_VERIFIED` | [iaf_f-4e_kurnass.md](research/iaf/iaf_f-4e_kurnass.md) |
 | `iaf_md500` | MD500 Lahatut | `iaf` | 1 | - | No | 4 | `PENDING` | - |
 | `iqaf_md500` | MD500 | `iqaf` | 3 | - | No | 4 | `PENDING` | - |
 | `iriaf_ah-1j` | AH-1J | `iriaf` | 4 | - | No | 4 | `PENDING` | - |
 | `iriaf_f-14a` | F-14A IRIAF | `iriaf` | 3 | - | No | 4 | `PENDING` | - |
-| `iriaf_f-4d` | F-4D IRIAF | `iriaf` | 6 | - | No | 4 | `PENDING` | - |
-| `iriaf_f-4e` | F-4E IRIAF | `iriaf` | 8 | - | No | 4 | `PENDING` | - |
+| `iriaf_f-4d` | F-4D IRIAF | `iriaf` | 6 | 6 | Yes | 4 | `AUTHENTIC_FLAGGED` | [iriaf_f-4d.md](research/iriaf/iriaf_f-4d.md) |
+| `iriaf_f-4e` | F-4E IRIAF | `iriaf` | 8 | 7 | Yes | 4 | `HISTORICAL_VERIFIED` | [iriaf_f-4e.md](research/iriaf/iriaf_f-4e.md) |
 | `irina_sh-3d` | ASH-3D IRINA | `irina` | 4 | - | No | 4 | `PENDING` | - |
 | `jasdf_f-1` | F-1 | `jasdf` | 7 | - | Yes | 4 | `PENDING` | - |
-| `jasdf_f-4ej` | F-4EJ | `jasdf` | 2 | - | Yes | 4 | `PENDING` | - |
+| `jasdf_f-4ej` | F-4EJ | `jasdf` | 2 | 2 | Yes | 4 | `HISTORICAL_VERIFIED` | [jasdf_f-4ej.md](research/jasdf/jasdf_f-4ej.md) |
 | `jasdf_t-2` | T-2 | `jasdf` | 2 | - | Yes | 4 | `PENDING` | - |
 | `jmsdf_hss-2` | HSS-2 | `jmsdf` | 4 | - | No | 4 | `PENDING` | - |
 | `jmsdf_ps-1` | PS-1 | `jmsdf` | 2 | - | No | 4 | `PENDING` | - |
