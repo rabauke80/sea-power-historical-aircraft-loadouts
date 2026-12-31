@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 266" width="760" height="266" role="img" aria-labelledby="vp-title vp-desc">
-  <title id="vp-title">Verification Progress: 47 / 127 in-scope aircraft (37.0%)</title>
-  <desc id="vp-desc">Horizontal stacked bar breakdown across 127 in-scope historical military aircraft (39 Historical Verified, 8 Authentic Flagged, 80 Pending); 16 of 143 vanilla aircraft excluded (9 civilian, 7 non-historical).</desc>
+  <title id="vp-title">Verification Progress: 51 / 127 in-scope aircraft (40.2%)</title>
+  <desc id="vp-desc">Horizontal stacked bar breakdown across 127 in-scope historical military aircraft (43 Historical Verified, 8 Authentic Flagged, 76 Pending); 16 of 143 vanilla aircraft excluded (9 civilian, 7 non-historical).</desc>
   <defs>
     <clipPath id="clip-total"><rect x="292" y="24" width="376" height="16" rx="5"/></clipPath>
     <clipPath id="clip-p1"><rect x="292" y="68" width="376" height="12" rx="4"/></clipPath>
@@ -9,27 +9,27 @@
     <clipPath id="clip-p4"><rect x="292" y="158" width="376" height="12" rx="4"/></clipPath>
   </defs>
   <rect x="0.5" y="0.5" width="759" height="265" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
-  <text x="20" y="36.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328">Total <tspan font-weight="400" fill="#656d76">(127 in-scope &#183; 37.0%)</tspan></text>
+  <text x="20" y="36.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328">Total <tspan font-weight="400" fill="#656d76">(127 in-scope &#183; 40.2%)</tspan></text>
   <g clip-path="url(#clip-total)">
     <rect x="292" y="24" width="376" height="16" fill="#d8dee4"/>
-    <rect x="292" y="24" width="115.46" height="16" fill="#2da44e"><title>Historical Verified: 39 / 127</title></rect>
-    <rect x="407.46" y="24" width="23.69" height="16" fill="#d29922"><title>Authentic Flagged: 8 / 127</title></rect>
-    <rect x="431.15" y="24" width="236.85" height="16" fill="#d8dee4"><title>Pending: 80 / 127</title></rect>
-    <line x1="407.46" y1="24" x2="407.46" y2="40" stroke="#ffffff" stroke-width="1.5"/>
-    <line x1="431.15" y1="24" x2="431.15" y2="40" stroke="#ffffff" stroke-width="1.5"/>
+    <rect x="292" y="24" width="127.31" height="16" fill="#2da44e"><title>Historical Verified: 43 / 127</title></rect>
+    <rect x="419.31" y="24" width="23.69" height="16" fill="#d29922"><title>Authentic Flagged: 8 / 127</title></rect>
+    <rect x="442.99" y="24" width="225.01" height="16" fill="#d8dee4"><title>Pending: 76 / 127</title></rect>
+    <line x1="419.31" y1="24" x2="419.31" y2="40" stroke="#ffffff" stroke-width="1.5"/>
+    <line x1="442.99" y1="24" x2="442.99" y2="40" stroke="#ffffff" stroke-width="1.5"/>
   </g>
-  <text x="740" y="36.5" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1f2328">47 / 127</text>
+  <text x="740" y="36.5" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1f2328">51 / 127</text>
   <line x1="20" y1="53" x2="740" y2="53" stroke="#e6ebf1" stroke-width="1"/>
   <text x="20" y="78.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1f2328">P1 <tspan font-weight="400" fill="#656d76">US Naval, Marine &amp; Air Force</tspan></text>
   <g clip-path="url(#clip-p1)">
     <rect x="292" y="68" width="376" height="12" fill="#d8dee4"/>
-    <rect x="292" y="68" width="142.27" height="12" fill="#2da44e"><title>Historical Verified: 14 / 37</title></rect>
-    <rect x="434.27" y="68" width="30.49" height="12" fill="#d29922"><title>Authentic Flagged: 3 / 37</title></rect>
-    <rect x="464.76" y="68" width="203.24" height="12" fill="#d8dee4"><title>Pending: 20 / 37</title></rect>
-    <line x1="434.27" y1="68" x2="434.27" y2="80" stroke="#ffffff" stroke-width="1.5"/>
-    <line x1="464.76" y1="68" x2="464.76" y2="80" stroke="#ffffff" stroke-width="1.5"/>
+    <rect x="292" y="68" width="182.92" height="12" fill="#2da44e"><title>Historical Verified: 18 / 37</title></rect>
+    <rect x="474.92" y="68" width="30.49" height="12" fill="#d29922"><title>Authentic Flagged: 3 / 37</title></rect>
+    <rect x="505.41" y="68" width="162.59" height="12" fill="#d8dee4"><title>Pending: 16 / 37</title></rect>
+    <line x1="474.92" y1="68" x2="474.92" y2="80" stroke="#ffffff" stroke-width="1.5"/>
+    <line x1="505.41" y1="68" x2="505.41" y2="80" stroke="#ffffff" stroke-width="1.5"/>
   </g>
-  <text x="740" y="78.5" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#656d76">17 / 37</text>
+  <text x="740" y="78.5" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#656d76">21 / 37</text>
   <text x="20" y="108.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1f2328">P2 <tspan font-weight="400" fill="#656d76">South Atlantic 1982 &amp; UK Forces</tspan></text>
   <g clip-path="url(#clip-p2)">
     <rect x="292" y="98" width="376" height="12" fill="#d8dee4"/>
@@ -62,10 +62,10 @@
   <text x="740" y="168.5" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#656d76">4 / 39</text>
   <line x1="20" y1="196" x2="740" y2="196" stroke="#e6ebf1" stroke-width="1"/>
   <rect x="20" y="214" width="10" height="10" rx="2" fill="#2da44e"/>
-  <text x="36" y="223" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#656d76">Historical Verified (39)</text>
+  <text x="36" y="223" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#656d76">Historical Verified (43)</text>
   <rect x="196" y="214" width="10" height="10" rx="2" fill="#d29922"/>
   <text x="212" y="223" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#656d76">Authentic Flagged (8)</text>
   <rect x="366" y="214" width="10" height="10" rx="2" fill="#d8dee4"/>
-  <text x="382" y="223" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#656d76">Pending (80)</text>
+  <text x="382" y="223" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#656d76">Pending (76)</text>
   <text x="20" y="246" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11" fill="#656d76">Excluded from scope: 16 of 143 vanilla aircraft (9 civilian &#183; 7 non-historical)</text>
 </svg>

@@ -6,13 +6,13 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 
 | Phase | Scope | Verified / Flagged | Total |
 |---:|---|---:|---:|
-| 1 | US Naval, Marine & Air Force | 17 | 37 |
+| 1 | US Naval, Marine & Air Force | 21 | 37 |
 | 2 | South Atlantic 1982 & UK Forces | 14 | 24 |
 | 3 | Warsaw Pact / Soviet Aviation | 12 | 27 |
 | 4 | Allied, Regional & PLA Forces | 4 | 39 |
-| **Total (In Scope)** | **Historical Military Aircraft** | **47** | **127** |
+| **Total (In Scope)** | **Historical Military Aircraft** | **51** | **127** |
 | **Excluded** | **9 Civilian (`civ_*`) + 7 Non-Historical** | **-** | **16** |
-| **All Vanilla** | **Complete Vanilla Catalog** | **47** | **143** |
+| **All Vanilla** | **Complete Vanilla Catalog** | **51** | **143** |
 
 ## Status Taxonomy
 
@@ -106,12 +106,12 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 | `usaf_c-130` | C-130 | `usaf` | 2 | - | No | 1 | `PENDING` | - |
 | `usaf_c-141b` | C-141B | `usaf` | 1 | - | No | 1 | `PENDING` | - |
 | `usaf_e-3a` | E-3A | `usaf` | 1 | - | No | 1 | `PENDING` | - |
-| `usaf_f-15a` | F-15A | `usaf` | 2 | - | Yes | 1 | `PENDING` | - |
-| `usaf_f-15c` | F-15C | `usaf` | 2 | - | Yes | 1 | `PENDING` | - |
+| `usaf_f-15a` | F-15A | `usaf` | 2 | 2 | Yes | 1 | `HISTORICAL_VERIFIED` | [usaf_f-15a.md](research/usaf/usaf_f-15a.md) |
+| `usaf_f-15c` | F-15C | `usaf` | 2 | - | Yes | 1 | `HISTORICAL_VERIFIED` | [usaf_f-15c.md](research/usaf/usaf_f-15c.md) |
 | `usaf_f-4d` | F-4D | `usaf` | 6 | 6 | Yes | 1 | `HISTORICAL_VERIFIED` | [usaf_f-4d.md](research/usaf/usaf_f-4d.md) |
 | `usaf_f-4e` | F-4E | `usaf` | 9 | 9 | Yes | 1 | `HISTORICAL_VERIFIED` | [usaf_f-4e.md](research/usaf/usaf_f-4e.md) |
-| `usaf_f-5a` | F-5A | `usaf` | 6 | - | Yes | 1 | `PENDING` | - |
-| `usaf_f-5e` | F-5E | `usaf` | 5 | - | Yes | 1 | `PENDING` | - |
+| `usaf_f-5a` | F-5A | `usaf` | 6 | 6 | Yes | 1 | `HISTORICAL_VERIFIED` | [usaf_f-5a.md](research/usaf/usaf_f-5a.md) |
+| `usaf_f-5e` | F-5E | `usaf` | 5 | 5 | Yes | 1 | `HISTORICAL_VERIFIED` | [usaf_f-5e.md](research/usaf/usaf_f-5e.md) |
 | `usaf_hh-3` | HH-3E | `usaf` | 1 | - | No | 1 | `PENDING` | - |
 | `usaf_kc-10` | KC-10 | `usaf` | 0 | - | No | 1 | `PENDING` | - |
 | `usaf_vc-137c` | VC-137C | `usaf` | 0 | - | No | 1 | `PENDING` | - |
