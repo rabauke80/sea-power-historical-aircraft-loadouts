@@ -19,12 +19,30 @@ $seaPowerOriginal = Join-Path $StreamingAssetsDir "original"
 
 Write-Host "=== Pre-Commit Gate (Historical Aircraft Loadouts) ===" -ForegroundColor Cyan
 
-# 1. Verify repo-local git author identity
-$gitName = (& git -C $RepoRoot config --local user.name 2>&1 | Out-String).Trim()
-$gitEmail = (& git -C $RepoRoot config --local user.email 2>&1 | Out-String).Trim()
-if ($gitName -ne "rabauke80" -or $gitEmail -ne "67376231+rabauke80@users.noreply.github.com") {
-    Write-Host "PRE-COMMIT BLOCKED: Repo-local git author mismatch (got '$gitName <$gitEmail>', expected 'rabauke80 <67376231+rabauke80@users.noreply.github.com>')." -ForegroundColor Red
-    exit 1
+# 1. Verify git author identity (enforcing optional untracked hal.expectedAuthor* lock when configured)
+$expectedName = (& git -C $RepoRoot config --local hal.expectedAuthorName 2>&1 | Out-String).Trim()
+$expectedEmail = (& git -C $RepoRoot config --local hal.expectedAuthorEmail 2>&1 | Out-String).Trim()
+if ($expectedName -ne "" -or $expectedEmail -ne "") {
+    $localName = (& git -C $RepoRoot config --local user.name 2>&1 | Out-String).Trim()
+    $localEmail = (& git -C $RepoRoot config --local user.email 2>&1 | Out-String).Trim()
+    $nameMismatch = ($expectedName -ne "" -and $localName -ne $expectedName)
+    $emailMismatch = ($expectedEmail -ne "" -and $localEmail -ne $expectedEmail)
+    if ($nameMismatch -or $emailMismatch) {
+        Write-Host "PRE-COMMIT BLOCKED: Repo-local git author mismatch (got '$localName <$localEmail>', expected '$expectedName <$expectedEmail>' per local hal.expectedAuthor* lock)." -ForegroundColor Red
+        exit 1
+    }
+    Write-Host "OK: Repo-local git identity matches local hal.expectedAuthor* lock ($localName <$localEmail>)." -ForegroundColor Green
+} else {
+    $gitName = (& git -C $RepoRoot config user.name 2>&1 | Out-String).Trim()
+    $gitEmail = (& git -C $RepoRoot config user.email 2>&1 | Out-String).Trim()
+    if ([string]::IsNullOrWhiteSpace($gitName) -or [string]::IsNullOrWhiteSpace($gitEmail)) {
+        Write-Host "PRE-COMMIT BLOCKED: Git author identity is not configured (user.name='$gitName', user.email='$gitEmail')." -ForegroundColor Red
+        exit 1
+    }
+    if ($gitEmail -notmatch '(?i)noreply') {
+        Write-Host "WARN: Git author email '$gitEmail' is not a noreply address. Consider setting a repo-local noreply email and optional hal.expectedAuthor* lock." -ForegroundColor Yellow
+    }
+    Write-Host "OK: Git identity verified ($gitName <$gitEmail>)." -ForegroundColor Green
 }
 
 $branch = (& git -C $RepoRoot rev-parse --abbrev-ref HEAD 2>&1 | Out-String).Trim()
