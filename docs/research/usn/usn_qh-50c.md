@@ -41,5 +41,5 @@ Per `NAVAIR 00-110AHD50-3` (`QH-50C` Standard Aircraft Characteristics, 30 May 1
 
 ## In-Game Verification
 
-- **Automated Validation:** Pending `scripts/run_pipeline.ps1 -Stage verify -AircraftId usn_qh-50c`.
-- **Visual & Session Log Check:** Pending in-game Unit Reference inspection across all loadouts (`Empty`, `Default`, `ASW`, `ASWKiller`) and `DateBased_Torpedo` tooltip plus `Player.log` check (2026-12-31).
+- **Automated Validation:** Passed `scripts/validate_mod.ps1` (0 errors) and synced via `scripts/sync_to_game.ps1` on 2026-12-31.
+- **Visual & Session Log Check:** Passed in-game Unit Reference inspection across all 4 loadouts (`Empty`, `Default`, `ASW`, `ASWKiller`) plus the `DateBased_Torpedo` tooltip (`Mk-44` / `1967: Mk-46 Mod 2`) on 2026-12-31: confirmed `Source: Historical Aircraft Loadouts`, clean single centerline `Mk-46 Mod 2` fit on `Default`/`ASW`, clean twin `Mk-44` fit on `ASWKiller`, clean `Empty` frame and skids, and confirmed zero mod or aircraft errors/warnings in `Player.log`.

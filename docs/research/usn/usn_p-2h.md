@@ -55,5 +55,5 @@ Per `NAVAIR 00-110AP2-3` (`P-2H` / `P2V-7` Standard Aircraft Characteristics, 30
 
 ## In-Game Verification
 
-- **Automated Validation:** Pending `scripts/run_pipeline.ps1 -Stage verify -AircraftId usn_p-2h`.
-- **Visual & Session Log Check:** Pending in-game Unit Reference inspection across all loadouts (`Empty`, `Ferry`, `Default`, `ASW`, `ASWBomb`, `Strike`, `StrikeHeavy`, `Recon`) and `DateBased_Torpedo` tooltip, live Mission Editor spawns for `_Argentina`, `_Japan`, and `_France` overrides (`BUG-001`), plus `Player.log` check (2026-12-31).
+- **Automated Validation:** Passed `scripts/validate_mod.ps1` (0 errors) and synced via `scripts/sync_to_game.ps1` on 2026-12-31.
+- **Visual & Session Log Check:** Passed in-game Unit Reference inspection across all 8 loadouts (`Empty`, `Ferry`, `Default`, `ASW`, `ASWBomb`, `Strike`, `StrikeHeavy`, `Recon`) plus the `DateBased_Torpedo` tooltip (`Mk-44` / `1970: Mk-46 Mod 2`) on 2026-12-31: confirmed `Source: Historical Aircraft Loadouts`, clean front-quarter and underside geometry, zero sonobuoys on `Strike`/`StrikeHeavy`, `8x Mk-54` on `ASWBomb`, clean `Empty`/`Ferry`, live Mission Editor spawns on `1985-06-26` confirming `4x Mk-44` + `40` sonobuoys for `_Argentina` (`P-2H EA2E`), `_Japan` (`P-2H 2nd Kokutai`), and `_France` (`P-2H ADA`) on `Default` and `ASW`, and confirmed zero mod or aircraft errors/warnings in `Player.log`.

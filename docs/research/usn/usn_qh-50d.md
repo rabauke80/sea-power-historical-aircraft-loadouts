@@ -44,5 +44,5 @@ Per `NAVAIR 01-15ODHC-2-1` (`QH-50D` Flight / Maintenance Manual extracts, June 
 
 ## In-Game Verification
 
-- **Automated Validation:** Pending `scripts/run_pipeline.ps1 -Stage verify -AircraftId usn_qh-50d`.
-- **Visual & Session Log Check:** Pending in-game Unit Reference inspection across all loadouts (`Empty`, `Default`, `ASW`, `ASWKiller`) and `DateBased_Torpedo` tooltip, live Mission Editor spawn of JMSDF `Squadron2` verifying `_Japan` `2x Mk 44` override (`BUG-001`), plus `Player.log` check (2026-12-31).
+- **Automated Validation:** Passed `scripts/validate_mod.ps1` (0 errors) and synced via `scripts/sync_to_game.ps1` on 2026-12-31.
+- **Visual & Session Log Check:** Passed in-game Unit Reference inspection across all 4 base loadouts (`Empty`, `Default`, `ASW`, `ASWKiller`) plus the `DateBased_Torpedo` tooltip (`Mk-44` / `1967: Mk-46 Mod 2`) on 2026-12-31: confirmed `Source: Historical Aircraft Loadouts`, clean single centerline `Mk-46 Mod 2` fit on `Default`/`ASW`, clean twin `Mk-44` fit on `ASWKiller`, clean `Empty` frame and skids, live Mission Editor spawns on `1985-06-26` confirming JMSDF `QH-50` (`_Japan`) carries `2x Mk-44` on `Default` and `ASW`, and confirmed zero mod or aircraft errors/warnings in `Player.log`.
