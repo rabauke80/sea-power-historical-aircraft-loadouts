@@ -7,12 +7,12 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 | Phase | Scope | Verified / Flagged | Total |
 |---:|---|---:|---:|
 | 1 | US Naval, Marine & Air Force | 13 | 37 |
-| 2 | South Atlantic 1982 & UK Forces | 7 | 24 |
+| 2 | South Atlantic 1982 & UK Forces | 14 | 24 |
 | 3 | Warsaw Pact / Soviet Aviation | 12 | 27 |
 | 4 | Allied, Regional & PLA Forces | 4 | 39 |
-| **Total (In Scope)** | **Historical Military Aircraft** | **36** | **127** |
+| **Total (In Scope)** | **Historical Military Aircraft** | **43** | **127** |
 | **Excluded** | **9 Civilian (`civ_*`) + 7 Non-Historical** | **-** | **16** |
-| **All Vanilla** | **Complete Vanilla Catalog** | **36** | **143** |
+| **All Vanilla** | **Complete Vanilla Catalog** | **43** | **143** |
 
 ## Status Taxonomy
 
@@ -86,21 +86,21 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 | `raf_gr1` | GR.1 | `raf` | 6 | 5 | Yes | 2 | `HISTORICAL_VERIFIED` | [raf_gr1.md](research/raf/raf_gr1.md) |
 | `raf_gr3` | GR.3 | `raf` | 8 | 6 | Yes | 2 | `HISTORICAL_VERIFIED` | [raf_gr3.md](research/raf/raf_gr3.md) |
 | `raf_sc-7` | SC.7 Skyvan | `raf` | 0 | - | No | 2 | `PENDING` | - |
-| `raf_scout_ah1` | Scout AH.1 | `raf` | 2 | - | No | 2 | `PENDING` | - |
+| `raf_scout_ah1` | Scout AH.1 | `raf` | 2 | 1 | Yes | 2 | `HISTORICAL_VERIFIED` | [raf_scout_ah1.md](research/raf/raf_scout_ah1.md) |
 | `raf_victor` | Victor B.2 | `raf` | 1 | 1 | No | 2 | `HISTORICAL_VERIFIED` | [raf_victor.md](research/raf/raf_victor.md) |
 | `raf_victor_k2` | Victor K.2 | `raf` | 1 | - | No | 2 | `HISTORICAL_VERIFIED` | [raf_victor_k2.md](research/raf/raf_victor_k2.md) |
 | `raf_vulcan` | Vulcan B.2 | `raf` | 2 | 2 | Yes | 2 | `HISTORICAL_VERIFIED` | [raf_vulcan.md](research/raf/raf_vulcan.md) |
 | `ran_a-4g` | A-4G | `ran` | 7 | - | No | 4 | `PENDING` | - |
 | `rn_canberra` | Canberra | `rn` | 1 | 1 | No | 2 | `HISTORICAL_VERIFIED` | [rn_canberra.md](research/rn/rn_canberra.md) |
 | `rn_frs1` | FRS.1 | `rn` | 4 | 3 | Yes | 2 | `AUTHENTIC_FLAGGED` | [rn_frs1.md](research/rn/rn_frs1.md) |
-| `rn_lynx_has2` | Lynx HAS.2 | `rn` | 3 | - | Yes | 2 | `PENDING` | - |
+| `rn_lynx_has2` | Lynx HAS.2 | `rn` | 3 | 3 | Yes | 2 | `AUTHENTIC_FLAGGED` | [rn_lynx_has2.md](research/rn/rn_lynx_has2.md) |
 | `rn_nimrod_mr1` | HS.801 MR1 | `rn` | 2 | - | No | 2 | `PENDING` | - |
 | `rn_nimrod_mr2` | HS.801 MR2 | `rn` | 4 | - | No | 2 | `PENDING` | - |
-| `rn_sea_king_has5` | Sea King HAS.5 | `rn` | 5 | - | Yes | 2 | `PENDING` | - |
-| `rn_wasp_has1` | Wasp HAS.1 | `rn` | 3 | - | No | 2 | `PENDING` | - |
-| `rn_wessex_has1` | Wessex HAS.1 | `rn` | 3 | - | Yes | 2 | `PENDING` | - |
-| `rn_wessex_has3` | Wessex HAS.3 | `rn` | 6 | - | Yes | 2 | `PENDING` | - |
-| `rn_wessex_hu5` | Wessex HU.5 | `rn` | 4 | - | No | 2 | `PENDING` | - |
+| `rn_sea_king_has5` | Sea King HAS.5 | `rn` | 5 | 5 | Yes | 2 | `HISTORICAL_VERIFIED` | [rn_sea_king_has5.md](research/rn/rn_sea_king_has5.md) |
+| `rn_wasp_has1` | Wasp HAS.1 | `rn` | 3 | 5 | Yes | 2 | `HISTORICAL_VERIFIED` | [rn_wasp_has1.md](research/rn/rn_wasp_has1.md) |
+| `rn_wessex_has1` | Wessex HAS.1 | `rn` | 3 | 5 | Yes | 2 | `HISTORICAL_VERIFIED` | [rn_wessex_has1.md](research/rn/rn_wessex_has1.md) |
+| `rn_wessex_has3` | Wessex HAS.3 | `rn` | 6 | 6 | Yes | 2 | `HISTORICAL_VERIFIED` | [rn_wessex_has3.md](research/rn/rn_wessex_has3.md) |
+| `rn_wessex_hu5` | Wessex HU.5 | `rn` | 4 | 4 | No | 2 | `AUTHENTIC_FLAGGED` | [rn_wessex_hu5.md](research/rn/rn_wessex_hu5.md) |
 | `usaf_b-52d` | B-52D | `usaf` | 2 | - | No | 1 | `PENDING` | - |
 | `usaf_b-52g` | B-52G | `usaf` | 3 | - | Yes | 1 | `PENDING` | - |
 | `usaf_c-130` | C-130 | `usaf` | 2 | - | No | 1 | `PENDING` | - |
