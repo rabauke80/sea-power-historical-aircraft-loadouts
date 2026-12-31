@@ -7,12 +7,12 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 | Phase | Scope | Verified / Flagged | Total |
 |---:|---|---:|---:|
 | 1 | US Naval, Marine & Air Force | 13 | 37 |
-| 2 | South Atlantic 1982 & UK Forces | 3 | 24 |
+| 2 | South Atlantic 1982 & UK Forces | 7 | 24 |
 | 3 | Warsaw Pact / Soviet Aviation | 12 | 27 |
 | 4 | Allied, Regional & PLA Forces | 4 | 39 |
-| **Total (In Scope)** | **Historical Military Aircraft** | **32** | **127** |
+| **Total (In Scope)** | **Historical Military Aircraft** | **36** | **127** |
 | **Excluded** | **9 Civilian (`civ_*`) + 7 Non-Historical** | **-** | **16** |
-| **All Vanilla** | **Complete Vanilla Catalog** | **32** | **143** |
+| **All Vanilla** | **Complete Vanilla Catalog** | **36** | **143** |
 
 ## Status Taxonomy
 
@@ -87,11 +87,11 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 | `raf_gr3` | GR.3 | `raf` | 8 | 6 | Yes | 2 | `HISTORICAL_VERIFIED` | [raf_gr3.md](research/raf/raf_gr3.md) |
 | `raf_sc-7` | SC.7 Skyvan | `raf` | 0 | - | No | 2 | `PENDING` | - |
 | `raf_scout_ah1` | Scout AH.1 | `raf` | 2 | - | No | 2 | `PENDING` | - |
-| `raf_victor` | Victor B.2 | `raf` | 1 | - | No | 2 | `PENDING` | - |
-| `raf_victor_k2` | Victor K.2 | `raf` | 1 | - | No | 2 | `PENDING` | - |
-| `raf_vulcan` | Vulcan B.2 | `raf` | 2 | - | No | 2 | `PENDING` | - |
+| `raf_victor` | Victor B.2 | `raf` | 1 | 1 | No | 2 | `HISTORICAL_VERIFIED` | [raf_victor.md](research/raf/raf_victor.md) |
+| `raf_victor_k2` | Victor K.2 | `raf` | 1 | - | No | 2 | `HISTORICAL_VERIFIED` | [raf_victor_k2.md](research/raf/raf_victor_k2.md) |
+| `raf_vulcan` | Vulcan B.2 | `raf` | 2 | 2 | Yes | 2 | `HISTORICAL_VERIFIED` | [raf_vulcan.md](research/raf/raf_vulcan.md) |
 | `ran_a-4g` | A-4G | `ran` | 7 | - | No | 4 | `PENDING` | - |
-| `rn_canberra` | Canberra | `rn` | 1 | - | No | 2 | `PENDING` | - |
+| `rn_canberra` | Canberra | `rn` | 1 | 1 | No | 2 | `HISTORICAL_VERIFIED` | [rn_canberra.md](research/rn/rn_canberra.md) |
 | `rn_frs1` | FRS.1 | `rn` | 4 | 3 | Yes | 2 | `AUTHENTIC_FLAGGED` | [rn_frs1.md](research/rn/rn_frs1.md) |
 | `rn_lynx_has2` | Lynx HAS.2 | `rn` | 3 | - | Yes | 2 | `PENDING` | - |
 | `rn_nimrod_mr1` | HS.801 MR1 | `rn` | 2 | - | No | 2 | `PENDING` | - |
