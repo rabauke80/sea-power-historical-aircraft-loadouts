@@ -68,6 +68,12 @@ Coming soon — the Workshop link will be added here upon initial public release
 
 Source-backed corrections and additional primary references are welcome via GitHub Issues or Pull Requests. Please include verifiable Tier 1–3 citations (manual numbers, page/table references, or archival links) per the [Sources & Evidence Hierarchy](docs/SOURCES.md); unsourced claims or Wikipedia-only citations cannot be accepted.
 
+## Support
+
+This mod is free and open source. If you enjoy the project and want to support the research and maintenance work, voluntary tips are appreciated:
+
+<a href="https://buymeacoffee.com/accid" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="41" width="174"></a>
+
 ## License & Disclaimer
 
 - **Original mod content:** Licensed under the [Apache License 2.0](LICENSE), covering all original loadout edits, research dossiers, documentation, and validation/build scripts in this repository.
