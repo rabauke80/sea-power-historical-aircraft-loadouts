@@ -52,5 +52,5 @@ Per [DTIC ADA057002](https://archive.org/details/DTIC_ADA057002) and [NASA CR-96
 
 ## In-Game Verification
 
-- **Automated Validation:** Pending `scripts/run_pipeline.ps1 -Stage verify -AircraftId usaf_f-5a`.
-- **Visual & Session Log Check:** Pending in-game Unit Reference inspection across all 9 loadouts (`Empty`, `Ferry`, `Default`, `AirToAir`, `AirToAirLongRange`, `Strike`, `StrikeLongRange`, `StrikePrecision`, `CAS`) and `DateBased_Sidewinder` / `LoadoutDate_StrikePrecision` tooltips plus `Player.log` check (2026-12-31).
+- **Automated Validation:** Passed `scripts/validate_mod.ps1` (0 errors) and synced via `scripts/sync_to_game.ps1` on 2026-12-31.
+- **Visual & Session Log Check:** Passed in-game Unit Reference inspection across loadouts (`Default`, `AirToAir`, `AirToAirLongRange`, `Strike`, `StrikeLongRange`, `StrikePrecision` `(1965)`, `CAS`, `Ferry`; unchanged vanilla `Empty`) plus `DateBased_Sidewinder` (`AIM-9B / 1967: AIM-9E / 1974: AIM-9J / 1978: AIM-9P`) tooltip on 2026-12-31: confirmed `Source: Historical Aircraft Loadouts`, `560` 20mm rounds, `50-gal` wingtip tanks on `StrikeLongRange`/`Ferry`, `LAU-3/A` rocket pods on `CAS`, and clean pylon alignment with zero clipping, and confirmed zero mod or aircraft errors/warnings in `Player.log`.

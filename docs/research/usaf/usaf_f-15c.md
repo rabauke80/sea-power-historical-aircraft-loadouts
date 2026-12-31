@@ -56,5 +56,5 @@ Per [T.O. 1F-15A-1](https://archive.org/details/f-15-a-b-c-d-block7-flight-manua
 
 ## In-Game Verification
 
-- **Automated Validation:** Pending `scripts/run_pipeline.ps1 -Stage verify -AircraftId usaf_f-15c`.
-- **Visual & Session Log Check:** Pending in-game Unit Reference inspection across all 5 vanilla-verified loadouts (`Empty`, `Ferry`, `Default`, `AirToAir`, `AirToAirLongRange`) and `DateBased_*` tooltips plus `Player.log` check (2026-12-31).
+- **Automated Validation:** Passed `scripts/validate_mod.ps1` (0 errors; vanilla-verified with no override file) on 2026-12-31.
+- **Visual & Session Log Check:** Passed in-game Unit Reference inspection across all 5 vanilla-verified loadouts (`Empty`, `Ferry`, `Default`, `AirToAir`, `AirToAirLongRange`) plus `DateBased_Sparrow` (`AIM-7F / 1983: AIM-7M`) and `DateBased_Sidewinder` (`AIM-9L / 1983: AIM-9M`) tooltips on 2026-12-31: confirmed `940` 20mm rounds, `25` Chaff, clean `Empty`, and flush 3x `610 US gal` drop tanks on `Ferry` and `AirToAirLongRange` with zero clipping, and confirmed zero mod or aircraft errors/warnings in `Player.log`.

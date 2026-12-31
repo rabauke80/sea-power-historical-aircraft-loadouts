@@ -54,5 +54,5 @@ Per [T.O. 1F-5E-1 (1978)](https://archive.org/details/F5EFFlightManual), [T.O. 1
 
 ## In-Game Verification
 
-- **Automated Validation:** Pending `scripts/run_pipeline.ps1 -Stage verify -AircraftId usaf_f-5e`.
-- **Visual & Session Log Check:** Pending in-game Unit Reference inspection across all 8 loadouts (`Empty`, `Ferry`, `Default`, `AirToAir`, `AirToAirLongRange`, `Strike`, `StrikeLongRange`, `CAS`) — specifically verifying flush centerline `usaf_tank_150_f-5|CenterFT` fit on `Station7` — plus `DateBased_Sidewinder` and `LoadoutDate_CAS` tooltips and `Player.log` check (2026-12-31).
+- **Automated Validation:** Passed `scripts/validate_mod.ps1` (0 errors) and synced via `scripts/sync_to_game.ps1` on 2026-12-31.
+- **Visual & Session Log Check:** Passed in-game Unit Reference inspection across all 8 loadouts (`Empty`, `Ferry`, `Default`, `AirToAir`, `AirToAirLongRange`, `Strike`, `StrikeLongRange`, `CAS`) plus `DateBased_Sidewinder` (`AIM-9J / 1978: AIM-9P`) tooltip on 2026-12-31: confirmed `Source: Historical Aircraft Loadouts`, `560` 20mm rounds, `25` Chaff, clean `Empty`, and flush centerline `usaf_tank_150_f-5|CenterFT` fit on `Station7` in `AirToAirLongRange`, `Strike`, `CAS`, and 3-tank `Ferry` with zero clipping or gaps, and confirmed zero mod or aircraft errors/warnings in `Player.log` (unrelated upstream vanilla Swiss thumbnail / IRIAF default skin mismatch logged as `BUG-043`).
