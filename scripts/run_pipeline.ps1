@@ -2,23 +2,25 @@
 .SYNOPSIS
     Chained, fail-fast Research & Verification Pipeline orchestrator for Historical Aircraft Loadouts.
 .DESCRIPTION
-    Enforces deterministic, reproducible execution across all four scripted stages:
+    Enforces deterministic, reproducible execution across all scripted stages:
       -Stage prepare   : Extracts vanilla baseline (and optional dossier scaffold) and displays the pre-INI user-approval stop gate.
-      -Stage verify    : Checks zero TODOs (when -AircraftId given), regenerates VERIFICATION_MATRIX.md, live-verifies URLs, and runs validate_mod.ps1.
-      -Stage deploy    : Runs -Stage verify first, then mirrors mod/ to Sea Power StreamingAssets via sync_to_game.ps1.
-      -Stage postcheck : Scans Sea Power Player.log for mod/aircraft errors, verifies dossier visual check is logged (not Pending), verifies repo git identity, and re-runs validate_mod.ps1.
+      -Stage verify    : Fail-fast pre-deploy checks: zero TODOs, matrix/SVG update, validate_mod.ps1, check_source_links.ps1, and repo git identity.
+      -Stage deploy    : Runs -Stage verify first, mirrors mod/ to Sea Power StreamingAssets via sync_to_game.ps1, records sync timestamp, and prints visual checklist.
+      -Stage logcheck  : Verifies Sea Power Player.log is newer than the last sync and contains zero mod/aircraft errors or warnings (run before editing In-Game Verification).
+      -Stage postcheck : Final pre-commit gate: Player.log freshness/errors, dossier In-Game Verification Passed, matrix + validate_mod.ps1, check_source_links.ps1, and repo git identity.
 #>
 
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet("prepare", "verify", "deploy", "postcheck")]
+    [ValidateSet("prepare", "verify", "deploy", "logcheck", "postcheck")]
     [string]$Stage,
     [string]$AircraftId = "",
     [switch]$Scaffold,
     [switch]$VanillaVerified,
     [switch]$FullLinkCheck,
     [switch]$NoCache,
+    [switch]$AllowStaleLog,
     [string]$RepoRoot = "",
     [string]$StreamingAssetsDir = "C:\Program Files (x86)\Steam\steamapps\common\Sea Power\Sea Power_Data\StreamingAssets",
     [string]$PlayerLogPath = ""
@@ -60,6 +62,112 @@ function Invoke-Step {
     }
 }
 
+function Invoke-GitIdentityCheck {
+    $gitName = (& git -C $RepoRoot config --local user.name 2>&1 | Out-String).Trim()
+    $gitEmail = (& git -C $RepoRoot config --local user.email 2>&1 | Out-String).Trim()
+    if ($gitName -ne "rabauke80" -or $gitEmail -ne "67376231+rabauke80@users.noreply.github.com") {
+        Write-Error "Repo-local git author mismatch (got '$gitName <$gitEmail>', expected 'rabauke80 <67376231+rabauke80@users.noreply.github.com>')."
+        $global:LASTEXITCODE = 1
+        return
+    }
+    Write-Host "OK: Repo-local git identity verified ($gitName <$gitEmail>)." -ForegroundColor Green
+}
+
+function Invoke-LinkCheckStep {
+    param(
+        [string]$TargetAcId,
+        [string]$TargetDossierPath,
+        [switch]$RunFullLinkCheck,
+        [switch]$BypassLinkCache
+    )
+    $linkArgs = @{}
+    if ($BypassLinkCache) { $linkArgs["NoCache"] = $true }
+    if ($RunFullLinkCheck) {
+        & (Join-Path $PSScriptRoot "check_source_links.ps1") @linkArgs
+    } elseif ($TargetAcId -ne "") {
+        $linkTargets = New-Object System.Collections.Generic.List[string]
+        if (Test-Path $TargetDossierPath) { $linkTargets.Add($TargetDossierPath) }
+        $gitOut = & git -C $RepoRoot status --porcelain 2>&1
+        foreach ($gl in $gitOut) {
+            $s = [string]$gl
+            if ($s.Length -lt 4) { continue }
+            $relPath = $s.Substring(3).Trim().Trim('"')
+            if ($relPath -match ' -> (.+)$') { $relPath = $Matches[1].Trim().Trim('"') }
+            if ($relPath -match '(?i)^docs[/\\].*\.md$') {
+                $fullRel = Join-Path $RepoRoot $relPath
+                if ((Test-Path $fullRel) -and (-not $linkTargets.Contains($fullRel))) {
+                    $linkTargets.Add($fullRel)
+                }
+            }
+        }
+        if ($linkTargets.Count -gt 0) {
+            & (Join-Path $PSScriptRoot "check_source_links.ps1") -Path $linkTargets.ToArray() @linkArgs
+        } else {
+            & (Join-Path $PSScriptRoot "check_source_links.ps1") -ChangedOnly @linkArgs
+        }
+    } else {
+        & (Join-Path $PSScriptRoot "check_source_links.ps1") -ChangedOnly @linkArgs
+    }
+}
+
+function Invoke-PlayerLogCheck {
+    param(
+        [string]$TargetAcId,
+        [switch]$SkipFreshnessCheck
+    )
+    if (-not (Test-Path $PlayerLogPath)) {
+        Write-Error "Sea Power Player.log not found at: $PlayerLogPath"
+        $global:LASTEXITCODE = 1
+        return
+    }
+    $logItem = Get-Item $PlayerLogPath
+    $logUtc = $logItem.LastWriteTimeUtc
+    Write-Host ("Player.log timestamp: {0} (UTC {1:yyyy-MM-dd HH:mm:ss})" -f $logItem.LastWriteTime, $logUtc) -ForegroundColor Gray
+
+    if (-not $SkipFreshnessCheck) {
+        $lastSyncUtc = $null
+        $syncSource = ""
+        $syncStampPath = Join-Path $RepoRoot "tmp\last_sync_utc.txt"
+        if (Test-Path $syncStampPath) {
+            $rawStamp = (Get-Content -Path $syncStampPath -Raw -Encoding UTF8).Trim()
+            if ($rawStamp -ne "") {
+                $lastSyncUtc = [DateTime]::Parse($rawStamp, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind).ToUniversalTime()
+                $syncSource = "tmp/last_sync_utc.txt"
+            }
+        }
+        if ($null -eq $lastSyncUtc) {
+            $deployedDir = Join-Path $StreamingAssetsDir "rubbeldiekatz_historical_aircraft_loadouts"
+            if (Test-Path $deployedDir) {
+                $newestFile = Get-ChildItem -Path $deployedDir -Recurse -File | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+                if ($null -ne $newestFile) {
+                    $lastSyncUtc = $newestFile.LastWriteTimeUtc
+                    $syncSource = "deployed mod folder"
+                }
+            }
+        }
+        if ($null -ne $lastSyncUtc) {
+            Write-Host ("Last deploy sync    : UTC {0:yyyy-MM-dd HH:mm:ss} ({1})" -f $lastSyncUtc, $syncSource) -ForegroundColor Gray
+            if ($logUtc -lt $lastSyncUtc) {
+                Write-Error ("Stale Player.log: log timestamp (UTC {0:yyyy-MM-dd HH:mm:ss}) is older than the last deploy sync (UTC {1:yyyy-MM-dd HH:mm:ss}). Launch Sea Power and inspect the deployed mod first." -f $logUtc, $lastSyncUtc)
+                $global:LASTEXITCODE = 1
+                return
+            }
+        }
+    }
+
+    $hits = Select-String -Path $PlayerLogPath -Pattern "Error|Exception|Warning" |
+        Where-Object { $_.Line -match ("(?i)({0}|rubbeldiekatz|Historical Aircraft Loadouts)" -f [regex]::Escape($TargetAcId)) }
+    if ($hits) {
+        Write-Host "Found mod/aircraft error or warning lines in Player.log:" -ForegroundColor Red
+        foreach ($h in $hits) {
+            Write-Host ("  Line {0}: {1}" -f $h.LineNumber, $h.Line.Trim()) -ForegroundColor Red
+        }
+        $global:LASTEXITCODE = 1
+        return
+    }
+    Write-Host "OK: Player.log is fresh and contains zero mod or '$TargetAcId' errors/warnings." -ForegroundColor Green
+}
+
 function Invoke-VerifyChain {
     param(
         [string]$TargetAcId,
@@ -88,39 +196,20 @@ function Invoke-VerifyChain {
         }
     }
 
-    Invoke-Step "Step 1/3: Regenerate docs/VERIFICATION_MATRIX.md & README progress SVGs" {
+    Invoke-Step "Step 1/4: Regenerate docs/VERIFICATION_MATRIX.md & README progress SVGs" {
         & (Join-Path $PSScriptRoot "update_verification_matrix.ps1") -RepoRoot $RepoRoot -SeaPowerOriginal $seaPowerOriginal
     }
 
-    Invoke-Step "Step 2/3: Live-verify source URLs (check_source_links.ps1)" {
-        $linkArgs = @{}
-        if ($BypassLinkCache) { $linkArgs["NoCache"] = $true }
-        if ($RunFullLinkCheck) {
-            & (Join-Path $PSScriptRoot "check_source_links.ps1") @linkArgs
-        } elseif ($TargetAcId -ne "") {
-            $linkTargets = New-Object System.Collections.Generic.List[string]
-            $linkTargets.Add($TargetDossierPath)
-            $gitOut = & git -C $RepoRoot status --porcelain 2>&1
-            foreach ($gl in $gitOut) {
-                $s = [string]$gl
-                if ($s.Length -lt 4) { continue }
-                $relPath = $s.Substring(3).Trim().Trim('"')
-                if ($relPath -match ' -> (.+)$') { $relPath = $Matches[1].Trim().Trim('"') }
-                if ($relPath -match '(?i)^docs[/\\].*\.md$') {
-                    $fullRel = Join-Path $RepoRoot $relPath
-                    if ((Test-Path $fullRel) -and (-not $linkTargets.Contains($fullRel))) {
-                        $linkTargets.Add($fullRel)
-                    }
-                }
-            }
-            & (Join-Path $PSScriptRoot "check_source_links.ps1") -Path $linkTargets.ToArray() @linkArgs
-        } else {
-            & (Join-Path $PSScriptRoot "check_source_links.ps1") -ChangedOnly @linkArgs
-        }
+    Invoke-Step "Step 2/4: Validate mod payload, mission contracts, IOC/FOC & dossier schema (fail-fast local check)" {
+        & (Join-Path $PSScriptRoot "validate_mod.ps1") -RepoRoot $RepoRoot -SeaPowerOriginal $seaPowerOriginal
     }
 
-    Invoke-Step "Step 3/3: Validate mod payload, mission contracts, IOC/FOC & dossier schema" {
-        & (Join-Path $PSScriptRoot "validate_mod.ps1") -RepoRoot $RepoRoot -SeaPowerOriginal $seaPowerOriginal
+    Invoke-Step "Step 3/4: Live-verify source URLs (check_source_links.ps1)" {
+        Invoke-LinkCheckStep -TargetAcId $TargetAcId -TargetDossierPath $TargetDossierPath -RunFullLinkCheck:$RunFullLinkCheck -BypassLinkCache:$BypassLinkCache
+    }
+
+    Invoke-Step "Step 4/4: Verify repo-local git author identity (privacy safeguard)" {
+        Invoke-GitIdentityCheck
     }
 }
 
@@ -306,8 +395,9 @@ switch ($Stage) {
         }
 
         Write-Host ""
-        Write-Host "STOP GATE (MANDATORY): Research Tier 1/2 primary sources, live-verify URLs, and present" -ForegroundColor Yellow
-        Write-Host "Finding / Verdict / Proposed Change table for explicit user approval BEFORE editing mod/aircraft/$acId.ini." -ForegroundColor Yellow
+        Write-Host "STOP GATE (MANDATORY): Step 2a: Locate, open, and tier-qualify Tier 1/2 primary sources upfront." -ForegroundColor Yellow
+        Write-Host "Step 2b: Present Verified Source Inventory, Finding / Verdict / Proposed Change table, and explicit" -ForegroundColor Yellow
+        Write-Host "core-principles recommendations for user approval BEFORE editing mod/aircraft/$acId.ini." -ForegroundColor Yellow
     }
 
     "verify" {
@@ -319,18 +409,39 @@ switch ($Stage) {
     "deploy" {
         Invoke-VerifyChain -TargetAcId $acId -TargetDossierPath $dossierPath -RunFullLinkCheck:$FullLinkCheck -BypassLinkCache:$NoCache
 
-        Invoke-Step "Step 4/4: Sync validated mod payload to Sea Power StreamingAssets" {
+        Invoke-Step "Step 5/5: Sync validated mod payload to Sea Power StreamingAssets" {
             & (Join-Path $PSScriptRoot "sync_to_game.ps1") -RepoRoot $RepoRoot -StreamingAssetsDir $StreamingAssetsDir -SkipValidate
         }
 
+        $tmpDir = Join-Path $RepoRoot "tmp"
+        if (-not (Test-Path $tmpDir)) { New-Item -ItemType Directory -Path $tmpDir -Force | Out-Null }
+        $syncStampPath = Join-Path $tmpDir "last_sync_utc.txt"
+        [System.IO.File]::WriteAllText($syncStampPath, (Get-Date).ToUniversalTime().ToString("o"), (New-Object System.Text.UTF8Encoding($false)))
+
         Write-Host ""
-        Write-Host "DEPLOY STAGE PASSED." -ForegroundColor Green
+        Write-Host "DEPLOY STAGE PASSED (do NOT commit to main until in-game inspection & -Stage postcheck pass)." -ForegroundColor Green
         if ($acId -ne "") {
             Write-VisualInspectionChecklist -TargetAcId $acId
             Write-Host ""
-            Write-Host "NEXT GATE: Complete the checklist above in Sea Power Unit Reference, update" -ForegroundColor Yellow
-            Write-Host "docs/research/$prefix/$acId.md '## In-Game Verification', then run: -Stage postcheck -AircraftId $acId" -ForegroundColor Yellow
+            Write-Host "NEXT GATES:" -ForegroundColor Yellow
+            Write-Host "  1. Complete the checklist above in Sea Power Unit Reference (and Mission Editor if flagged)." -ForegroundColor Yellow
+            Write-Host "  2. Run: -Stage logcheck -AircraftId $acId (verify Player.log before editing dossier)." -ForegroundColor Yellow
+            Write-Host "  3. Update docs/research/$prefix/$acId.md '## In-Game Verification', then run: -Stage postcheck -AircraftId $acId" -ForegroundColor Yellow
         }
+    }
+
+    "logcheck" {
+        if ($acId -eq "") {
+            Write-Error "-AircraftId is required for -Stage logcheck."
+            exit 1
+        }
+
+        Invoke-Step "Step 1/1: Verify Sea Power Player.log freshness and zero mod/aircraft errors/warnings" {
+            Invoke-PlayerLogCheck -TargetAcId $acId -SkipFreshnessCheck:$AllowStaleLog
+        }
+
+        Write-Host ""
+        Write-Host "LOGCHECK PASSED. Now update docs/research/$prefix/$acId.md '## In-Game Verification' and run: -Stage postcheck -AircraftId $acId" -ForegroundColor Green
     }
 
     "postcheck" {
@@ -339,28 +450,11 @@ switch ($Stage) {
             exit 1
         }
 
-        Invoke-Step "Step 1/4: Scan Sea Power Player.log for mod or aircraft errors/warnings" {
-            if (-not (Test-Path $PlayerLogPath)) {
-                Write-Error "Sea Power Player.log not found at: $PlayerLogPath"
-                $global:LASTEXITCODE = 1
-                return
-            }
-            $logItem = Get-Item $PlayerLogPath
-            Write-Host ("Player.log timestamp: {0}" -f $logItem.LastWriteTime) -ForegroundColor Gray
-            $hits = Select-String -Path $PlayerLogPath -Pattern "Error|Exception|Warning" |
-                Where-Object { $_.Line -match ("(?i)({0}|rubbeldiekatz|Historical Aircraft Loadouts)" -f [regex]::Escape($acId)) }
-            if ($hits) {
-                Write-Host "Found mod/aircraft error or warning lines in Player.log:" -ForegroundColor Red
-                foreach ($h in $hits) {
-                    Write-Host ("  Line {0}: {1}" -f $h.LineNumber, $h.Line.Trim()) -ForegroundColor Red
-                }
-                $global:LASTEXITCODE = 1
-                return
-            }
-            Write-Host "OK: Zero mod or '$acId' errors/warnings in Player.log." -ForegroundColor Green
+        Invoke-Step "Step 1/5: Verify Sea Power Player.log freshness and zero mod/aircraft errors/warnings" {
+            Invoke-PlayerLogCheck -TargetAcId $acId -SkipFreshnessCheck:$AllowStaleLog
         }
 
-        Invoke-Step "Step 2/4: Verify dossier In-Game Verification is completed (zero TODOs, not Pending)" {
+        Invoke-Step "Step 2/5: Verify dossier In-Game Verification is completed (zero TODOs, not Pending)" {
             if (-not (Test-Path $dossierPath)) {
                 Write-Error "Missing dossier: $dossierPath"
                 $global:LASTEXITCODE = 1
@@ -392,23 +486,22 @@ switch ($Stage) {
             Write-Host "OK: Visual & Session Log Check recorded as Passed in $dossierPath" -ForegroundColor Green
         }
 
-        Invoke-Step "Step 3/4: Verify repo-local git author identity (privacy safeguard)" {
-            $gitName = (& git -C $RepoRoot config --local user.name 2>&1 | Out-String).Trim()
-            $gitEmail = (& git -C $RepoRoot config --local user.email 2>&1 | Out-String).Trim()
-            if ($gitName -ne "rabauke80" -or $gitEmail -ne "67376231+rabauke80@users.noreply.github.com") {
-                Write-Error "Repo-local git author mismatch (got '$gitName <$gitEmail>', expected 'rabauke80 <67376231+rabauke80@users.noreply.github.com>')."
-                $global:LASTEXITCODE = 1
-                return
-            }
-            Write-Host "OK: Repo-local git identity verified ($gitName <$gitEmail>)." -ForegroundColor Green
-        }
-
-        Invoke-Step "Step 4/4: Final full validation pass (validate_mod.ps1)" {
+        Invoke-Step "Step 3/5: Regenerate matrix/SVGs and run final full validation pass (validate_mod.ps1)" {
+            & (Join-Path $PSScriptRoot "update_verification_matrix.ps1") -RepoRoot $RepoRoot -SeaPowerOriginal $seaPowerOriginal
+            if ($LASTEXITCODE -ne 0) { return }
             & (Join-Path $PSScriptRoot "validate_mod.ps1") -RepoRoot $RepoRoot -SeaPowerOriginal $seaPowerOriginal
         }
 
+        Invoke-Step "Step 4/5: Live-verify source URLs on target dossier & changed docs (check_source_links.ps1)" {
+            Invoke-LinkCheckStep -TargetAcId $acId -TargetDossierPath $dossierPath -RunFullLinkCheck:$FullLinkCheck -BypassLinkCache:$NoCache
+        }
+
+        Invoke-Step "Step 5/5: Verify repo-local git author identity (privacy safeguard)" {
+            Invoke-GitIdentityCheck
+        }
+
         Write-Host ""
-        Write-Host "POSTCHECK STAGE PASSED. Ready to commit and push." -ForegroundColor Green
+        Write-Host "POSTCHECK STAGE PASSED. Ready to commit and push to origin/main." -ForegroundColor Green
     }
 }
 
