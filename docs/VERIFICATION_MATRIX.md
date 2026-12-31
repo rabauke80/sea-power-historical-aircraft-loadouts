@@ -6,13 +6,13 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 
 | Phase | Scope | Verified / Flagged | Total |
 |---:|---|---:|---:|
-| 1 | US Naval, Marine & Air Force | 13 | 37 |
+| 1 | US Naval, Marine & Air Force | 17 | 37 |
 | 2 | South Atlantic 1982 & UK Forces | 14 | 24 |
 | 3 | Warsaw Pact / Soviet Aviation | 12 | 27 |
 | 4 | Allied, Regional & PLA Forces | 4 | 39 |
-| **Total (In Scope)** | **Historical Military Aircraft** | **43** | **127** |
+| **Total (In Scope)** | **Historical Military Aircraft** | **47** | **127** |
 | **Excluded** | **9 Civilian (`civ_*`) + 7 Non-Historical** | **-** | **16** |
-| **All Vanilla** | **Complete Vanilla Catalog** | **43** | **143** |
+| **All Vanilla** | **Complete Vanilla Catalog** | **47** | **143** |
 
 ## Status Taxonomy
 
@@ -128,13 +128,13 @@ Generated deterministically by `scripts/update_verification_matrix.ps1` from Sea
 | `usn_f-4j` | F-4J | `usn` | 7 | 7 | Yes | 1 | `HISTORICAL_VERIFIED` | [usn_f-4j.md](research/usn/usn_f-4j.md) |
 | `usn_fa-18a` | F/A-18A | `usn` | 12 | 12 | Yes | 1 | `AUTHENTIC_FLAGGED` | [usn_fa-18a.md](research/usn/usn_fa-18a.md) |
 | `usn_ka-3b` | KA-3B | `usn` | 1 | - | No | 1 | `PENDING` | - |
-| `usn_p-2h` | P-2H | `usn` | 4 | - | No | 1 | `PENDING` | - |
+| `usn_p-2h` | P-2H | `usn` | 4 | 5 | Yes | 1 | `HISTORICAL_VERIFIED` | [usn_p-2h.md](research/usn/usn_p-2h.md) |
 | `usn_p-3c` | P-3C | `usn` | 7 | 7 | Yes | 1 | `HISTORICAL_VERIFIED` | [usn_p-3c.md](research/usn/usn_p-3c.md) |
-| `usn_qh-50c` | QH-50C | `usn` | 2 | - | No | 1 | `PENDING` | - |
-| `usn_qh-50d` | QH-50D | `usn` | 2 | - | No | 1 | `PENDING` | - |
+| `usn_qh-50c` | QH-50C | `usn` | 2 | 2 | Yes | 1 | `HISTORICAL_VERIFIED` | [usn_qh-50c.md](research/usn/usn_qh-50c.md) |
+| `usn_qh-50d` | QH-50D | `usn` | 2 | 2 | Yes | 1 | `HISTORICAL_VERIFIED` | [usn_qh-50d.md](research/usn/usn_qh-50d.md) |
 | `usn_ra-3b` | RA-3B | `usn` | 1 | - | No | 1 | `PENDING` | - |
 | `usn_ra-5c` | RA-5C | `usn` | 1 | - | No | 1 | `PENDING` | - |
-| `usn_s-2e` | S-2E | `usn` | 6 | - | Yes | 1 | `PENDING` | - |
+| `usn_s-2e` | S-2E | `usn` | 6 | 6 | Yes | 1 | `HISTORICAL_VERIFIED` | [usn_s-2e.md](research/usn/usn_s-2e.md) |
 | `usn_s-3a` | S-3A | `usn` | 7 | 7 | Yes | 1 | `HISTORICAL_VERIFIED` | [usn_s-3a.md](research/usn/usn_s-3a.md) |
 | `usn_sh-2f` | SH-2F | `usn` | 7 | 6 | Yes | 1 | `HISTORICAL_VERIFIED` | [usn_sh-2f.md](research/usn/usn_sh-2f.md) |
 | `usn_sh-3h` | SH-3H | `usn` | 5 | 5 | Yes | 1 | `HISTORICAL_VERIFIED` | [usn_sh-3h.md](research/usn/usn_sh-3h.md) |
