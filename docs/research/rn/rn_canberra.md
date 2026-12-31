@@ -51,5 +51,5 @@ Per the RAF Museum Canberra B.2 WH725 collection record, RAF Historical Society 
 
 ## In-Game Verification
 
-- **Automated Validation:** Pending `scripts/run_pipeline.ps1 -Stage verify -AircraftId rn_canberra`.
-- **Visual & Session Log Check:** Pending in-game Unit Reference inspection across UK/Argentina `Empty`, `Default`, and `Strike` (verifying AAR probe tag removed and clean pylons on `Default`), live **Mission Editor** spawn check for `Squadron10` (`Nation=Australia`) `Strike` resolving `6x usaf_m117` (`4` bay + `2` wing) per `BUG-001`/`BUG-002`, and `Player.log` check (2026-12-31).
+- **Automated Validation:** Passed `scripts/validate_mod.ps1` (0 errors) and synced via `scripts/sync_to_game.ps1` on 2026-12-31.
+- **Visual & Session Log Check:** Passed in-game Unit Reference inspection across UK `Empty`, `Default` (`6 Mk.13 1000lb` internal, pylons cleanly hidden), and `Strike` (`8 Mk.13 1000lb`: 6 internal + 2 wingtip pylons flush) plus live Mission Editor spawn for `Squadron10` (`Nation=Australia`) on 2026-12-31: confirmed `Source: Historical Aircraft Loadouts`, RAAF `Strike` resolving `6 M117` (`4` internal + `2` wingtip flush) and RAAF `Empty` clean with pylons hidden per `BUG-001`/`BUG-002`, and confirmed zero mod or aircraft errors/warnings in `Player.log`.

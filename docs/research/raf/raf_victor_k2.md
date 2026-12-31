@@ -41,5 +41,5 @@ Per the RAF Museum Handley Page Victor K.2 XH672 dossier and RAF Museum Falkland
 
 ## In-Game Verification
 
-- **Automated Validation:** Pending `scripts/run_pipeline.ps1 -Stage verify -AircraftId raf_victor_k2`.
-- **Visual & Session Log Check:** Pending in-game Unit Reference inspection of `Default` and `Tanker` verifying zero `#!copy` regressions from `mod/aircraft/raf_victor.ini` (remains `Role=Tanker`, unarmed, 0 chaff, 3 AAR pods + slipper tanks visible) and `Player.log` check (2026-12-31).
+- **Automated Validation:** Passed `scripts/validate_mod.ps1` (0 errors) and synced via `scripts/sync_to_game.ps1` on 2026-12-31.
+- **Visual & Session Log Check:** Passed in-game Unit Reference inspection across `Default`, `Tanker`, and `Empty` on 2026-12-31: confirmed unarmed `Tanker` role (`Armament: None`, zero `#!copy` weapon/chaff bleed-through from `mod/aircraft/raf_victor.ini`), permanent underwing slipper tanks and three AAR hose-drum pods intact, and confirmed zero mod or aircraft errors/warnings in `Player.log`.

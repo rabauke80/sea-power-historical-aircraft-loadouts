@@ -46,5 +46,5 @@ Per the RAF Museum Handley Page Victor B.2/K.2 archival dossiers (XM717 and XH67
 
 ## In-Game Verification
 
-- **Automated Validation:** Pending `scripts/run_pipeline.ps1 -Stage verify -AircraftId raf_victor`.
-- **Visual & Session Log Check:** Pending in-game Unit Reference inspection across all 3 loadouts (`Empty`, `Default`, `StrikeHeavy`), open bomb-bay 35-bomb stack clearance, `Role=Bomber` / `40x` chaff display, and `Player.log` check (2026-12-31).
+- **Automated Validation:** Passed `scripts/validate_mod.ps1` (0 errors) and synced via `scripts/sync_to_game.ps1` on 2026-12-31.
+- **Visual & Session Log Check:** Passed in-game Unit Reference inspection across all 3 loadouts (`Empty`, `Default`, `StrikeHeavy`) on 2026-12-31: confirmed `Source: Historical Aircraft Loadouts`, `Strategic Bomber` role (`Role=Bomber`), `35 Mk.13 1000lb` and `40` chaff on `Default` and `StrikeHeavy` with clean exterior clearance, clean `40`-chaff `Empty` loadout, and confirmed zero mod or aircraft errors/warnings in `Player.log`.

@@ -49,5 +49,5 @@ Per the RAF Museum Avro Vulcan B.2 XM598 technical dossier and RAF Historical So
 
 ## In-Game Verification
 
-- **Automated Validation:** Pending `scripts/run_pipeline.ps1 -Stage verify -AircraftId raf_vulcan`.
-- **Visual & Session Log Check:** Pending in-game Unit Reference inspection across all 4 loadouts (`Empty`, `Default`, `StrikeHeavy`, `SEAD (1982)`), bomb-bay 21-bomb array symmetry, hidden underwing pylons on `Default`/`StrikeHeavy`, chaff dispenser count (`40`), and `Player.log` check (2026-12-31).
+- **Automated Validation:** Passed `scripts/validate_mod.ps1` (0 errors) and synced via `scripts/sync_to_game.ps1` on 2026-12-31.
+- **Visual & Session Log Check:** Passed in-game Unit Reference inspection across all 4 loadouts (`Empty`, `Default`, `StrikeHeavy`, `SEAD`) plus `LoadoutDate_SEAD=1982` dropdown tag on 2026-12-31: confirmed `Source: Historical Aircraft Loadouts`, `40` chaff across all loadouts, `21 Mk.13 1000lb` with `Pylon_Left,Pylon_Right` cleanly hidden on `Default` and `StrikeHeavy`, `2 AGM-45B` on flush underwing pylons with empty bomb bay on `SEAD(1982)`, clean `Empty` airframe, and confirmed zero mod or aircraft errors/warnings in `Player.log`.
